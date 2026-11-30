@@ -155,7 +155,7 @@ func conditionAttributes() map[string]schema.SingleNestedAttribute {
 			Optional:            true,
 			Attributes: map[string]schema.Attribute{
 				"providers": schema.SetAttribute{
-					MarkdownDescription: "Alert source types, such as `datadog`, `grafana`, `jira` (Jira Cloud) or `opsgenie`.",
+					MarkdownDescription: "Alert source types, such as `datadog`, `grafana`, `jira` (Jira Cloud), `pagerduty` (PagerDuty incidents) or `opsgenie`.",
 					ElementType:         types.StringType,
 					Required:            true,
 					Validators: []validator.Set{

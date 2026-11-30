@@ -182,16 +182,27 @@ resource "vibeoncall_alert_source" "jira" {
 
 func TestAlertSourceResourcePagerDuty(t *testing.T) {
 	api, srv := newFakeAPI(t)
+	const source = "vibeoncall_alert_source.pagerduty"
 
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories(),
 		CheckDestroy:             api.checkNothingLeft,
 		Steps: []resource.TestStep{{
-			Config: alertSourceConfig(srv.URL, `name = "PagerDuty incidents"`+"\n"+`type = "pagerduty"`),
+			Config: providerConfig(srv.URL) + `
+resource "vibeoncall_team" "payments" {
+  name = "Payments"
+}
+resource "vibeoncall_alert_source" "pagerduty" {
+  name    = "PagerDuty incidents"
+  type    = "pagerduty"
+  team_id = vibeoncall_team.payments.id
+}
+`,
 			Check: resource.ComposeAggregateTestCheckFunc(
-				resource.TestCheckResourceAttr("vibeoncall_alert_source.datadog", "type", "pagerduty"),
-				resource.TestCheckResourceAttr("vibeoncall_alert_source.datadog", "webhook_url", "https://api.example.com/webhooks/pagerduty/token-1"),
-				resource.TestCheckNoResourceAttr("vibeoncall_alert_source.datadog", "email_address"),
+				resource.TestCheckResourceAttr(source, "type", "pagerduty"),
+				resource.TestCheckResourceAttr(source, "webhook_url", "https://api.example.com/webhooks/pagerduty/token-1"),
+				resource.TestCheckNoResourceAttr(source, "alert_routing_id"),
+				resource.TestCheckNoResourceAttr(source, "email_address"),
 			),
 		}},
 	})

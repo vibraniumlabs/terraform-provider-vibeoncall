@@ -126,7 +126,7 @@ Optional:
 
 Required:
 
-- `providers` (Set of String) Alert source types, such as `datadog`, `grafana`, `jira` (Jira Cloud) or `opsgenie`.
+- `providers` (Set of String) Alert source types, such as `datadog`, `grafana`, `jira` (Jira Cloud), `pagerduty` (PagerDuty incidents) or `opsgenie`.
 
 
 <a id="nestedatt--condition_groups--conditions--severity"></a>

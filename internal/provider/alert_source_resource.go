@@ -83,7 +83,7 @@ func (r *AlertSourceResource) Schema(ctx context.Context, req resource.SchemaReq
 				Validators:          []validator.String{utf16LengthAtMost(255), noSurroundingWhitespace},
 			},
 			"type": schema.StringAttribute{
-				MarkdownDescription: "The tool that sends to this source, such as `datadog`, `grafana`, `jira` (Jira Cloud), `http` or `email`. Changing it replaces the source, which gives it a new webhook URL.",
+				MarkdownDescription: "The tool that sends to this source, such as `datadog`, `grafana`, `jira` (Jira Cloud), `pagerduty` (PagerDuty incidents), `http` or `email`. Changing it replaces the source, which gives it a new webhook URL.",
 				Required:            true,
 				Validators:          []validator.String{stringvalidator.OneOf(alertSourceProviders...)},
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},

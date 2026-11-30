@@ -38,3 +38,15 @@ resource "vibeoncall_alert_source" "jira" {
     create_before_destroy = true
   }
 }
+
+# Paste this source's webhook_url into a PagerDuty Generic Webhooks (v3) webhook.
+# PagerDuty already pages the team, so the source has no alert route.
+resource "vibeoncall_alert_source" "pagerduty" {
+  name    = "PagerDuty incidents"
+  type    = "pagerduty"
+  team_id = vibeoncall_team.payments.id
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
