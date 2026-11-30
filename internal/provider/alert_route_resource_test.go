@@ -150,12 +150,12 @@ func TestAlertRouteResourceLifecycle(t *testing.T) {
 	})
 }
 
-func TestAlertRouteResourceJiraCondition(t *testing.T) {
+func TestAlertRouteResourceJiraAndPagerDutyConditions(t *testing.T) {
 	api, srv := newFakeAPI(t)
 	config := func(providers string) string {
 		return alertRouteConfig(srv.URL, fmt.Sprintf(`
   rules = [{
-    name = "Jira issues"
+    name = "Jira and PagerDuty"
     condition_groups = [{
       operator   = "AND"
       conditions = [{ provider = { providers = [%s] } }]
@@ -166,12 +166,12 @@ func TestAlertRouteResourceJiraCondition(t *testing.T) {
 	}
 	check := func(providers string) resource.TestCheckFunc {
 		return api.checkRoutingRules(1, fmt.Sprintf(`[
-  {"name":"Jira issues","logicalOperator":"AND","conditions":[
+  {"name":"Jira and PagerDuty","logicalOperator":"AND","conditions":[
     {"type":"provider","rule":{"operator":"one_of","providers":[%s]}}
   ],"action":{"type":"DO_NOTHING"}}
 ]`, providers))
 	}
-	updated := config(`"datadog", "jira"`)
+	updated := config(`"datadog", "jira", "pagerduty"`)
 
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories(),
@@ -189,7 +189,7 @@ func TestAlertRouteResourceJiraCondition(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(route, plancheck.ResourceActionUpdate)},
 				},
-				Check: check(`"datadog", "jira"`),
+				Check: check(`"datadog", "jira", "pagerduty"`),
 			},
 			{ResourceName: route, ImportState: true, ImportStateVerify: true},
 			{Config: updated, PlanOnly: true},
@@ -313,7 +313,7 @@ func TestAlertRouteResourceValidation(t *testing.T) {
 		"escalate without targets":   {`escalate = { urgency = "HIGH" }`, `Missing escalation target`},
 		"empty target set":           {`escalate = { user_ids = [] }`, `set must contain at least 1 elements`},
 		"severity alias":             {`do_nothing = true` + "\n" + fmt.Sprintf(severity, "P1"), `must be one of`},
-		"unknown provider":           {`do_nothing = true` + "\n" + `condition_groups = [{ operator = "AND", conditions = [{ provider = { providers = ["pagerduty"] } }] }]`, `must be\s+one of`},
+		"unknown provider":           {`do_nothing = true` + "\n" + `condition_groups = [{ operator = "AND", conditions = [{ provider = { providers = ["zabbix"] } }] }]`, `must be\s+one of`},
 		"count threshold below two":  {`do_nothing = true` + "\n" + `condition_groups = [{ operator = "AND", conditions = [{ count = { threshold = 1, timeframe_seconds = 300 } }] }]`, `must be at least 2`},
 		"two kinds in one condition": {`do_nothing = true` + "\n" + `condition_groups = [{ operator = "AND", conditions = [{ count = { threshold = 2, timeframe_seconds = 300 }, severity = { operator = "equal_to", severity = "SEV1" } }] }]`, `2 attributes specified when one \(and only one\)`},
 		"delay beyond a day":         {`escalate = { user_ids = ["1"], delay_seconds = 86401 }`, `between 60 and 86400`},

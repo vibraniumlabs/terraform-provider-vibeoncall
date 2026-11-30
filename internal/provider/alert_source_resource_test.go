@@ -180,6 +180,34 @@ resource "vibeoncall_alert_source" "jira" {
 	})
 }
 
+func TestAlertSourceResourcePagerDuty(t *testing.T) {
+	api, srv := newFakeAPI(t)
+	const source = "vibeoncall_alert_source.pagerduty"
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories(),
+		CheckDestroy:             api.checkNothingLeft,
+		Steps: []resource.TestStep{{
+			Config: providerConfig(srv.URL) + `
+resource "vibeoncall_team" "payments" {
+  name = "Payments"
+}
+resource "vibeoncall_alert_source" "pagerduty" {
+  name    = "PagerDuty incidents"
+  type    = "pagerduty"
+  team_id = vibeoncall_team.payments.id
+}
+`,
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr(source, "type", "pagerduty"),
+				resource.TestCheckResourceAttr(source, "webhook_url", "https://api.example.com/webhooks/pagerduty/token-1"),
+				resource.TestCheckNoResourceAttr(source, "alert_routing_id"),
+				resource.TestCheckNoResourceAttr(source, "email_address"),
+			),
+		}},
+	})
+}
+
 func TestAlertSourceResourceDisabledInAppIsReEnabled(t *testing.T) {
 	api, srv := newFakeAPI(t)
 	config := alertSourceConfig(srv.URL, `name = "Alerts"`+"\n"+`type = "grafana"`)
@@ -264,7 +292,7 @@ func TestAlertSourceResourceValidation(t *testing.T) {
 		attrs string
 		want  string
 	}{
-		"unknown type":              {`name = "X"` + "\n" + `type = "pagerduty"`, `value must be one of`},
+		"unknown type":              {`name = "X"` + "\n" + `type = "zabbix"`, `value must be one of`},
 		"heartbeat is not a source": {`name = "X"` + "\n" + `type = "heartbeat"`, `value must be one of`},
 		"padded name":               {`name = " X"` + "\n" + `type = "datadog"`, `must not be empty or start or end with whitespace`},
 		"routing beyond int32":      {`name = "X"` + "\n" + `type = "datadog"` + "\n" + `alert_routing_id = "2147483648"`, `at most 2147483647`},

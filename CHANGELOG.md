@@ -1,3 +1,10 @@
+## 0.1.3 (Unreleased)
+
+ENHANCEMENTS:
+
+* resource/vibeoncall_alert_source: Accept `type = "pagerduty"` for PagerDuty incident webhook sources (Generic Webhooks v3). Upgrade the provider to this version or later to configure PagerDuty sources.
+* resource/vibeoncall_alert_route, resource/vibeoncall_maintenance_window: Accept `pagerduty` in provider conditions.
+
 ## 0.1.2 (November 25, 2026)
 
 NOTES:

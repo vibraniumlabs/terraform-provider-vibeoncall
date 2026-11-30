@@ -227,7 +227,7 @@ func TestMaintenanceWindowResourceLifecycle(t *testing.T) {
 	})
 }
 
-func TestMaintenanceWindowResourceJiraCondition(t *testing.T) {
+func TestMaintenanceWindowResourceJiraAndPagerDutyConditions(t *testing.T) {
 	api, srv := newFakeAPI(t)
 	const window = "vibeoncall_maintenance_window.deploy"
 	start := time.Now().Add(24 * time.Hour).Truncate(time.Second).UTC()
@@ -239,7 +239,7 @@ func TestMaintenanceWindowResourceJiraCondition(t *testing.T) {
   }]
 `, providers))
 	}
-	updated := config(`"datadog", "jira"`)
+	updated := config(`"datadog", "jira", "pagerduty"`)
 
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories(),
@@ -257,7 +257,7 @@ func TestMaintenanceWindowResourceJiraCondition(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(window, plancheck.ResourceActionUpdate)},
 				},
-				Check: api.checkWindowConditions("AND", `[{"type":"provider","rule":{"operator":"one_of","providers":["datadog","jira"]}}]`),
+				Check: api.checkWindowConditions("AND", `[{"type":"provider","rule":{"operator":"one_of","providers":["datadog","jira","pagerduty"]}}]`),
 			},
 			{ResourceName: window, ImportState: true, ImportStateVerify: true},
 			{Config: updated, PlanOnly: true},
@@ -428,7 +428,7 @@ func TestMaintenanceWindowResourceRejectsInvalidConditions(t *testing.T) {
 		"no condition kind":      {`{}`, `No attribute specified`},
 		"two condition kinds":    {`{ severity = { operator = "equal_to", severity = "SEV1" }, provider = { providers = ["sentry"] } }`, `2 attributes specified`},
 		"severity alias":         {`{ severity = { operator = "equal_to", severity = "P1" } }`, `must be\s+one of`},
-		"unknown provider":       {`{ provider = { providers = ["pagerduty"] } }`, `must be\s+one of`},
+		"unknown provider":       {`{ provider = { providers = ["zabbix"] } }`, `must be\s+one of`},
 		"daily and weekly":       {`{ time = { timezone = "UTC", daily = { start_time = "09:00", end_time = "17:00" }, weekly = [{ start_day = "monday", end_day = "friday", start_time = "09:00", end_time = "17:00" }] } }`, `2 attributes specified`},
 		"neither daily nor week": {`{ time = { timezone = "UTC" } }`, `No attribute specified`},
 		"malformed clock time":   {`{ time = { timezone = "UTC", daily = { start_time = "9:00", end_time = "17:00" } } }`, `24-hour time in HH:MM`},
