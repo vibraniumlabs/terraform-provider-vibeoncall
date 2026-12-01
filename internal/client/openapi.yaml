@@ -5,7 +5,7 @@ info:
   description: |-
     Public REST API for accessing teams, team members, organization members, on-call schedules, escalation policies,
     service catalog services, maintenance windows, chat channels, alert sources, alert routings, incidents, alerts,
-    and automation actions.
+    paging history, and automation actions.
 
     Authentication is performed via API key using the Authorization header
     with a Bearer token.
@@ -45,6 +45,8 @@ tags:
     description: Operations related to incidents.
   - name: Alerts
     description: Operations related to alerts.
+  - name: Paging
+    description: Who was paged, when, through which channel, and the delivery outcome.
 components:
   securitySchemes:
     ApiKeyAuth:
@@ -82,6 +84,21 @@ components:
       required:
         - shortId
         - name
+    PageUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        fullName:
+          type:
+            - string
+            - "null"
+      required:
+        - id
+        - email
+        - fullName
     IncidentCommentAuthor:
       oneOf:
         - type: object
@@ -152,6 +169,23 @@ components:
           type: integer
         email:
           type: string
+        fullName:
+          type:
+            - string
+            - "null"
+      required:
+        - id
+        - email
+        - fullName
+    AlertAcknowledger:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type:
+            - string
+            - "null"
         fullName:
           type:
             - string
@@ -1133,7 +1167,7 @@ components:
           description: Total on-call days for the user/team grouping (= totalHours / hoursPerDay). Only present when the request specified hoursPerDay.
         shiftCount:
           type: integer
-          description: Number of contributing shifts.
+          description: Number of contributing shifts; with splitAtLocalMidnight, the number of pieces.
           format: int32
         shifts:
           type: array
@@ -1173,6 +1207,26 @@ components:
         isOverride:
           type: boolean
           description: Whether the shift came from an override.
+        timezone:
+          type: string
+          description: IANA timezone of the schedule, for example Europe/Stockholm.
+        localDate:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: Date of the piece in the schedule timezone (YYYY-MM-DD). Only present when splitAtLocalMidnight is true.
+          example: 2026-03-29
+        weekday:
+          type: string
+          enum:
+            - sunday
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+          description: Weekday of localDate. Only present when splitAtLocalMidnight is true.
+          example: sunday
       required:
         - scheduleId
         - scheduleName
@@ -1180,6 +1234,164 @@ components:
         - endAt
         - hours
         - isOverride
+        - timezone
+    ScheduleTimelineResponse:
+      type: object
+      properties:
+        shifts:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimelineShift"
+      required:
+        - shifts
+    TimelineShift:
+      type: object
+      properties:
+        scheduleId:
+          type: integer
+          description: Unique identifier of the schedule.
+          format: int32
+        scheduleName:
+          type: string
+          description: Name of the schedule.
+        timezone:
+          type: string
+          description: IANA timezone of the schedule, for example Europe/Stockholm.
+        rotationId:
+          type: integer
+          description: Unique identifier of the rotation.
+          format: int32
+        rotationName:
+          type: string
+          description: Name of the rotation.
+        memberId:
+          type: integer
+          description: Unique identifier of the user on call.
+          format: int32
+        memberName:
+          type: string
+          description: Display name of the user on call.
+        memberEmail:
+          type: string
+          description: Email address of the user on call.
+        startAt:
+          type: string
+          format: date-time
+          description: Shift start in ISO 8601, clipped to the requested range.
+        endAt:
+          type: string
+          format: date-time
+          description: Shift end in ISO 8601, clipped to the requested range.
+        isOverride:
+          type: boolean
+          description: Whether an override puts this user on call.
+        localDate:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: Date of the piece in the schedule timezone (YYYY-MM-DD). Only present when splitAtLocalMidnight is true.
+          example: 2026-03-29
+        weekday:
+          type: string
+          enum:
+            - sunday
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+          description: Weekday of localDate. Only present when splitAtLocalMidnight is true.
+          example: sunday
+      required:
+        - scheduleId
+        - scheduleName
+        - timezone
+        - rotationId
+        - rotationName
+        - memberId
+        - memberName
+        - memberEmail
+        - startAt
+        - endAt
+        - isOverride
+    PagesListResponse:
+      type: object
+      properties:
+        total:
+          type: integer
+        hasMore:
+          type: boolean
+        pages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Page"
+      required:
+        - total
+        - hasMore
+        - pages
+    Page:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique identifier of the page.
+          format: int32
+        type:
+          type: string
+          enum:
+            - email
+            - phone
+            - sms
+            - slack
+            - teams
+            - mobile
+            - escalation
+          description: Channel the page went through, or escalation.
+        status:
+          type: string
+          description: Delivery outcome, as the statuses filter names it.
+        user:
+          description: Person who was paged.
+          anyOf:
+            - $ref: "#/components/schemas/PageUser"
+            - type: "null"
+        incidentId:
+          type:
+            - integer
+            - "null"
+          description: Incident the page was sent for.
+          format: int32
+        incidentTitle:
+          type:
+            - string
+            - "null"
+          description: Title of that incident.
+        alertId:
+          type:
+            - integer
+            - "null"
+          description: Alert the page was sent for.
+          format: int32
+        acknowledgedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+          description: ISO 8601 time the person responded to the page.
+        createdAt:
+          type: string
+          format: date-time
+          description: ISO 8601 time the page was sent.
+      required:
+        - id
+        - type
+        - status
+        - user
+        - incidentId
+        - incidentTitle
+        - alertId
+        - acknowledgedAt
+        - createdAt
     PublicEscalationPolicyListResponse:
       type: object
       properties:
@@ -2042,6 +2254,29 @@ components:
           type: string
           format: date-time
           description: ISO 8601 last-update timestamp.
+        acknowledgedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+          description: ISO 8601 time of the most recent acknowledgement on the alert timeline. Null if never acknowledged. Kept when the alert is reopened; check status for the current state.
+        acknowledgedBy:
+          description: User behind the most recent acknowledgement, matching the "Acked by" column in the dashboard. Null if never acknowledged or if it was acknowledged by an integration rather than a user.
+          anyOf:
+            - $ref: "#/components/schemas/AlertAcknowledger"
+            - type: "null"
+        resolvedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+          description: ISO 8601 time of the most recent resolve on the alert timeline. Null if never resolved. Kept when the alert is reopened; check status for the current state.
+        closedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+          description: ISO 8601 time of the most recent close on the alert timeline. Null if never closed. Kept when the alert is reopened; check status for the current state.
       required:
         - id
         - title
@@ -2052,6 +2287,10 @@ components:
         - pagedUsers
         - createdAt
         - updatedAt
+        - acknowledgedAt
+        - acknowledgedBy
+        - resolvedAt
+        - closedAt
     AlertDetail:
       allOf:
         - $ref: "#/components/schemas/AlertSummary"
@@ -5769,7 +6008,7 @@ paths:
       tags:
         - Schedules
       summary: Report on-call hours by member
-      description: Returns aggregated on-call hours by member for the organization associated with the API key. The response mirrors the internal on-call hours reporting contract.
+      description: Returns aggregated on-call hours by member for the organization associated with the API key. The response mirrors the internal on-call hours reporting contract. Recorded shifts are updated every 10 minutes and end at now at the latest. For shifts still to come, use GET /schedules/timeline.
       operationId: getOnCallHoursReport
       security:
         - ApiKeyAuth: []
@@ -5796,13 +6035,26 @@ paths:
             type: array
             items:
               type: string
-            description: Optional team short IDs to filter by.
+            description: Optional team short IDs to filter by. Ignored when scheduleIds is set.
             example:
               - VP-TEAM-ABC123
               - VP-TEAM-XYZ789
           required: false
-          description: Optional team short IDs to filter by.
+          description: Optional team short IDs to filter by. Ignored when scheduleIds is set.
           name: teamShortIds
+          in: query
+        - schema:
+            type: array
+            items:
+              type: integer
+              exclusiveMinimum: 0
+            description: Optional schedule IDs to filter by. When set, takes precedence over teamShortIds.
+            example:
+              - 31
+              - 32
+          required: false
+          description: Optional schedule IDs to filter by. When set, takes precedence over teamShortIds.
+          name: scheduleIds
           in: query
         - schema:
             type: array
@@ -5827,6 +6079,14 @@ paths:
           description: "Optional hours-per-day divisor. When set, the response includes derived day totals: 24 for calendar-day, 8 for business-day, etc. Must be positive and ≤ 24."
           name: hoursPerDay
           in: query
+        - schema:
+            type: boolean
+            description: When true, each shift is cut at midnight in its schedule timezone, and every piece carries localDate and weekday. Hours are unchanged. Default false.
+            example: true
+          required: false
+          description: When true, each shift is cut at midnight in its schedule timezone, and every piece carries localDate and weekday. Hours are unchanged. Default false.
+          name: splitAtLocalMidnight
+          in: query
       responses:
         "200":
           description: On-call hours report for the requested date range and filters.
@@ -5848,6 +6108,245 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: At least one requested team short ID was not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /schedules/timeline:
+    get:
+      tags:
+        - Schedules
+      summary: List the schedule timeline
+      description: Returns who is on call across a time range, per schedule rotation. Before now it is the recorded shifts, the same ones GET /schedules/on-call-hours reads, updated every 10 minutes; after now it is projected from the rotations and overrides, so a schedule can be checked before it goes live. A shift running at now is one shift across it. Pieces shorter than a minute are left out. Unfiltered, it covers every schedule in the organization. For hours totals per member, use GET /schedules/on-call-hours.
+      operationId: listScheduleTimeline
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - schema:
+            type: string
+            format: date-time
+            description: ISO 8601 start of the range.
+            example: 2026-12-01T00:00:00Z
+          required: true
+          description: ISO 8601 start of the range.
+          name: startAt
+          in: query
+        - schema:
+            type: string
+            format: date-time
+            description: ISO 8601 end of the range. At most 365 days from now, and at most 90 days after startAt.
+            example: 2027-01-01T00:00:00Z
+          required: true
+          description: ISO 8601 end of the range. At most 365 days from now, and at most 90 days after startAt.
+          name: endAt
+          in: query
+        - schema:
+            type: array
+            items:
+              type: integer
+              exclusiveMinimum: 0
+            description: Only shifts on these schedules.
+            example:
+              - 31
+              - 32
+          required: false
+          description: Only shifts on these schedules.
+          name: scheduleIds
+          in: query
+        - schema:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            description: Only shifts on schedules owned by these teams. Ignored when scheduleIds is set.
+            example:
+              - VP-TEAM-ABC123
+          required: false
+          description: Only shifts on schedules owned by these teams. Ignored when scheduleIds is set.
+          name: teamShortIds
+          in: query
+        - schema:
+            type: array
+            items:
+              type: integer
+              exclusiveMinimum: 0
+            description: Only shifts held by these users.
+            example:
+              - 101
+          required: false
+          description: Only shifts held by these users.
+          name: memberIds
+          in: query
+        - schema:
+            type: boolean
+            description: When true, each shift is cut at midnight in its schedule timezone, and every piece carries localDate and weekday. Hours are unchanged. Default false.
+            example: true
+          required: false
+          description: When true, each shift is cut at midnight in its schedule timezone, and every piece carries localDate and weekday. Hours are unchanged. Default false.
+          name: splitAtLocalMidnight
+          in: query
+      responses:
+        "200":
+          description: Timeline shifts, ordered by schedule, rotation and start time.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleTimelineResponse"
+        "400":
+          description: Invalid query parameters, or a range outside the projection horizon.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Missing or invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: At least one requested team short ID was not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /pages:
+    get:
+      tags:
+        - Paging
+      summary: List paging history
+      description: Returns who was paged, when, through which channel, and the delivery outcome, newest first.
+      operationId: listPages
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+            description: Maximum number of items to return (default 20, max 100).
+            format: int32
+          required: false
+          description: Maximum number of items to return (default 20, max 100).
+          name: limit
+          in: query
+        - schema:
+            type:
+              - integer
+              - "null"
+            minimum: 0
+            default: 0
+            description: Number of items to skip before starting to collect the result set.
+            format: int32
+          required: false
+          description: Number of items to skip before starting to collect the result set.
+          name: offset
+          in: query
+        - schema:
+            type: integer
+            exclusiveMinimum: 0
+            description: Only pages sent for this incident.
+            format: int32
+          required: false
+          description: Only pages sent for this incident.
+          name: incidentId
+          in: query
+        - schema:
+            type: integer
+            exclusiveMinimum: 0
+            description: Only pages sent for this alert.
+            format: int32
+          required: false
+          description: Only pages sent for this alert.
+          name: alertId
+          in: query
+        - schema:
+            type: array
+            items:
+              type: integer
+              exclusiveMinimum: 0
+            description: Comma-separated user IDs. Only pages sent to these people.
+          required: false
+          description: Comma-separated user IDs. Only pages sent to these people.
+          name: userIds
+          in: query
+        - schema:
+            type: string
+            format: date-time
+            description: ISO 8601. Only pages sent at or after this time.
+          required: false
+          description: ISO 8601. Only pages sent at or after this time.
+          name: startDate
+          in: query
+        - schema:
+            type: string
+            format: date-time
+            description: ISO 8601. Only pages sent before this time (exclusive).
+          required: false
+          description: ISO 8601. Only pages sent before this time (exclusive).
+          name: endDate
+          in: query
+        - schema:
+            type: array
+            items:
+              type: string
+              enum:
+                - initiated
+                - pending
+                - success
+                - failed
+                - acknowledged
+                - suppressed
+            description: Comma-separated delivery outcomes. success means the page reached the recipient's channel; acknowledged means they responded to it.
+          required: false
+          description: Comma-separated delivery outcomes. success means the page reached the recipient's channel; acknowledged means they responded to it.
+          name: statuses
+          in: query
+        - schema:
+            type: array
+            items:
+              type: string
+              enum:
+                - email
+                - phone
+                - sms
+                - slack
+                - teams
+                - mobile
+                - escalation
+            description: Comma-separated channels. escalation marks a tier handoff rather than a channel.
+          required: false
+          description: Comma-separated channels. escalation marks a tier handoff rather than a channel.
+          name: types
+          in: query
+      responses:
+        "200":
+          description: Paging history.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagesListResponse"
+        "400":
+          description: Invalid query parameters.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Missing or invalid API key.
           content:
             application/json:
               schema:
@@ -6245,7 +6744,7 @@ paths:
       tags:
         - Incidents
       summary: Add a manual incident timeline entry
-      description: Creates a manual timeline entry with optional past event time. Requires incident.update. The API key is recorded as the submitting actor; metadata.isManual is true. Optionally supply author as an email, name, or description, using the same attribution rules as incident comments. Authorship is returned in metadata.author; the API key remains metadata.actor. Entries appear in event-time order and are preserved during AI timeline regeneration. General-content entries do not trigger dedicated responder notifications, but configured timeline-update automations and existing Vibe reactions still apply at submission time. There is no notify parameter. Adding an entry does not update the incident record updatedAt.
+      description: Creates a manual timeline entry with optional past event time. Requires incident.update. The API key is recorded as the submitting actor; metadata.isManual is true. Optionally supply author as an email, name, or description, using the same attribution rules as incident comments. Authorship is returned in metadata.author; the API key remains metadata.actor. Entries appear in event-time order and are preserved during AI timeline regeneration. General-content entries do not trigger dedicated responder notifications, but configured timeline-update automations and existing Vibe reactions still apply at submission time. There is no notify parameter. Adding an entry advances the incident record updatedAt to the submission time, even when the entry is backdated, so the incident is returned by updatedSince.
       operationId: addIncidentTimelineEntry
       security:
         - ApiKeyAuth: []
@@ -7834,7 +8333,7 @@ paths:
       tags:
         - Alerts
       summary: List alerts
-      description: Returns a paginated list of alerts for the organization associated with the API key. Supports filtering by label IDs returned from the labels endpoint.
+      description: Returns a paginated list of alerts for the organization associated with the API key. Supports filtering by label IDs returned from the labels endpoint. For the full status history of an alert (for example one that was reopened), fetch its timeline with `GET /alerts/{id}` or `POST /alerts/batch`.
       operationId: listAlerts
       security:
         - ApiKeyAuth: []
@@ -7936,6 +8435,16 @@ paths:
           required: false
           description: Free-text search term to match against alert title or description.
           name: searchTerm
+          in: query
+        - schema:
+            type: array
+            items:
+              type: integer
+              exclusiveMinimum: 0
+            description: Comma-separated user IDs. Returns alerts whose most recent acknowledgement was by one of these users.
+          required: false
+          description: Comma-separated user IDs. Returns alerts whose most recent acknowledgement was by one of these users.
+          name: acknowledgedByUserIds
           in: query
       responses:
         "200":
