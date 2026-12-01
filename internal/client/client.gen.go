@@ -1169,6 +1169,39 @@ func (e MemberRoleBuiltInKey) Valid() bool {
 	}
 }
 
+// Defines values for OnCallHoursShiftWeekday.
+const (
+	OnCallHoursShiftWeekdayFriday    OnCallHoursShiftWeekday = "friday"
+	OnCallHoursShiftWeekdayMonday    OnCallHoursShiftWeekday = "monday"
+	OnCallHoursShiftWeekdaySaturday  OnCallHoursShiftWeekday = "saturday"
+	OnCallHoursShiftWeekdaySunday    OnCallHoursShiftWeekday = "sunday"
+	OnCallHoursShiftWeekdayThursday  OnCallHoursShiftWeekday = "thursday"
+	OnCallHoursShiftWeekdayTuesday   OnCallHoursShiftWeekday = "tuesday"
+	OnCallHoursShiftWeekdayWednesday OnCallHoursShiftWeekday = "wednesday"
+)
+
+// Valid indicates whether the value is a known member of the OnCallHoursShiftWeekday enum.
+func (e OnCallHoursShiftWeekday) Valid() bool {
+	switch e {
+	case OnCallHoursShiftWeekdayFriday:
+		return true
+	case OnCallHoursShiftWeekdayMonday:
+		return true
+	case OnCallHoursShiftWeekdaySaturday:
+		return true
+	case OnCallHoursShiftWeekdaySunday:
+		return true
+	case OnCallHoursShiftWeekdayThursday:
+		return true
+	case OnCallHoursShiftWeekdayTuesday:
+		return true
+	case OnCallHoursShiftWeekdayWednesday:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PublicEscalationPolicyRotationTargetInputMode.
 const (
 	PublicEscalationPolicyRotationTargetInputModeCurrent  PublicEscalationPolicyRotationTargetInputMode = "current"
@@ -1391,6 +1424,39 @@ func (e TeamOnCallResponseResolution) Valid() bool {
 	}
 }
 
+// Defines values for TimelineShiftWeekday.
+const (
+	TimelineShiftWeekdayFriday    TimelineShiftWeekday = "friday"
+	TimelineShiftWeekdayMonday    TimelineShiftWeekday = "monday"
+	TimelineShiftWeekdaySaturday  TimelineShiftWeekday = "saturday"
+	TimelineShiftWeekdaySunday    TimelineShiftWeekday = "sunday"
+	TimelineShiftWeekdayThursday  TimelineShiftWeekday = "thursday"
+	TimelineShiftWeekdayTuesday   TimelineShiftWeekday = "tuesday"
+	TimelineShiftWeekdayWednesday TimelineShiftWeekday = "wednesday"
+)
+
+// Valid indicates whether the value is a known member of the TimelineShiftWeekday enum.
+func (e TimelineShiftWeekday) Valid() bool {
+	switch e {
+	case TimelineShiftWeekdayFriday:
+		return true
+	case TimelineShiftWeekdayMonday:
+		return true
+	case TimelineShiftWeekdaySaturday:
+		return true
+	case TimelineShiftWeekdaySunday:
+		return true
+	case TimelineShiftWeekdayThursday:
+		return true
+	case TimelineShiftWeekdayTuesday:
+		return true
+	case TimelineShiftWeekdayWednesday:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateMaintenanceWindowRequestConditionsLogicalOperator.
 const (
 	UpdateMaintenanceWindowRequestConditionsLogicalOperatorAND UpdateMaintenanceWindowRequestConditionsLogicalOperator = "AND"
@@ -1473,6 +1539,13 @@ func (e ListMembersParamsStatus) Valid() bool {
 	default:
 		return false
 	}
+}
+
+// AlertAcknowledger defines model for AlertAcknowledger.
+type AlertAcknowledger struct {
+	Email    nullable.Nullable[string] `json:"email"`
+	FullName nullable.Nullable[string] `json:"fullName"`
+	Id       int                       `json:"id"`
 }
 
 // AlertRouting defines model for AlertRouting.
@@ -1791,8 +1864,17 @@ type AlertSourceListResponse struct {
 
 // AlertSummary defines model for AlertSummary.
 type AlertSummary struct {
+	// AcknowledgedAt ISO 8601 time of the most recent acknowledgement on the alert timeline. Null if never acknowledged. Kept when the alert is reopened; check status for the current state.
+	AcknowledgedAt nullable.Nullable[time.Time] `json:"acknowledgedAt"`
+
+	// AcknowledgedBy User behind the most recent acknowledgement, matching the "Acked by" column in the dashboard. Null if never acknowledged or if it was acknowledged by an integration rather than a user.
+	AcknowledgedBy nullable.Nullable[AlertAcknowledger] `json:"acknowledgedBy"`
+
 	// CanonicalSeverity Canonical alert severity (SEV0-SEV5 or SIGNAL).
 	CanonicalSeverity nullable.Nullable[AlertSummaryCanonicalSeverity] `json:"canonicalSeverity"`
+
+	// ClosedAt ISO 8601 time of the most recent close on the alert timeline. Null if never closed. Kept when the alert is reopened; check status for the current state.
+	ClosedAt nullable.Nullable[time.Time] `json:"closedAt"`
 
 	// CreatedAt ISO 8601 creation timestamp.
 	CreatedAt time.Time `json:"createdAt"`
@@ -1814,6 +1896,9 @@ type AlertSummary struct {
 
 	// Provider Source integration / provider name.
 	Provider string `json:"provider"`
+
+	// ResolvedAt ISO 8601 time of the most recent resolve on the alert timeline. Null if never resolved. Kept when the alert is reopened; check status for the current state.
+	ResolvedAt nullable.Nullable[time.Time] `json:"resolvedAt"`
 
 	// ResponderTeams Teams paged for the alert through notification routing.
 	ResponderTeams *[]AlertTeam `json:"responderTeams,omitempty"`
@@ -2403,7 +2488,7 @@ type OnCallHoursEntry struct {
 	// MemberName Display name of the user.
 	MemberName string `json:"memberName"`
 
-	// ShiftCount Number of contributing shifts.
+	// ShiftCount Number of contributing shifts; with splitAtLocalMidnight, the number of pieces.
 	ShiftCount int32 `json:"shiftCount"`
 
 	// Shifts Underlying shifts contributing to the aggregate.
@@ -2440,6 +2525,9 @@ type OnCallHoursShift struct {
 	// IsOverride Whether the shift came from an override.
 	IsOverride bool `json:"isOverride"`
 
+	// LocalDate Date of the piece in the schedule timezone (YYYY-MM-DD). Only present when splitAtLocalMidnight is true.
+	LocalDate *string `json:"localDate,omitempty"`
+
 	// ScheduleId Unique identifier of the schedule.
 	ScheduleId int32 `json:"scheduleId"`
 
@@ -2448,7 +2536,16 @@ type OnCallHoursShift struct {
 
 	// StartAt Shift start timestamp in ISO 8601 format.
 	StartAt time.Time `json:"startAt"`
+
+	// Timezone IANA timezone of the schedule, for example Europe/Stockholm.
+	Timezone string `json:"timezone"`
+
+	// Weekday Weekday of localDate. Only present when splitAtLocalMidnight is true.
+	Weekday *OnCallHoursShiftWeekday `json:"weekday,omitempty"`
 }
+
+// OnCallHoursShiftWeekday Weekday of localDate. Only present when splitAtLocalMidnight is true.
+type OnCallHoursShiftWeekday string
 
 // OnCallHoursSummary defines model for OnCallHoursSummary.
 type OnCallHoursSummary struct {
@@ -2809,6 +2906,11 @@ type ScheduleTeamRef struct {
 	ShortId string `json:"shortId"`
 }
 
+// ScheduleTimelineResponse defines model for ScheduleTimelineResponse.
+type ScheduleTimelineResponse struct {
+	Shifts []TimelineShift `json:"shifts"`
+}
+
 // SchedulesOnCallResponse defines model for SchedulesOnCallResponse.
 type SchedulesOnCallResponse struct {
 	// HasMore Whether there are more schedules available beyond the current page.
@@ -3080,6 +3182,51 @@ type TeamsListResponse struct {
 	// Total Total number of teams for the organization.
 	Total int32 `json:"total"`
 }
+
+// TimelineShift defines model for TimelineShift.
+type TimelineShift struct {
+	// EndAt Shift end in ISO 8601, clipped to the requested range.
+	EndAt time.Time `json:"endAt"`
+
+	// IsOverride Whether an override puts this user on call.
+	IsOverride bool `json:"isOverride"`
+
+	// LocalDate Date of the piece in the schedule timezone (YYYY-MM-DD). Only present when splitAtLocalMidnight is true.
+	LocalDate *string `json:"localDate,omitempty"`
+
+	// MemberEmail Email address of the user on call.
+	MemberEmail string `json:"memberEmail"`
+
+	// MemberId Unique identifier of the user on call.
+	MemberId int32 `json:"memberId"`
+
+	// MemberName Display name of the user on call.
+	MemberName string `json:"memberName"`
+
+	// RotationId Unique identifier of the rotation.
+	RotationId int32 `json:"rotationId"`
+
+	// RotationName Name of the rotation.
+	RotationName string `json:"rotationName"`
+
+	// ScheduleId Unique identifier of the schedule.
+	ScheduleId int32 `json:"scheduleId"`
+
+	// ScheduleName Name of the schedule.
+	ScheduleName string `json:"scheduleName"`
+
+	// StartAt Shift start in ISO 8601, clipped to the requested range.
+	StartAt time.Time `json:"startAt"`
+
+	// Timezone IANA timezone of the schedule, for example Europe/Stockholm.
+	Timezone string `json:"timezone"`
+
+	// Weekday Weekday of localDate. Only present when splitAtLocalMidnight is true.
+	Weekday *TimelineShiftWeekday `json:"weekday,omitempty"`
+}
+
+// TimelineShiftWeekday Weekday of localDate. Only present when splitAtLocalMidnight is true.
+type TimelineShiftWeekday string
 
 // UpdateAlertRoutingRequest defines model for UpdateAlertRoutingRequest.
 type UpdateAlertRoutingRequest struct {
@@ -3422,14 +3569,41 @@ type GetOnCallHoursReportParams struct {
 	// EndDate Inclusive end date for the reporting range in YYYY-MM-DD format.
 	EndDate string `form:"endDate" json:"endDate"`
 
-	// TeamShortIds Optional team short IDs to filter by.
+	// TeamShortIds Optional team short IDs to filter by. Ignored when scheduleIds is set.
 	TeamShortIds *[]string `form:"teamShortIds,omitempty" json:"teamShortIds,omitempty"`
+
+	// ScheduleIds Optional schedule IDs to filter by. When set, takes precedence over teamShortIds.
+	ScheduleIds *[]int `form:"scheduleIds,omitempty" json:"scheduleIds,omitempty"`
 
 	// MemberIds Optional member user IDs to filter by.
 	MemberIds *[]int `form:"memberIds,omitempty" json:"memberIds,omitempty"`
 
 	// HoursPerDay Optional hours-per-day divisor. When set, the response includes derived day totals: 24 for calendar-day, 8 for business-day, etc. Must be positive and ≤ 24.
 	HoursPerDay *float32 `form:"hoursPerDay,omitempty" json:"hoursPerDay,omitempty"`
+
+	// SplitAtLocalMidnight When true, each shift is cut at midnight in its schedule timezone, and every piece carries localDate and weekday. Hours are unchanged. Default false.
+	SplitAtLocalMidnight *bool `form:"splitAtLocalMidnight,omitempty" json:"splitAtLocalMidnight,omitempty"`
+}
+
+// ListScheduleTimelineParams defines parameters for ListScheduleTimeline.
+type ListScheduleTimelineParams struct {
+	// StartAt ISO 8601 start of the range.
+	StartAt time.Time `form:"startAt" json:"startAt"`
+
+	// EndAt ISO 8601 end of the range. At most 365 days from now, and at most 90 days after startAt.
+	EndAt time.Time `form:"endAt" json:"endAt"`
+
+	// ScheduleIds Only shifts on these schedules.
+	ScheduleIds *[]int `form:"scheduleIds,omitempty" json:"scheduleIds,omitempty"`
+
+	// TeamShortIds Only shifts on schedules owned by these teams. Ignored when scheduleIds is set.
+	TeamShortIds *[]string `form:"teamShortIds,omitempty" json:"teamShortIds,omitempty"`
+
+	// MemberIds Only shifts held by these users.
+	MemberIds *[]int `form:"memberIds,omitempty" json:"memberIds,omitempty"`
+
+	// SplitAtLocalMidnight When true, each shift is cut at midnight in its schedule timezone, and every piece carries localDate and weekday. Hours are unchanged. Default false.
+	SplitAtLocalMidnight *bool `form:"splitAtLocalMidnight,omitempty" json:"splitAtLocalMidnight,omitempty"`
 }
 
 // DeleteSchedule400JSONResponseBody defines parameters for DeleteSchedule.
@@ -8181,10 +8355,17 @@ type ClientInterface interface {
 
 	// GetOnCallHoursReport Report on-call hours by member
 	//
-	// Returns aggregated on-call hours by member for the organization associated with the API key. The response mirrors the internal on-call hours reporting contract.
+	// Returns aggregated on-call hours by member for the organization associated with the API key. The response mirrors the internal on-call hours reporting contract. Recorded shifts are updated every 10 minutes and end at now at the latest. For shifts still to come, use GET /schedules/timeline.
 	//
 	// Corresponds with GET /schedules/on-call-hours (the `GetOnCallHoursReport` operationId).
 	GetOnCallHoursReport(ctx context.Context, params *GetOnCallHoursReportParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListScheduleTimeline List the schedule timeline
+	//
+	// Returns who is on call across a time range, per schedule rotation. Before now it is the recorded shifts, the same ones GET /schedules/on-call-hours reads, updated every 10 minutes; after now it is projected from the rotations and overrides, so a schedule can be checked before it goes live. A shift running at now is one shift across it. Pieces shorter than a minute are left out. Unfiltered, it covers every schedule in the organization. For hours totals per member, use GET /schedules/on-call-hours.
+	//
+	// Corresponds with GET /schedules/timeline (the `ListScheduleTimeline` operationId).
+	ListScheduleTimeline(ctx context.Context, params *ListScheduleTimelineParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteSchedule Delete a schedule
 	//
@@ -9220,11 +9401,28 @@ func (c *Client) ListSchedulesCurrentOnCall(ctx context.Context, params *ListSch
 
 // GetOnCallHoursReport Report on-call hours by member
 //
-// Returns aggregated on-call hours by member for the organization associated with the API key. The response mirrors the internal on-call hours reporting contract.
+// Returns aggregated on-call hours by member for the organization associated with the API key. The response mirrors the internal on-call hours reporting contract. Recorded shifts are updated every 10 minutes and end at now at the latest. For shifts still to come, use GET /schedules/timeline.
 //
 // Corresponds with GET /schedules/on-call-hours (the `GetOnCallHoursReport` operationId).
 func (c *Client) GetOnCallHoursReport(ctx context.Context, params *GetOnCallHoursReportParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetOnCallHoursReportRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListScheduleTimeline List the schedule timeline
+//
+// Returns who is on call across a time range, per schedule rotation. Before now it is the recorded shifts, the same ones GET /schedules/on-call-hours reads, updated every 10 minutes; after now it is projected from the rotations and overrides, so a schedule can be checked before it goes live. A shift running at now is one shift across it. Pieces shorter than a minute are left out. Unfiltered, it covers every schedule in the organization. For hours totals per member, use GET /schedules/on-call-hours.
+//
+// Corresponds with GET /schedules/timeline (the `ListScheduleTimeline` operationId).
+func (c *Client) ListScheduleTimeline(ctx context.Context, params *ListScheduleTimelineParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListScheduleTimelineRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -11594,6 +11792,18 @@ func NewGetOnCallHoursReportRequest(server string, params *GetOnCallHoursReportP
 
 		}
 
+		if params.ScheduleIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "scheduleIds", *params.ScheduleIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.MemberIds != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "memberIds", *params.MemberIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
@@ -11609,6 +11819,124 @@ func NewGetOnCallHoursReportRequest(server string, params *GetOnCallHoursReportP
 		if params.HoursPerDay != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hoursPerDay", *params.HoursPerDay, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SplitAtLocalMidnight != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "splitAtLocalMidnight", *params.SplitAtLocalMidnight, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListScheduleTimelineRequest constructs an http.Request for the ListScheduleTimeline method
+func NewListScheduleTimelineRequest(server string, params *ListScheduleTimelineParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/schedules/timeline")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "startAt", params.StartAt, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "endAt", params.EndAt, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.ScheduleIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "scheduleIds", *params.ScheduleIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.TeamShortIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "teamShortIds", *params.TeamShortIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.MemberIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "memberIds", *params.MemberIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SplitAtLocalMidnight != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "splitAtLocalMidnight", *params.SplitAtLocalMidnight, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -13490,12 +13818,21 @@ type ClientWithResponsesInterface interface {
 
 	// GetOnCallHoursReportWithResponse Report on-call hours by member
 	//
-	// Returns aggregated on-call hours by member for the organization associated with the API key. The response mirrors the internal on-call hours reporting contract.
+	// Returns aggregated on-call hours by member for the organization associated with the API key. The response mirrors the internal on-call hours reporting contract. Recorded shifts are updated every 10 minutes and end at now at the latest. For shifts still to come, use GET /schedules/timeline.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /schedules/on-call-hours (the `GetOnCallHoursReport` operationId).
 	GetOnCallHoursReportWithResponse(ctx context.Context, params *GetOnCallHoursReportParams, reqEditors ...RequestEditorFn) (*GetOnCallHoursReportResponse, error)
+
+	// ListScheduleTimelineWithResponse List the schedule timeline
+	//
+	// Returns who is on call across a time range, per schedule rotation. Before now it is the recorded shifts, the same ones GET /schedules/on-call-hours reads, updated every 10 minutes; after now it is projected from the rotations and overrides, so a schedule can be checked before it goes live. A shift running at now is one shift across it. Pieces shorter than a minute are left out. Unfiltered, it covers every schedule in the organization. For hours totals per member, use GET /schedules/on-call-hours.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /schedules/timeline (the `ListScheduleTimeline` operationId).
+	ListScheduleTimelineWithResponse(ctx context.Context, params *ListScheduleTimelineParams, reqEditors ...RequestEditorFn) (*ListScheduleTimelineResponse, error)
 
 	// DeleteScheduleWithResponse Delete a schedule
 	//
@@ -16068,6 +16405,75 @@ func (r GetOnCallHoursReportResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetOnCallHoursReportResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListScheduleTimelineResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ScheduleTimelineResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ValidationErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListScheduleTimelineResponse) GetJSON200() *ScheduleTimelineResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListScheduleTimelineResponse) GetJSON400() *ValidationErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListScheduleTimelineResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListScheduleTimelineResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ListScheduleTimelineResponse) GetJSON500() *ErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ListScheduleTimelineResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListScheduleTimelineResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListScheduleTimelineResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListScheduleTimelineResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -18883,7 +19289,7 @@ func (c *ClientWithResponses) ListSchedulesCurrentOnCallWithResponse(ctx context
 
 // GetOnCallHoursReportWithResponse Report on-call hours by member
 //
-// Returns aggregated on-call hours by member for the organization associated with the API key. The response mirrors the internal on-call hours reporting contract.
+// Returns aggregated on-call hours by member for the organization associated with the API key. The response mirrors the internal on-call hours reporting contract. Recorded shifts are updated every 10 minutes and end at now at the latest. For shifts still to come, use GET /schedules/timeline.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -18894,6 +19300,21 @@ func (c *ClientWithResponses) GetOnCallHoursReportWithResponse(ctx context.Conte
 		return nil, err
 	}
 	return ParseGetOnCallHoursReportResponse(rsp)
+}
+
+// ListScheduleTimelineWithResponse List the schedule timeline
+//
+// Returns who is on call across a time range, per schedule rotation. Before now it is the recorded shifts, the same ones GET /schedules/on-call-hours reads, updated every 10 minutes; after now it is projected from the rotations and overrides, so a schedule can be checked before it goes live. A shift running at now is one shift across it. Pieces shorter than a minute are left out. Unfiltered, it covers every schedule in the organization. For hours totals per member, use GET /schedules/on-call-hours.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /schedules/timeline (the `ListScheduleTimeline` operationId).
+func (c *ClientWithResponses) ListScheduleTimelineWithResponse(ctx context.Context, params *ListScheduleTimelineParams, reqEditors ...RequestEditorFn) (*ListScheduleTimelineResponse, error) {
+	rsp, err := c.ListScheduleTimeline(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListScheduleTimelineResponse(rsp)
 }
 
 // DeleteScheduleWithResponse Delete a schedule
@@ -21266,6 +21687,60 @@ func ParseGetOnCallHoursReportResponse(rsp *http.Response) (*GetOnCallHoursRepor
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest OnCallHoursReportResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ValidationErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListScheduleTimelineResponse parses an HTTP response from a ListScheduleTimelineWithResponse call
+func ParseListScheduleTimelineResponse(rsp *http.Response) (*ListScheduleTimelineResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListScheduleTimelineResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ScheduleTimelineResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

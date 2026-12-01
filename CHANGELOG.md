@@ -1,9 +1,13 @@
-## 0.1.3 (Unreleased)
+## 0.1.3 (December 1, 2026)
 
 ENHANCEMENTS:
 
 * resource/vibeoncall_alert_source: Accept `type = "pagerduty"` for PagerDuty incident webhook sources (Generic Webhooks v3). Upgrade the provider to this version or later to configure PagerDuty sources.
 * resource/vibeoncall_alert_route, resource/vibeoncall_maintenance_window: Accept `pagerduty` in provider conditions.
+
+NOTES:
+
+* Sync the bundled OpenAPI specification with the production API, which now also lists the schedule timeline and page history endpoints. No resource or data source uses them yet.
 
 ## 0.1.2 (November 25, 2026)
 
