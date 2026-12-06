@@ -1,3 +1,9 @@
+## 0.1.4 (Unreleased)
+
+ENHANCEMENTS:
+
+* resource/vibeoncall_schedule: Set `handoff_interval` on a rotation for handoffs every 1 to 365 local calendar days. Removing the attribute keeps the rotation's current interval.
+
 ## 0.1.3 (December 1, 2026)
 
 ENHANCEMENTS:
