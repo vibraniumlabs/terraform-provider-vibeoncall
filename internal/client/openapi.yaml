@@ -658,6 +658,13 @@ components:
           format: date
           description: First date this rotation takes effect, in YYYY-MM-DD format.
           example: 2026-09-01
+        handoffInterval:
+          type: integer
+          minimum: 86400
+          maximum: 31536000
+          description: Participant handoff interval in seconds, in whole calendar days from 1 through 365. Omit on create for the daily or weekly default. Omit on update or preview to keep the stored interval.
+          multipleOf: 86400
+          example: 259200
         rotationConfig:
           $ref: "#/components/schemas/PublicScheduleRotationConfig"
         participants:
@@ -847,6 +854,13 @@ components:
           format: date
           description: First date this rotation takes effect, in YYYY-MM-DD format.
           example: 2026-09-01
+        handoffInterval:
+          type: integer
+          minimum: 86400
+          maximum: 31536000
+          description: Participant handoff interval in seconds, in whole calendar days from 1 through 365. Omit on create for the daily or weekly default. Omit on update or preview to keep the stored interval.
+          multipleOf: 86400
+          example: 259200
         rotationConfig:
           $ref: "#/components/schemas/PublicScheduleRotationConfig"
         participants:
@@ -910,6 +924,13 @@ components:
           format: date
           description: First date this rotation takes effect, in YYYY-MM-DD format.
           example: 2026-09-01
+        handoffInterval:
+          type: integer
+          minimum: 86400
+          maximum: 31536000
+          description: Participant handoff interval in seconds, in whole calendar days from 1 through 365. Omit on create for the daily or weekly default. Omit on update or preview to keep the stored interval.
+          multipleOf: 86400
+          example: 259200
         rotationConfig:
           $ref: "#/components/schemas/PublicScheduleRotationConfig"
         participants:

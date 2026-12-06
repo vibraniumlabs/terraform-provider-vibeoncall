@@ -99,6 +99,7 @@ type fakeAPI struct {
 	nextRotID     int
 	schedules     map[int]*fakeSchedule
 	rotationPuts  int
+	rotationPut   map[string]json.RawMessage
 	nextWindowID  int
 	windows       map[int]*fakeWindow
 	windowPatch   map[string]json.RawMessage
@@ -568,12 +569,13 @@ func (a *fakeAPI) setTeamDefault(teamID, policyID int) {
 const fakeSchedulePageSize = 2
 
 type fakeRotation struct {
-	ID             int             `json:"id"`
-	Name           string          `json:"name"`
-	StartAt        string          `json:"startAt"`
-	RotationConfig json.RawMessage `json:"rotationConfig"`
-	Participants   []int           `json:"participants"`
-	inUse          bool
+	ID              int             `json:"id"`
+	Name            string          `json:"name"`
+	StartAt         string          `json:"startAt"`
+	RotationConfig  json.RawMessage `json:"rotationConfig"`
+	Participants    []int           `json:"participants"`
+	HandoffInterval *int            `json:"handoffInterval,omitempty"`
+	inUse           bool
 }
 
 type fakeSchedule struct {
@@ -697,8 +699,12 @@ func (a *fakeAPI) serveRotation(w http.ResponseWriter, r *http.Request, s *fakeS
 		if !checkHandOffTime(w, rot.RotationConfig) {
 			return
 		}
+		if _, configured := body["handoffInterval"]; !configured {
+			rot.HandoffInterval = s.Rotations[index].HandoffInterval
+		}
 		rot.ID = rotationID
 		s.Rotations[index] = rot
+		a.rotationPut = body
 		a.rotationPuts++
 		writeJSON(w, http.StatusOK, map[string]int{"id": rotationID})
 	case http.MethodDelete:
@@ -829,6 +835,7 @@ func (a *fakeAPI) rotationFromBody(body map[string]json.RawMessage) *fakeRotatio
 	_ = json.Unmarshal(body["name"], &rot.Name)
 	_ = json.Unmarshal(body["startAt"], &rot.StartAt)
 	_ = json.Unmarshal(body["participants"], &rot.Participants)
+	_ = json.Unmarshal(body["handoffInterval"], &rot.HandoffInterval)
 	for _, id := range rot.Participants {
 		if a.findUser(id) == nil {
 			return nil

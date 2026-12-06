@@ -13,6 +13,14 @@ An on-call schedule and its rotations.
 
 ~> **Note** Rotations are matched to existing ones by name, and rotations sharing a name by their order. Removing one of two rotations with the same name removes the later one. Moving a rotation to a new position rewrites the rotations in place by position, and the plan shows a warning when it does. Anything that targets a rotation by ID, such as overrides, escalation policies and routing rules, stays with the position, not the rotation you moved, so a policy can start paging a different rotation.
 
+## Handoff interval
+
+Set `handoff_interval` on a rotation to choose how often the next participant takes over. For example, use `259200` for three days or `1209600` for two weeks. Coverage still follows the rotation's daily or weekly windows. Handoffs count local calendar days and keep the same clock time across daylight-saving changes.
+
+On a new rotation, omit the interval to inherit a daily or weekly handoff. On refresh and import, Terraform records an explicit interval in state. An inherited interval appears as `null`.
+
+~> **Note** Removing `handoff_interval` from your configuration keeps the rotation's current interval and lets you manage it outside Terraform. To switch back to daily or weekly handoffs, set `86400` or `604800` explicitly.
+
 ## Example Usage
 
 ```terraform
@@ -49,10 +57,11 @@ resource "vibeoncall_schedule" "sre" {
 
   rotations = [
     {
-      # Hands off every Monday at 09:00 and covers the whole week.
-      name            = "Weekly"
-      start_date      = "2026-09-07"
-      participant_ids = [vibeoncall_team_membership.ada.user_id, vibeoncall_team_membership.alan.user_id]
+      # Covers the whole week and hands off every three days at 09:00.
+      name             = "Primary"
+      start_date       = "2026-09-07"
+      participant_ids  = [vibeoncall_team_membership.ada.user_id, vibeoncall_team_membership.alan.user_id]
+      handoff_interval = 259200
       weekly = {
         start_day  = "monday"
         start_time = "09:00"
@@ -105,9 +114,10 @@ Required:
 
 Optional:
 
-- `daily` (Attributes) Hand off every day. Coverage runs from `start_time` to `end_time`; equal times cover the whole day. (see [below for nested schema](#nestedatt--rotations--daily))
-- `weekly` (Attributes) Hand off every week, covering one range from `start_day` `start_time` to `end_day` `end_time`. The same start and end covers the whole week. (see [below for nested schema](#nestedatt--rotations--weekly))
-- `weekly_windows` (Attributes) Hand off every week, covering several windows. (see [below for nested schema](#nestedatt--rotations--weekly_windows))
+- `daily` (Attributes) Daily coverage from `start_time` to `end_time`. Equal times cover the whole day. (see [below for nested schema](#nestedatt--rotations--daily))
+- `handoff_interval` (Number) Time between participant handoffs, in seconds. Use a multiple of 86400 from 86400 through 31536000 (1 to 365 local calendar days). On create, the default is one day for daily coverage and one week for weekly coverage.
+- `weekly` (Attributes) Weekly coverage from `start_day` `start_time` to `end_day` `end_time`. The same start and end covers the whole week. (see [below for nested schema](#nestedatt--rotations--weekly))
+- `weekly_windows` (Attributes) Weekly coverage across several windows. (see [below for nested schema](#nestedatt--rotations--weekly_windows))
 
 Read-Only:
 
