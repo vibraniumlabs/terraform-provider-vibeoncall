@@ -180,9 +180,10 @@ func TestScheduleResourceStoresEachRotationShape(t *testing.T) {
   time_zone = "America/New_York"
   rotations = [
     {
-      name            = "Daily"
-      start_date      = "2026-09-01"
-      participant_ids = ["7"]
+      name             = "Daily"
+      start_date       = "2026-09-01"
+      participant_ids  = ["7"]
+      handoff_interval = 1209600
       daily = { start_time = "09:30", end_time = "17:30" }
     },
     {
@@ -200,9 +201,10 @@ func TestScheduleResourceStoresEachRotationShape(t *testing.T) {
       }
     },
     {
-      name            = "Weekends"
-      start_date      = "2026-09-05"
-      participant_ids = ["9"]
+      name             = "Weekends"
+      start_date       = "2026-09-05"
+      participant_ids  = ["9"]
+      handoff_interval = 86400
       weekly_windows = {
         windows = [
           { start_day = "saturday", start_time = "00:00", end_day = "saturday", end_time = "23:00" },
@@ -214,6 +216,8 @@ func TestScheduleResourceStoresEachRotationShape(t *testing.T) {
   ]`),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckNoResourceAttr("vibeoncall_schedule.test", "team_ids"),
+					resource.TestCheckResourceAttr("vibeoncall_schedule.test", "rotations.0.handoff_interval", "1209600"),
+					resource.TestCheckResourceAttr("vibeoncall_schedule.test", "rotations.2.handoff_interval", "86400"),
 					api.checkScheduleTeams([]int{}),
 					api.checkRotationConfig(0, `{"type":"daily","payload":{"startTime":"09:30","endTime":"17:30"}}`),
 					api.checkRotationConfig(1, `{"type":"weekly","payload":{"startDay":1,"startTime":"09:00","endDay":5,"endTime":"17:00","dailyStartTime":"09:00","dailyEndTime":"17:00","handOffDay":3}}`),
@@ -226,6 +230,123 @@ func TestScheduleResourceStoresEachRotationShape(t *testing.T) {
 				ImportStateVerify: true,
 			},
 		},
+	})
+}
+
+func TestScheduleResourceHandoffInterval(t *testing.T) {
+	api, srv := newFakeAPI(t, scheduleUsers...)
+	const address = "vibeoncall_schedule.test"
+	legacy := weeklyRotation("Legacy", "8")
+	weekly := func(name, interval string) string {
+		rotation := weeklyRotation(name, "9", "7")
+		if interval == "" {
+			return rotation
+		}
+		return fmt.Sprintf("merge(%s, { handoff_interval = %s })", rotation, interval)
+	}
+	config := func(rotations ...string) string {
+		return scheduleConfig(srv.URL, `
+  name      = "Primary"
+  time_zone = "America/New_York"
+`+rotationsAttr(rotations...))
+	}
+	checkInterval := func(seconds string) resource.TestCheckFunc {
+		return resource.ComposeAggregateTestCheckFunc(
+			resource.TestCheckResourceAttr(address, "rotations.1.id", "2"),
+			resource.TestCheckResourceAttr(address, "rotations.1.handoff_interval", seconds),
+			resource.TestCheckNoResourceAttr(address, "rotations.0.handoff_interval"),
+		)
+	}
+	checkPutInterval := func(want string) resource.TestCheckFunc {
+		return func(*terraform.State) error {
+			api.mu.Lock()
+			defer api.mu.Unlock()
+			if got := string(api.rotationPut["handoffInterval"]); got != want {
+				return fmt.Errorf("PUT handoffInterval = %q, want %q", got, want)
+			}
+			return nil
+		}
+	}
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories(),
+		CheckDestroy:             api.checkNothingLeft,
+		Steps: []resource.TestStep{
+			{
+				// The interval is unknown until the team is created.
+				Config: config(legacy, weekly("Primary", "259200 * tonumber(vibeoncall_team.payments.id)")),
+				Check:  checkInterval("259200"),
+			},
+			{
+				ResourceName:      address,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config:           config(legacy, weekly("Primary", "52 * 7 * 86400")),
+				ConfigPlanChecks: expectUpdate(),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					checkInterval("31449600"),
+					checkPutInterval("31449600"),
+					api.checkRotations([]wantRotation{{1, "Legacy", []int{8}}, {2, "Primary", []int{9, 7}}}),
+					api.checkRotationConfig(1, `{"type":"weekly","payload":{"startDay":1,"startTime":"09:00","endDay":1,"endTime":"09:00"}}`),
+				),
+			},
+			{
+				Config: config(legacy, weekly("Primary", "")),
+				Check:  checkInterval("31449600"),
+			},
+			{
+				// An unrelated change sends a full PUT without claiming the stored interval.
+				Config: config(legacy, weekly("Secondary", "")),
+				Check:  resource.ComposeAggregateTestCheckFunc(checkInterval("31449600"), checkPutInterval("")),
+			},
+			{
+				PreConfig: func() {
+					api.mu.Lock()
+					defer api.mu.Unlock()
+					api.schedules[1].Rotations[1].HandoffInterval = new(31536000)
+				},
+				RefreshState: true,
+				Check:        checkInterval("31536000"),
+			},
+			{
+				// The unmanaged interval follows its rotation ID when the first rotation is removed.
+				Config: config(weekly("Secondary", "")),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(address, "rotations.0.id", "2"),
+					resource.TestCheckResourceAttr(address, "rotations.0.handoff_interval", "31536000"),
+				),
+			},
+			{
+				Config: config(weekly("Secondary", "86400"), weekly("Backup", "365 * 86400")),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(address, "rotations.0.handoff_interval", "86400"),
+					resource.TestCheckResourceAttr(address, "rotations.1.handoff_interval", "31536000"),
+					checkPutInterval("86400"),
+				),
+			},
+		},
+	})
+}
+
+func TestScheduleResourceRejectsInvalidHandoffIntervalAfterItResolves(t *testing.T) {
+	_, srv := newFakeAPI(t, scheduleUsers...)
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories(),
+		Steps: []resource.TestStep{{
+			Config: scheduleConfig(srv.URL, `
+  name      = "Primary"
+  time_zone = "UTC"
+  rotations = [{
+    name             = "Daytime"
+    participant_ids  = ["7"]
+    start_date       = "2026-09-01"
+    daily            = { start_time = "09:00", end_time = "17:00" }
+    handoff_interval = tonumber(vibeoncall_team.payments.id)
+  }]`),
+			ExpectError: regexp.MustCompile("Invalid handoff interval"),
+		}},
 	})
 }
 
@@ -609,10 +730,11 @@ func TestScheduleResourceSavesWhatAPartialUpdateApplied(t *testing.T) {
 func TestScheduleResourceRejectsInvalidConfigAtPlanTime(t *testing.T) {
 	_, srv := newFakeAPI(t, scheduleUsers...)
 	valid := map[string]string{
-		"team_ids":        `vibeoncall_team.payments.id`,
-		"start_date":      `"2026-09-01"`,
-		"participant_ids": `"7", "8"`,
-		"shape":           `daily = { start_time = "09:00", end_time = "17:00" }`,
+		"team_ids":         `vibeoncall_team.payments.id`,
+		"start_date":       `"2026-09-01"`,
+		"participant_ids":  `"7", "8"`,
+		"handoff_interval": "null",
+		"shape":            `daily = { start_time = "09:00", end_time = "17:00" }`,
 	}
 
 	for name, tc := range map[string]struct {
@@ -627,6 +749,11 @@ func TestScheduleResourceRejectsInvalidConfigAtPlanTime(t *testing.T) {
 		"malformed start date":              {"start_date", `"2026/09/01"`, `must be a date in YYYY-MM-DD format`},
 		"impossible start date":             {"start_date", `"2026-02-30"`, `must be a date in YYYY-MM-DD format`},
 		"empty team list":                   {"team_ids", ``, `at least 1`},
+		"366 days":                          {"handoff_interval", "366 * 86400", "Invalid handoff interval"},
+		"53 weeks":                          {"handoff_interval", "53 * 7 * 86400", "Invalid handoff interval"},
+		"zero interval":                     {"handoff_interval", "0", "Invalid handoff interval"},
+		"negative interval":                 {"handoff_interval", "-86400", "Invalid handoff interval"},
+		"fractional days":                   {"handoff_interval", "129600", "Invalid handoff interval"},
 		"hand off time without day":         {"shape", `weekly = { start_day = "monday", start_time = "09:00", end_day = "monday", end_time = "09:00", hand_off_time = "09:00" }`, `hand_off_day" must be specified when`},
 		"windows hand off time without day": {"shape", `weekly_windows = { windows = [{ start_day = "monday", start_time = "09:00", end_day = "monday", end_time = "17:00" }], hand_off_time = "09:00" }`, `hand_off_day" must be specified when`},
 		"malformed hand off time":           {"shape", `weekly = { start_day = "monday", start_time = "09:00", end_day = "monday", end_time = "09:00", hand_off_day = "monday", hand_off_time = "9:00" }`, `must be a 24-hour time`},
@@ -645,11 +772,12 @@ func TestScheduleResourceRejectsInvalidConfigAtPlanTime(t *testing.T) {
   time_zone = "Asia/Taipei"
   team_ids  = [%s]
   rotations = [{
-    name            = "Primary"
-    start_date      = %s
-    participant_ids = [%s]
+    name             = "Primary"
+    start_date       = %s
+    participant_ids  = [%s]
+    handoff_interval = %s
     %s
-  }]`, attrs["team_ids"], attrs["start_date"], attrs["participant_ids"], attrs["shape"])),
+  }]`, attrs["team_ids"], attrs["start_date"], attrs["participant_ids"], attrs["handoff_interval"], attrs["shape"])),
 					PlanOnly:    true,
 					ExpectError: regexp.MustCompile(tc.want),
 				}},

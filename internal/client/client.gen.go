@@ -2816,7 +2816,9 @@ type PublicScheduleRotationConfig1Type string
 
 // PublicScheduleRotationInput defines model for PublicScheduleRotationInput.
 type PublicScheduleRotationInput struct {
-	Name string `json:"name"`
+	// HandoffInterval Participant handoff interval in seconds, in whole calendar days from 1 through 365. Omit on create for the daily or weekly default. Omit on update or preview to keep the stored interval.
+	HandoffInterval *int   `json:"handoffInterval,omitempty"`
+	Name            string `json:"name"`
 
 	// Participants Ordered user IDs; each ID must appear only once.
 	Participants []int `json:"participants"`
@@ -2830,6 +2832,9 @@ type PublicScheduleRotationInput struct {
 
 // PublicScheduleRotationResponse defines model for PublicScheduleRotationResponse.
 type PublicScheduleRotationResponse struct {
+	// HandoffInterval Participant handoff interval in seconds, in whole calendar days from 1 through 365. Omit on create for the daily or weekly default. Omit on update or preview to keep the stored interval.
+	HandoffInterval *int `json:"handoffInterval,omitempty"`
+
 	// Id Rotation ID.
 	Id   int32  `json:"id"`
 	Name string `json:"name"`
@@ -2846,7 +2851,9 @@ type PublicScheduleRotationResponse struct {
 
 // PublicScheduleRotationUpdateInput defines model for PublicScheduleRotationUpdateInput.
 type PublicScheduleRotationUpdateInput struct {
-	Name string `json:"name"`
+	// HandoffInterval Participant handoff interval in seconds, in whole calendar days from 1 through 365. Omit on create for the daily or weekly default. Omit on update or preview to keep the stored interval.
+	HandoffInterval *int   `json:"handoffInterval,omitempty"`
+	Name            string `json:"name"`
 
 	// Participants Ordered user IDs; each ID must appear only once.
 	Participants []int `json:"participants"`
