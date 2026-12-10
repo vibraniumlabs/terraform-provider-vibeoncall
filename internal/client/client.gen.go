@@ -299,6 +299,7 @@ const (
 	AlertRoutingProviderConditionRuleProvidersCloudamqp    AlertRoutingProviderConditionRuleProviders = "cloudamqp"
 	AlertRoutingProviderConditionRuleProvidersCloudwatch   AlertRoutingProviderConditionRuleProviders = "cloudwatch"
 	AlertRoutingProviderConditionRuleProvidersCoralogix    AlertRoutingProviderConditionRuleProviders = "coralogix"
+	AlertRoutingProviderConditionRuleProvidersCronitor     AlertRoutingProviderConditionRuleProviders = "cronitor"
 	AlertRoutingProviderConditionRuleProvidersDatadog      AlertRoutingProviderConditionRuleProviders = "datadog"
 	AlertRoutingProviderConditionRuleProvidersEmail        AlertRoutingProviderConditionRuleProviders = "email"
 	AlertRoutingProviderConditionRuleProvidersEmbraceio    AlertRoutingProviderConditionRuleProviders = "embraceio"
@@ -324,6 +325,8 @@ func (e AlertRoutingProviderConditionRuleProviders) Valid() bool {
 	case AlertRoutingProviderConditionRuleProvidersCloudwatch:
 		return true
 	case AlertRoutingProviderConditionRuleProvidersCoralogix:
+		return true
+	case AlertRoutingProviderConditionRuleProvidersCronitor:
 		return true
 	case AlertRoutingProviderConditionRuleProvidersDatadog:
 		return true
@@ -488,6 +491,7 @@ const (
 	AlertSourceProviderCloudamqp    AlertSourceProvider = "cloudamqp"
 	AlertSourceProviderCloudwatch   AlertSourceProvider = "cloudwatch"
 	AlertSourceProviderCoralogix    AlertSourceProvider = "coralogix"
+	AlertSourceProviderCronitor     AlertSourceProvider = "cronitor"
 	AlertSourceProviderDatadog      AlertSourceProvider = "datadog"
 	AlertSourceProviderEmail        AlertSourceProvider = "email"
 	AlertSourceProviderEmbraceio    AlertSourceProvider = "embraceio"
@@ -512,6 +516,8 @@ func (e AlertSourceProvider) Valid() bool {
 	case AlertSourceProviderCloudwatch:
 		return true
 	case AlertSourceProviderCoralogix:
+		return true
+	case AlertSourceProviderCronitor:
 		return true
 	case AlertSourceProviderDatadog:
 		return true
@@ -677,6 +683,7 @@ const (
 	CreateAlertSourceRequestProviderCloudamqp    CreateAlertSourceRequestProvider = "cloudamqp"
 	CreateAlertSourceRequestProviderCloudwatch   CreateAlertSourceRequestProvider = "cloudwatch"
 	CreateAlertSourceRequestProviderCoralogix    CreateAlertSourceRequestProvider = "coralogix"
+	CreateAlertSourceRequestProviderCronitor     CreateAlertSourceRequestProvider = "cronitor"
 	CreateAlertSourceRequestProviderDatadog      CreateAlertSourceRequestProvider = "datadog"
 	CreateAlertSourceRequestProviderEmail        CreateAlertSourceRequestProvider = "email"
 	CreateAlertSourceRequestProviderEmbraceio    CreateAlertSourceRequestProvider = "embraceio"
@@ -701,6 +708,8 @@ func (e CreateAlertSourceRequestProvider) Valid() bool {
 	case CreateAlertSourceRequestProviderCloudwatch:
 		return true
 	case CreateAlertSourceRequestProviderCoralogix:
+		return true
+	case CreateAlertSourceRequestProviderCronitor:
 		return true
 	case CreateAlertSourceRequestProviderDatadog:
 		return true
@@ -959,6 +968,7 @@ const (
 	MaintenanceWindowProviderConditionRuleProvidersCloudamqp    MaintenanceWindowProviderConditionRuleProviders = "cloudamqp"
 	MaintenanceWindowProviderConditionRuleProvidersCloudwatch   MaintenanceWindowProviderConditionRuleProviders = "cloudwatch"
 	MaintenanceWindowProviderConditionRuleProvidersCoralogix    MaintenanceWindowProviderConditionRuleProviders = "coralogix"
+	MaintenanceWindowProviderConditionRuleProvidersCronitor     MaintenanceWindowProviderConditionRuleProviders = "cronitor"
 	MaintenanceWindowProviderConditionRuleProvidersDatadog      MaintenanceWindowProviderConditionRuleProviders = "datadog"
 	MaintenanceWindowProviderConditionRuleProvidersEmail        MaintenanceWindowProviderConditionRuleProviders = "email"
 	MaintenanceWindowProviderConditionRuleProvidersEmbraceio    MaintenanceWindowProviderConditionRuleProviders = "embraceio"
@@ -984,6 +994,8 @@ func (e MaintenanceWindowProviderConditionRuleProviders) Valid() bool {
 	case MaintenanceWindowProviderConditionRuleProvidersCloudwatch:
 		return true
 	case MaintenanceWindowProviderConditionRuleProvidersCoralogix:
+		return true
+	case MaintenanceWindowProviderConditionRuleProvidersCronitor:
 		return true
 	case MaintenanceWindowProviderConditionRuleProvidersDatadog:
 		return true
@@ -1541,6 +1553,24 @@ func (e ListMembersParamsStatus) Valid() bool {
 	}
 }
 
+// Defines values for RevokeMemberAccess200JSONResponseBodyOutcome.
+const (
+	RevokeMemberAccess200JSONResponseBodyOutcomeAlreadyRevoked RevokeMemberAccess200JSONResponseBodyOutcome = "alreadyRevoked"
+	RevokeMemberAccess200JSONResponseBodyOutcomeRevoked        RevokeMemberAccess200JSONResponseBodyOutcome = "revoked"
+)
+
+// Valid indicates whether the value is a known member of the RevokeMemberAccess200JSONResponseBodyOutcome enum.
+func (e RevokeMemberAccess200JSONResponseBodyOutcome) Valid() bool {
+	switch e {
+	case RevokeMemberAccess200JSONResponseBodyOutcomeAlreadyRevoked:
+		return true
+	case RevokeMemberAccess200JSONResponseBodyOutcomeRevoked:
+		return true
+	default:
+		return false
+	}
+}
+
 // AlertAcknowledger defines model for AlertAcknowledger.
 type AlertAcknowledger struct {
 	Email    nullable.Nullable[string] `json:"email"`
@@ -2063,8 +2093,11 @@ type CreateMaintenanceWindowRequest struct {
 	// StartAt ISO 8601 start instant. On create it must not be more than two minutes in the past.
 	StartAt time.Time `json:"startAt"`
 
-	// TeamId Team the window is scoped to. Omit or send null for a global window that applies to every team in the organization. Fixed after creation.
+	// TeamId Team the window is scoped to. Omit or send null for a global window that applies to every team in the organization. Fixed after creation. Leave out when sending templateId: the template sets the scope.
 	TeamId nullable.Nullable[int32] `json:"teamId,omitempty"`
+
+	// TemplateId ID of a maintenance template, as returned by GET /maintenance-templates. The window gets a copy of the template's team scope and conditions; it keeps no link to the template. Cannot be sent together with conditions or conditionsLogicalOperator.
+	TemplateId nullable.Nullable[int32] `json:"templateId,omitempty"`
 }
 
 // CreateMaintenanceWindowRequestConditionsLogicalOperator How the top-level conditions combine. Must be sent together with conditions.
@@ -2072,10 +2105,13 @@ type CreateMaintenanceWindowRequestConditionsLogicalOperator string
 
 // CreatePublicEscalationPolicyRequest defines model for CreatePublicEscalationPolicyRequest.
 type CreatePublicEscalationPolicyRequest struct {
-	Description string                 `json:"description"`
-	IsDefault   *bool                  `json:"isDefault,omitempty"`
-	Name        string                 `json:"name"`
-	TeamId      nullable.Nullable[int] `json:"teamId,omitempty"`
+	Description string `json:"description"`
+	IsDefault   *bool  `json:"isDefault,omitempty"`
+	Name        string `json:"name"`
+
+	// Repeat Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it. Every field is optional. On create, a field left out takes its default (off, 300000 ms, 3); on update it keeps its saved value. A value outside the limits is rejected.
+	Repeat *PublicEscalationPolicyRepeatInput `json:"repeat,omitempty"`
+	TeamId nullable.Nullable[int]             `json:"teamId,omitempty"`
 
 	// Tiers At least one tier is required. Tiers escalate in array order, starting with the first item. The server assigns their positions.
 	Tiers []PublicEscalationPolicyTierInput `json:"tiers"`
@@ -2581,13 +2617,40 @@ type PublicEscalationPolicyListResponse struct {
 	Total    int                              `json:"total"`
 }
 
+// PublicEscalationPolicyRepeatInput Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it. Every field is optional. On create, a field left out takes its default (off, 300000 ms, 3); on update it keeps its saved value. A value outside the limits is rejected.
+type PublicEscalationPolicyRepeatInput struct {
+	// Enabled Whether the policy repeats.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Interval Wait after the last tier is paged before the first tier runs again, in milliseconds (60000 to 3600000, which is 1 to 60 minutes). The same unit as a tier's `acknowledgementTimeThreshold`.
+	Interval *int `json:"interval,omitempty"`
+
+	// MaxCount How many more times the policy runs after its first run (1 to 20). 3 means four runs in total.
+	MaxCount *int `json:"maxCount,omitempty"`
+}
+
+// PublicEscalationPolicyRepeatResponse Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it.
+type PublicEscalationPolicyRepeatResponse struct {
+	// Enabled Whether the policy repeats.
+	Enabled bool `json:"enabled"`
+
+	// Interval Wait after the last tier is paged before the first tier runs again, in milliseconds (60000 to 3600000, which is 1 to 60 minutes). The same unit as a tier's `acknowledgementTimeThreshold`.
+	Interval int `json:"interval"`
+
+	// MaxCount How many more times the policy runs after its first run (1 to 20). 3 means four runs in total.
+	MaxCount int `json:"maxCount"`
+}
+
 // PublicEscalationPolicyResponse defines model for PublicEscalationPolicyResponse.
 type PublicEscalationPolicyResponse struct {
-	Description string                 `json:"description"`
-	Id          int                    `json:"id"`
-	IsDefault   bool                   `json:"isDefault"`
-	Name        string                 `json:"name"`
-	TeamId      nullable.Nullable[int] `json:"teamId"`
+	Description string `json:"description"`
+	Id          int    `json:"id"`
+	IsDefault   bool   `json:"isDefault"`
+	Name        string `json:"name"`
+
+	// Repeat Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it.
+	Repeat PublicEscalationPolicyRepeatResponse `json:"repeat"`
+	TeamId nullable.Nullable[int]               `json:"teamId"`
 
 	// Tiers Tiers in escalation order, starting with the first item.
 	Tiers     []PublicEscalationPolicyTierResponse `json:"tiers"`
@@ -3282,6 +3345,9 @@ type UpdatePublicEscalationPolicyRequest struct {
 	IsDefault   *bool   `json:"isDefault,omitempty"`
 	Name        *string `json:"name,omitempty"`
 
+	// Repeat Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it. Every field is optional. On create, a field left out takes its default (off, 300000 ms, 3); on update it keeps its saved value. A value outside the limits is rejected.
+	Repeat *PublicEscalationPolicyRepeatInput `json:"repeat,omitempty"`
+
 	// Tiers At least one tier is required. Tiers escalate in array order, starting with the first item. The server assigns their positions.
 	Tiers *[]PublicEscalationPolicyTierInput `json:"tiers,omitempty"`
 }
@@ -3534,6 +3600,9 @@ type ListMembersParams struct {
 
 // ListMembersParamsStatus defines parameters for ListMembers.
 type ListMembersParamsStatus string
+
+// RevokeMemberAccess200JSONResponseBodyOutcome defines parameters for RevokeMemberAccess.
+type RevokeMemberAccess200JSONResponseBodyOutcome string
 
 // ListSchedulesParams defines parameters for ListSchedules.
 type ListSchedulesParams struct {
@@ -8254,7 +8323,7 @@ type ClientInterface interface {
 
 	// CreateMaintenanceWindowWithBody Create a maintenance window
 	//
-	// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
+	// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -8263,7 +8332,7 @@ type ClientInterface interface {
 
 	// CreateMaintenanceWindow Create a maintenance window
 	//
-	// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
+	// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -8320,6 +8389,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /members/{userId} (the `GetMember` operationId).
 	GetMember(ctx context.Context, userId int32, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RevokeMemberAccess Revoke access for one organization member
+	//
+	// Requires member.manage. A full-scope key may revoke a built-in administrator if another active built-in administrator remains. Repeating a revoke returns alreadyRevoked.
+	//
+	// Corresponds with POST /members/{userId}/revoke (the `RevokeMemberAccess` operationId).
+	RevokeMemberAccess(ctx context.Context, userId int32, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListSchedules List schedules
 	//
@@ -9170,7 +9246,7 @@ func (c *Client) ListMaintenanceWindows(ctx context.Context, params *ListMainten
 
 // CreateMaintenanceWindowWithBody Create a maintenance window
 //
-// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
+// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
 //
 // Takes any type of body and a specified content type.
 //
@@ -9189,7 +9265,7 @@ func (c *Client) CreateMaintenanceWindowWithBody(ctx context.Context, contentTyp
 
 // CreateMaintenanceWindow Create a maintenance window
 //
-// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
+// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -9317,6 +9393,23 @@ func (c *Client) ListMembers(ctx context.Context, params *ListMembersParams, req
 // Corresponds with GET /members/{userId} (the `GetMember` operationId).
 func (c *Client) GetMember(ctx context.Context, userId int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetMemberRequest(c.Server, userId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RevokeMemberAccess Revoke access for one organization member
+//
+// Requires member.manage. A full-scope key may revoke a built-in administrator if another active built-in administrator remains. Repeating a revoke returns alreadyRevoked.
+//
+// Corresponds with POST /members/{userId}/revoke (the `RevokeMemberAccess` operationId).
+func (c *Client) RevokeMemberAccess(ctx context.Context, userId int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRevokeMemberAccessRequest(c.Server, userId)
 	if err != nil {
 		return nil, err
 	}
@@ -11552,6 +11645,40 @@ func NewGetMemberRequest(server string, userId int32) (*http.Request, error) {
 	return req, nil
 }
 
+// NewRevokeMemberAccessRequest constructs an http.Request for the RevokeMemberAccess method
+func NewRevokeMemberAccessRequest(server string, userId int32) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "userId", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/members/%s/revoke", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListSchedulesRequest constructs an http.Request for the ListSchedules method
 func NewListSchedulesRequest(server string, params *ListSchedulesParams) (*http.Request, error) {
 	var err error
@@ -13703,7 +13830,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateMaintenanceWindowWithBodyWithResponse Create a maintenance window
 	//
-	// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
+	// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -13712,7 +13839,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateMaintenanceWindowWithResponse Create a maintenance window
 	//
-	// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
+	// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -13779,6 +13906,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /members/{userId} (the `GetMember` operationId).
 	GetMemberWithResponse(ctx context.Context, userId int32, reqEditors ...RequestEditorFn) (*GetMemberResponse, error)
+
+	// RevokeMemberAccessWithResponse Revoke access for one organization member
+	//
+	// Requires member.manage. A full-scope key may revoke a built-in administrator if another active built-in administrator remains. Repeating a revoke returns alreadyRevoked.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /members/{userId}/revoke (the `RevokeMemberAccess` operationId).
+	RevokeMemberAccessWithResponse(ctx context.Context, userId int32, reqEditors ...RequestEditorFn) (*RevokeMemberAccessResponse, error)
 
 	// ListSchedulesWithResponse List schedules
 	//
@@ -16129,6 +16265,95 @@ func (r GetMemberResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetMemberResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RevokeMemberAccessResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Outcome RevokeMemberAccess200JSONResponseBodyOutcome `json:"outcome"`
+		UserId  int                                          `json:"userId"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ValidationErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RevokeMemberAccessResponse) GetJSON200() *struct {
+	Outcome RevokeMemberAccess200JSONResponseBodyOutcome `json:"outcome"`
+	UserId  int                                          `json:"userId"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RevokeMemberAccessResponse) GetJSON400() *ValidationErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RevokeMemberAccessResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RevokeMemberAccessResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RevokeMemberAccessResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r RevokeMemberAccessResponse) GetJSON409() *ErrorResponse {
+	return r.JSON409
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r RevokeMemberAccessResponse) GetJSON500() *ErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r RevokeMemberAccessResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RevokeMemberAccessResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RevokeMemberAccessResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RevokeMemberAccessResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -19096,7 +19321,7 @@ func (c *ClientWithResponses) ListMaintenanceWindowsWithResponse(ctx context.Con
 
 // CreateMaintenanceWindowWithBodyWithResponse Create a maintenance window
 //
-// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
+// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19111,7 +19336,7 @@ func (c *ClientWithResponses) CreateMaintenanceWindowWithBodyWithResponse(ctx co
 
 // CreateMaintenanceWindowWithResponse Create a maintenance window
 //
-// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
+// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19225,6 +19450,21 @@ func (c *ClientWithResponses) GetMemberWithResponse(ctx context.Context, userId 
 		return nil, err
 	}
 	return ParseGetMemberResponse(rsp)
+}
+
+// RevokeMemberAccessWithResponse Revoke access for one organization member
+//
+// Requires member.manage. A full-scope key may revoke a built-in administrator if another active built-in administrator remains. Repeating a revoke returns alreadyRevoked.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /members/{userId}/revoke (the `RevokeMemberAccess` operationId).
+func (c *ClientWithResponses) RevokeMemberAccessWithResponse(ctx context.Context, userId int32, reqEditors ...RequestEditorFn) (*RevokeMemberAccessResponse, error) {
+	rsp, err := c.RevokeMemberAccess(ctx, userId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRevokeMemberAccessResponse(rsp)
 }
 
 // ListSchedulesWithResponse List schedules
@@ -21496,6 +21736,77 @@ func ParseGetMemberResponse(rsp *http.Response) (*GetMemberResponse, error) {
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRevokeMemberAccessResponse parses an HTTP response from a RevokeMemberAccessWithResponse call
+func ParseRevokeMemberAccessResponse(rsp *http.Response) (*RevokeMemberAccessResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RevokeMemberAccessResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Outcome RevokeMemberAccess200JSONResponseBodyOutcome `json:"outcome"`
+			UserId  int                                          `json:"userId"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ValidationErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse

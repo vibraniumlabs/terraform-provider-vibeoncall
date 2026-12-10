@@ -1,3 +1,10 @@
+## 0.1.4 (Unreleased)
+
+ENHANCEMENTS:
+
+* resource/vibeoncall_alert_source: Accept `type = "cronitor"` for Cronitor webhook sources. Upgrade the provider to this version or later to configure Cronitor sources.
+* resource/vibeoncall_alert_route, resource/vibeoncall_maintenance_window: Accept `cronitor` in provider conditions.
+
 ## 0.1.3 (December 1, 2026)
 
 ENHANCEMENTS:

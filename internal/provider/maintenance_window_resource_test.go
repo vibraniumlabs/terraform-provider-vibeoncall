@@ -227,7 +227,7 @@ func TestMaintenanceWindowResourceLifecycle(t *testing.T) {
 	})
 }
 
-func TestMaintenanceWindowResourceJiraAndPagerDutyConditions(t *testing.T) {
+func TestMaintenanceWindowResourceSourceTypeConditions(t *testing.T) {
 	api, srv := newFakeAPI(t)
 	const window = "vibeoncall_maintenance_window.deploy"
 	start := time.Now().Add(24 * time.Hour).Truncate(time.Second).UTC()
@@ -239,7 +239,7 @@ func TestMaintenanceWindowResourceJiraAndPagerDutyConditions(t *testing.T) {
   }]
 `, providers))
 	}
-	updated := config(`"datadog", "jira", "pagerduty"`)
+	updated := config(`"cronitor", "datadog", "jira", "pagerduty"`)
 
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories(),
@@ -257,7 +257,7 @@ func TestMaintenanceWindowResourceJiraAndPagerDutyConditions(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(window, plancheck.ResourceActionUpdate)},
 				},
-				Check: api.checkWindowConditions("AND", `[{"type":"provider","rule":{"operator":"one_of","providers":["datadog","jira","pagerduty"]}}]`),
+				Check: api.checkWindowConditions("AND", `[{"type":"provider","rule":{"operator":"one_of","providers":["cronitor","datadog","jira","pagerduty"]}}]`),
 			},
 			{ResourceName: window, ImportState: true, ImportStateVerify: true},
 			{Config: updated, PlanOnly: true},
