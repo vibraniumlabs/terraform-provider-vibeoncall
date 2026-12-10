@@ -1,3 +1,13 @@
+## 0.1.4 (Unreleased)
+
+FEATURES:
+
+* **New Resource:** `vibeoncall_maintenance_template` manages reusable team scopes and alert conditions for maintenance windows.
+
+ENHANCEMENTS:
+
+* resource/vibeoncall_maintenance_window: Set `template_id` to copy a template's scope and conditions when creating a window. Later template changes apply only to new windows.
+
 ## 0.1.3 (December 1, 2026)
 
 ENHANCEMENTS:
