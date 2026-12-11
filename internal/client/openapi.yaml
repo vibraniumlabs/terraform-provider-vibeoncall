@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: |-
     Public REST API for accessing teams, team members, organization members, on-call schedules, escalation policies,
-    service catalog services, maintenance windows, chat channels, alert sources, alert routings, incidents, alerts,
+    service catalog services, maintenance windows and templates, chat channels, alert sources, alert routings, incidents, alerts,
     paging history, and automation actions.
 
     Authentication is performed via API key using the Authorization header
@@ -33,6 +33,8 @@ tags:
     description: Operations related to service catalog services.
   - name: Maintenance Windows
     description: Operations related to maintenance windows, which suppress automatic paging for a planned period.
+  - name: Maintenance Templates
+    description: Saved team scope and conditions that maintenance windows can be created from.
   - name: Chat Integrations
     description: Channels of the chat platform (Slack or Microsoft Teams) the organization is connected to.
   - name: Automation Actions
@@ -1761,6 +1763,178 @@ components:
               description: Incident messages grouped by source - slack/microsoftTeams/email (included when ?include=conversations).
             meetingTranscripts:
               description: Meeting transcripts (included when ?include=meetingTranscripts).
+    IncidentCustomField:
+      anyOf:
+        - type: object
+          properties:
+            name:
+              type: string
+            value:
+              type:
+                - string
+                - "null"
+            id:
+              type: string
+              minLength: 1
+          required:
+            - name
+            - value
+            - id
+          additionalProperties: false
+        - type: object
+          properties:
+            id:
+              type: string
+              minLength: 1
+            name:
+              type: string
+            type:
+              type: string
+              enum:
+                - text
+            definitionId:
+              type: string
+              format: uuid
+            value:
+              type:
+                - string
+                - "null"
+          required:
+            - id
+            - name
+            - type
+            - definitionId
+            - value
+          additionalProperties: false
+        - type: object
+          properties:
+            id:
+              type: string
+              minLength: 1
+            name:
+              type: string
+            definitionId:
+              type: string
+              format: uuid
+            type:
+              type: string
+              enum:
+                - checkbox
+            value:
+              type:
+                - boolean
+                - "null"
+          required:
+            - id
+            - name
+            - definitionId
+            - type
+            - value
+          additionalProperties: false
+        - type: object
+          properties:
+            id:
+              type: string
+              minLength: 1
+            name:
+              type: string
+            definitionId:
+              type: string
+              format: uuid
+            selectedOptions:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  label:
+                    type: string
+                required:
+                  - id
+                  - label
+            type:
+              type: string
+              enum:
+                - singleSelect
+                - radio
+            value:
+              type:
+                - string
+                - "null"
+              format: uuid
+          required:
+            - id
+            - name
+            - definitionId
+            - selectedOptions
+            - type
+            - value
+          additionalProperties: false
+        - type: object
+          properties:
+            id:
+              type: string
+              minLength: 1
+            name:
+              type: string
+            definitionId:
+              type: string
+              format: uuid
+            selectedOptions:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  label:
+                    type: string
+                required:
+                  - id
+                  - label
+            type:
+              type: string
+              enum:
+                - multiSelect
+            value:
+              type:
+                - array
+                - "null"
+              items:
+                type: string
+                format: uuid
+          required:
+            - id
+            - name
+            - definitionId
+            - selectedOptions
+            - type
+            - value
+          additionalProperties: false
+      required:
+        - id
+        - name
+        - value
+      properties:
+        id:
+          type: string
+          minLength: 1
+        name: &a4
+          type: string
+        definitionId: &a5
+          type: string
+          format: uuid
+        value: &a6
+          type:
+            - string
+            - boolean
+            - array
+            - "null"
+          items:
+            type: string
     IncidentSummary:
       type: object
       properties:
@@ -1847,30 +2021,6 @@ components:
           description: UTC ISO 8601 timestamp when the incident record was last updated; the same value used by updatedSince. Includes changes to responder and label assignments, and manual timeline entry submissions. Unchanged assignments do not advance it. Automatic and AI-generated timeline entries alone do not advance it. Null when unavailable.
         externalLinks:
           description: External links associated with the incident (Slack, PagerDuty, Jira, etc.).
-        customFields:
-          type: array
-          items:
-            type: object
-            properties:
-              id:
-                type: string
-                minLength: 1
-              name:
-                type: string
-              value:
-                type:
-                  - string
-                  - "null"
-            required:
-              - id
-              - name
-              - value
-            additionalProperties: false
-          description: Per-incident custom fields with permanent opaque IDs. IDs survive name/value edits and differ across incidents.
-          example:
-            - id: cf_8b2c69f0-7466-49b8-8fe8-39d477f502cd
-              name: region
-              value: us-east-1
         responders:
           type: array
           items:
@@ -2013,6 +2163,11 @@ components:
             - name
             - description
           description: Owning team of the incident.
+        customFields:
+          type: array
+          items:
+            $ref: "#/components/schemas/IncidentCustomField"
+          description: One-off text entries have id, name and a nullable string value. Shared entries also include definitionId and type. Clients reading customFields must accept booleans for shared checkboxes and arrays of option IDs for shared multi-selects. Shared values can also be null. Choice entries include captured option labels.
       required:
         - id
         - title
@@ -2126,22 +2281,8 @@ components:
         customFields:
           type: array
           items:
-            type: object
-            properties:
-              id:
-                type: string
-                minLength: 1
-              name:
-                type: string
-              value:
-                type:
-                  - string
-                  - "null"
-            required:
-              - id
-              - name
-              - value
-            additionalProperties: false
+            $ref: "#/components/schemas/IncidentCustomField"
+          description: One-off text entries have id, name and a nullable string value. Shared entries also include definitionId and type. Clients reading customFields must accept booleans for shared checkboxes and arrays of option IDs for shared multi-selects. Shared values can also be null. Choice entries include captured option labels.
       required:
         - customFields
     AlertsListResponse:
@@ -3663,7 +3804,14 @@ components:
             - integer
             - "null"
           exclusiveMinimum: 0
-          description: Team the window is scoped to. Omit or send null for a global window that applies to every team in the organization. Fixed after creation.
+          description: "Team the window is scoped to. Omit or send null for a global window that applies to every team in the organization. Fixed after creation. Leave out when sending templateId: the template sets the scope."
+          format: int32
+        templateId:
+          type:
+            - integer
+            - "null"
+          exclusiveMinimum: 0
+          description: ID of a maintenance template, as returned by GET /maintenance-templates. The window gets a copy of the template's team scope and conditions; it keeps no link to the template. Cannot be sent together with conditions or conditionsLogicalOperator.
           format: int32
         name:
           type: string
@@ -3777,6 +3925,161 @@ components:
         - total
         - hasMore
         - alerts
+    MaintenanceTemplatesListResponse:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: Total number of maintenance templates matching the filters.
+          format: int32
+        hasMore:
+          type: boolean
+          description: Whether more maintenance templates are available beyond the current page.
+        maintenanceTemplates:
+          type: array
+          items:
+            $ref: "#/components/schemas/MaintenanceTemplate"
+      required:
+        - total
+        - hasMore
+        - maintenanceTemplates
+    MaintenanceTemplate:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique identifier of the maintenance template.
+          format: int32
+        name:
+          type: string
+          description: Display name.
+        description:
+          type:
+            - string
+            - "null"
+          description: Description.
+        teamId:
+          type:
+            - integer
+            - "null"
+          description: ID of the team the template is scoped to, or null for a global template.
+          format: int32
+        conditions:
+          type:
+            - array
+            - "null"
+          items:
+            $ref: "#/components/schemas/MaintenanceWindowCondition"
+          description: Conditions limiting which in-scope alerts apply; null when the template applies to all.
+        conditionsLogicalOperator:
+          type:
+            - string
+            - "null"
+          enum:
+            - AND
+            - OR
+          description: How the top-level conditions combine; null when there are no conditions.
+        createdAt:
+          type: string
+          format: date-time
+          description: ISO 8601 creation timestamp.
+        updatedAt:
+          type: string
+          format: date-time
+          description: ISO 8601 last-update timestamp.
+      required:
+        - id
+        - name
+        - description
+        - teamId
+        - conditions
+        - conditionsLogicalOperator
+        - createdAt
+        - updatedAt
+    MaintenanceTemplateResponse:
+      type: object
+      properties:
+        maintenanceTemplate:
+          $ref: "#/components/schemas/MaintenanceTemplate"
+      required:
+        - maintenanceTemplate
+    CreateMaintenanceTemplateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Display name (max 64 characters).
+        description:
+          type:
+            - string
+            - "null"
+          maxLength: 512
+          description: Description (max 512 characters).
+        teamId:
+          type:
+            - integer
+            - "null"
+          exclusiveMinimum: 0
+          description: Team the template, and every window made from it, is scoped to. Omit or send null for a global template that applies to every team in the organization.
+          format: int32
+        conditions:
+          type:
+            - array
+            - "null"
+          items:
+            $ref: "#/components/schemas/MaintenanceWindowCondition"
+          minItems: 1
+          description: "Limits which in-scope alerts a window made from the template applies to. Omit or send null to suppress automatic paging for every alert in scope. Must be sent together with conditionsLogicalOperator. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions."
+        conditionsLogicalOperator:
+          type:
+            - string
+            - "null"
+          enum: &a2
+            - AND
+            - OR
+          description: How the top-level conditions combine. Must be sent together with conditions.
+      required:
+        - name
+      additionalProperties: false
+    UpdateMaintenanceTemplateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Display name (max 64 characters).
+        description:
+          type:
+            - string
+            - "null"
+          maxLength: 512
+          description: Description (max 512 characters).
+        teamId:
+          type:
+            - integer
+            - "null"
+          exclusiveMinimum: 0
+          description: Team the template, and every window made from it, is scoped to. Omit or send null for a global template that applies to every team in the organization.
+          format: int32
+        conditions:
+          type:
+            - array
+            - "null"
+          items:
+            $ref: "#/components/schemas/MaintenanceWindowCondition"
+          minItems: 1
+          description: "Limits which in-scope alerts a window made from the template applies to. Omit or send null to suppress automatic paging for every alert in scope. Must be sent together with conditionsLogicalOperator. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions."
+        conditionsLogicalOperator:
+          type:
+            - string
+            - "null"
+          enum: *a2
+          description: How the top-level conditions combine. Must be sent together with conditions.
+      additionalProperties: false
+      description: "Partial update: only the fields sent are changed. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it."
     AlertSourceListResponse:
       type: object
       properties:
@@ -3825,7 +4128,7 @@ components:
           exclusiveMinimum: 0
         deduplication:
           description: Null uses the provider default; an empty string disables matching. Omission preserves the setting on update.
-          anyOf: &a2
+          anyOf: &a3
             - $ref: "#/components/schemas/AlertSourceDeduplication"
             - type: "null"
         isEnabled:
@@ -3900,7 +4203,7 @@ components:
           description: Omit or send null for an organization-level source. Cannot be changed later.
         deduplication:
           description: Null uses the provider default; an empty string disables matching. Omission preserves the setting on update.
-          anyOf: *a2
+          anyOf: *a3
         alertRoutingId:
           type:
             - integer
@@ -3923,7 +4226,7 @@ components:
           maxLength: 255
         deduplication:
           description: Null uses the provider default; an empty string disables matching. Omission preserves the setting on update.
-          anyOf: *a2
+          anyOf: *a3
         alertRoutingId:
           type:
             - integer
@@ -6670,7 +6973,7 @@ paths:
       security:
         - ApiKeyAuth: []
       summary: Page an alert or incident through an escalation policy
-      description: Pages exactly one existing alert or incident through any escalation policy in the API key’s organization, starting at its first tier. Requires alert.page for alertId or incident.page for incidentId, including when paging is skipped. Returns an empty 202 Accepted after durable workflow initiation, or skips paging when the target is not open or the alert is muted. It does not reopen the target. Notification delivery continues asynchronously using existing urgency and notification preferences. An optional Idempotency-Key replays the original response, including failures and skipped 202 responses, for 24 hours from reservation. Keys are scoped to the organization and operation across API key rotation. Interrupted executions are never resumed. Replays do not page again, even if a skipped target later reopens. To deliberately page again, use a new key or omit it; overlapping runs are allowed. After expiry a key can start new work. This does not guarantee exactly-once notification delivery. Limited to 60 requests per fixed 60-second window per API key, in addition to the global public API limit. Retries and skipped requests consume allowance.
+      description: Pages exactly one existing alert or incident through any escalation policy in the API key’s organization. The first page starts at Tier 1. For tracked targets, a new request uses any pending tier for that policy, advances after the last admitted tier, or pages the final tier again. Different policies can page the same target independently. Older targets continue to start at Tier 1. Requires alert.page for alertId or incident.page for incidentId, including when paging is skipped. Returns an empty 202 Accepted after the workflow is registered, or skips paging when the target is ineligible, such as an acknowledged target or a muted alert. It does not reopen the target. Notification delivery continues asynchronously using existing urgency and notification preferences. An optional Idempotency-Key replays the original response, including failures and skipped 202 responses, for 24 hours from reservation. Keys are scoped to the organization and operation across API key rotation. Interrupted executions are never resumed. Replays do not page again, even if a skipped target later reopens. To deliberately page again, use a new key or omit it. After expiry a key can start new work. This does not guarantee exactly-once notification delivery. Limited to 60 requests per fixed 60-second window per API key, in addition to the global public API limit. Retries and skipped requests consume allowance.
       parameters:
         - schema:
             type: string
@@ -6744,7 +7047,7 @@ paths:
       tags:
         - Incidents
       summary: Add a manual incident timeline entry
-      description: Creates a manual timeline entry with optional past event time. Requires incident.update. The API key is recorded as the submitting actor; metadata.isManual is true. Optionally supply author as an email, name, or description, using the same attribution rules as incident comments. Authorship is returned in metadata.author; the API key remains metadata.actor. Entries appear in event-time order and are preserved during AI timeline regeneration. General-content entries do not trigger dedicated responder notifications, but configured timeline-update automations and existing Vibe reactions still apply at submission time. There is no notify parameter. Adding an entry advances the incident record updatedAt to the submission time, even when the entry is backdated, so the incident is returned by updatedSince.
+      description: Creates a manual timeline entry with optional past event time. Requires incident.update. The API key is recorded as the submitting actor; metadata.isManual is true. Optionally supply author as an email, name, or description, using the same attribution rules as incident comments. Authorship is returned in metadata.author; the API key remains metadata.actor. Entries appear in event-time order and are preserved during AI timeline regeneration. General-content entries do not trigger dedicated responder notifications, but configured timeline-update automations and the agent's existing reactions still apply at submission time. There is no notify parameter. Adding an entry advances the incident record updatedAt to the submission time, even when the entry is backdated, so the incident is returned by updatedSince.
       operationId: addIncidentTimelineEntry
       security:
         - ApiKeyAuth: []
@@ -6986,20 +7289,32 @@ paths:
                   default: true
                 customFields:
                   type: array
-                  items:
+                  items: &a9
                     type: object
-                    properties:
-                      name:
-                        type: string
-                      value:
-                        type:
-                          - string
-                          - "null"
-                    required:
-                      - name
-                      - value
                     additionalProperties: false
-                  description: Initial per-incident custom fields. The server assigns permanent opaque IDs; names are exact and case-sensitive.
+                    required:
+                      - value
+                    properties:
+                      name: *a4
+                      definitionId: *a5
+                      value: *a6
+                    anyOf:
+                      - required:
+                          - name
+                        not:
+                          required:
+                            - definitionId
+                        properties:
+                          value:
+                            type:
+                              - string
+                              - "null"
+                      - required:
+                          - definitionId
+                        not:
+                          required:
+                            - name
+                  description: Supply a name and text value for one-off fields or a definitionId and native value for shared fields. Choice values use option UUIDs. If a definition or any selected option is missing or archived, creation skips the entire field and paging proceeds as requested. Malformed values and duplicate selections return 400. The response lists the saved fields with their per-incident entry IDs.
                   example:
                     - name: region
                       value: us-east-1
@@ -7037,7 +7352,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/IncidentDetail"
         "400":
-          description: Invalid input or idempotency key.
+          description: Invalid input or idempotency key. Malformed request bodies return an error array. A custom field value rejected by its definition returns a message.
           content:
             application/json:
               schema:
@@ -7633,7 +7948,7 @@ paths:
                           - userId
                   minItems: 1
                   description: Responders to add to or remove from the incident.
-                  example: &a3
+                  example: &a7
                     - type: user
                       userId: 123
                     - type: team
@@ -7736,7 +8051,7 @@ paths:
                           - userId
                   minItems: 1
                   description: Responders to add to or remove from the incident.
-                  example: *a3
+                  example: *a7
               required:
                 - responders
               additionalProperties: false
@@ -7811,7 +8126,7 @@ paths:
                   minItems: 1
                   maxItems: 5
                   description: Label names to add or remove (1-5 items, 30 characters max per label).
-                  example: &a4
+                  example: &a8
                     - customer-impacting
                     - checkout
               required:
@@ -7888,7 +8203,7 @@ paths:
                   minItems: 1
                   maxItems: 5
                   description: Label names to add or remove (1-5 items, 30 characters max per label).
-                  example: *a4
+                  example: *a8
               required:
                 - labels
               additionalProperties: false
@@ -8175,7 +8490,7 @@ paths:
       tags:
         - Incidents
       summary: Add or replace incident custom fields
-      description: Upserts custom fields by exact current name, preserving matching IDs and omitted entries. Accepts ID-free customFields arrays. Caller IDs and renames are not accepted.
+      description: Upserts one-off fields by exact name and shared fields by definitionId. Existing entries retain their IDs. Discover definitions and option IDs with GET /custom-field-definitions.
       operationId: addIncidentCustomFields
       security:
         - ApiKeyAuth: []
@@ -8197,20 +8512,8 @@ paths:
               properties:
                 customFields:
                   type: array
-                  items:
-                    type: object
-                    properties:
-                      name:
-                        type: string
-                      value:
-                        type:
-                          - string
-                          - "null"
-                    required:
-                      - name
-                      - value
-                    additionalProperties: false
-                  description: Exact-name upserts. Matching names retain their IDs; omitted fields remain. Caller IDs and renames are not accepted.
+                  items: *a9
+                  description: Supply a name and text value for a one-off field, or a definitionId and native value for a catalog field. Use option IDs for selections. Null clears a value.
                   example:
                     - name: region
                       value: us-east-1
@@ -8225,11 +8528,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/IncidentCustomFieldsResponse"
         "400":
-          description: Invalid request body.
+          description: Malformed requests, including repeated definition IDs or duplicate one-off names, return an error array. A custom field rejected by the catalog returns a message.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ValidationErrorResponse"
+                anyOf:
+                  - $ref: "#/components/schemas/ValidationErrorResponse"
+                  - $ref: "#/components/schemas/ErrorResponse"
         "401":
           description: Missing or invalid API key.
           content:
@@ -9100,7 +9405,7 @@ paths:
                   minItems: 1
                   maxItems: 5
                   description: Label names to add or remove (1-5 items, 30 characters max per label).
-                  example: &a5
+                  example: &a10
                     - OverwriteQuietHours
                     - Critical
               required:
@@ -9176,7 +9481,7 @@ paths:
                   minItems: 1
                   maxItems: 5
                   description: Label names to add or remove (1-5 items, 30 characters max per label).
-                  example: *a5
+                  example: *a10
               required:
                 - labels
       responses:
@@ -9206,6 +9511,111 @@ paths:
                 $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Alert not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /custom-field-definitions:
+    get:
+      tags:
+        - Incidents
+      operationId: listCustomFieldDefinitions
+      summary: List active custom field definitions and options for this organization
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - schema:
+            type: string
+            enum:
+              - incident
+            default: incident
+          required: false
+          name: entityType
+          in: query
+      responses:
+        "200":
+          description: Definitions available for incident writes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  definitions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        entityType:
+                          type: string
+                          enum:
+                            - incident
+                        name:
+                          type: string
+                          minLength: 1
+                          maxLength: 255
+                        type:
+                          type: string
+                          enum:
+                            - text
+                            - checkbox
+                            - singleSelect
+                            - multiSelect
+                            - radio
+                        archivedAt:
+                          type:
+                            - string
+                            - "null"
+                          format: date-time
+                        options:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                                format: uuid
+                              label:
+                                type: string
+                                minLength: 1
+                                maxLength: 255
+                              archivedAt:
+                                type:
+                                  - string
+                                  - "null"
+                                format: date-time
+                            required:
+                              - id
+                              - label
+                              - archivedAt
+                            additionalProperties: false
+                      required:
+                        - id
+                        - entityType
+                        - name
+                        - type
+                        - archivedAt
+                        - options
+                required:
+                  - definitions
+        "400":
+          description: Invalid entity type or missing organization.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ValidationErrorResponse"
+                  - $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid API key.
           content:
             application/json:
               schema:
@@ -9356,6 +9766,7 @@ paths:
         - schema:
             type: integer
             exclusiveMinimum: 0
+            maximum: 2147483647
             description: ID of the member.
             format: int32
           required: true
@@ -9383,6 +9794,80 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: Member not found or does not belong to the organization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /members/{userId}/revoke:
+    post:
+      tags:
+        - Members
+      operationId: revokeMemberAccess
+      summary: Revoke access for one organization member
+      description: Requires member.manage. A full-scope key may revoke a built-in administrator if another active built-in administrator remains. Repeating a revoke returns alreadyRevoked.
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - schema:
+            type: integer
+            exclusiveMinimum: 0
+            maximum: 2147483647
+            description: ID of the member.
+            format: int32
+          required: true
+          description: ID of the member.
+          name: userId
+          in: path
+      responses:
+        "200":
+          description: Access is revoked.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  userId:
+                    type: integer
+                  outcome:
+                    type: string
+                    enum:
+                      - revoked
+                      - alreadyRevoked
+                required:
+                  - userId
+                  - outcome
+        "400":
+          description: Invalid member ID.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Missing or invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: The key lacks permission or cannot manage a built-in administrator.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
+        "404":
+          description: Member unavailable in this organization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: The organization must keep at least one active administrator.
           content:
             application/json:
               schema:
@@ -10624,7 +11109,7 @@ paths:
       tags:
         - Maintenance Windows
       summary: Create a maintenance window
-      description: "A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization."
+      description: "A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization."
       operationId: createMaintenanceWindow
       security:
         - ApiKeyAuth: []
@@ -10641,7 +11126,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/MaintenanceWindowResponse"
         "400":
-          description: Invalid request body, startAt is more than two minutes in the past, or an announcement channel is not on the connected chat platform.
+          description: Invalid request body, startAt is more than two minutes in the past, an announcement channel is not on the connected chat platform, or the maintenance template does not exist.
           content:
             application/json:
               schema:
@@ -10921,6 +11406,292 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: Maintenance window not found or does not belong to the organization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /maintenance-templates:
+    get:
+      tags:
+        - Maintenance Templates
+      summary: List maintenance templates
+      description: "Returns a paginated list of maintenance templates for the API key organization, by name. A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows."
+      operationId: listMaintenanceTemplates
+      security: &a11
+        - ApiKeyAuth: []
+      parameters:
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+            description: Maximum number of items to return (default 20, max 100).
+            format: int32
+          required: false
+          description: Maximum number of items to return (default 20, max 100).
+          name: limit
+          in: query
+        - schema:
+            type:
+              - integer
+              - "null"
+            minimum: 0
+            default: 0
+            description: Number of items to skip before starting to collect the result set.
+            format: int32
+          required: false
+          description: Number of items to skip before starting to collect the result set.
+          name: offset
+          in: query
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - "null"
+              - type: integer
+                exclusiveMinimum: 0
+            description: Only templates scoped to this team. Send the literal `null` for global templates only; omit to list templates of every scope.
+          required: false
+          description: Only templates scoped to this team. Send the literal `null` for global templates only; omit to list templates of every scope.
+          name: teamId
+          in: query
+      responses:
+        "200":
+          description: List of maintenance templates.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaintenanceTemplatesListResponse"
+        "400":
+          description: Invalid query parameters.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ValidationErrorResponse"
+                  - $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      tags:
+        - Maintenance Templates
+      summary: Create a maintenance template
+      description: "A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization."
+      operationId: createMaintenanceTemplate
+      security: *a11
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMaintenanceTemplateRequest"
+      responses:
+        "201":
+          description: Created maintenance template.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaintenanceTemplateResponse"
+        "400":
+          description: Invalid request body, or conditions the app's condition editor cannot show.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ValidationErrorResponse"
+                  - $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
+        "404":
+          description: Team not found in the organization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /maintenance-templates/{id}:
+    get:
+      tags:
+        - Maintenance Templates
+      summary: Get a maintenance template
+      operationId: getMaintenanceTemplate
+      security: *a11
+      parameters:
+        - schema:
+            type: integer
+            exclusiveMinimum: 0
+            description: ID of the maintenance template.
+            format: int32
+          required: true
+          description: ID of the maintenance template.
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Maintenance template.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaintenanceTemplateResponse"
+        "400":
+          description: Invalid maintenance template ID.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ValidationErrorResponse"
+                  - $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Maintenance template not found or does not belong to the organization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      tags:
+        - Maintenance Templates
+      summary: Update a maintenance template
+      description: "Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization."
+      operationId: updateMaintenanceTemplate
+      security: *a11
+      parameters:
+        - schema:
+            type: integer
+            exclusiveMinimum: 0
+            description: ID of the maintenance template.
+            format: int32
+          required: true
+          description: ID of the maintenance template.
+          name: id
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMaintenanceTemplateRequest"
+      responses:
+        "200":
+          description: Updated maintenance template.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaintenanceTemplateResponse"
+        "400":
+          description: Invalid path parameters or request body, or conditions the app's condition editor cannot show.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ValidationErrorResponse"
+                  - $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
+        "404":
+          description: Maintenance template not found or does not belong to the organization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      tags:
+        - Maintenance Templates
+      summary: Delete a maintenance template
+      description: "Deletes the template. Windows already created from it are not changed. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization."
+      operationId: deleteMaintenanceTemplate
+      security: *a11
+      parameters:
+        - schema:
+            type: integer
+            exclusiveMinimum: 0
+            description: ID of the maintenance template.
+            format: int32
+          required: true
+          description: ID of the maintenance template.
+          name: id
+          in: path
+      responses:
+        "204":
+          description: Maintenance template deleted.
+        "400":
+          description: Invalid maintenance template ID.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ValidationErrorResponse"
+                  - $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
+        "404":
+          description: Maintenance template not found or does not belong to the organization.
           content:
             application/json:
               schema:

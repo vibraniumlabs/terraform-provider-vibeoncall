@@ -106,6 +106,9 @@ type fakeAPI struct {
 	sources       map[int]*fakeSource
 	nextRoutingID int
 	routings      map[int]*fakeRouting
+
+	nextTemplateID int
+	templates      map[int]map[string]json.RawMessage
 }
 
 func strPtr(s string) *string { return &s }
@@ -116,6 +119,7 @@ func newFakeAPI(t *testing.T, users ...fakeUser) (*fakeAPI, *httptest.Server) {
 		nextPolicyID: 1, nextTierID: 1, policies: map[int]*fakePolicy{}, teamDefaults: map[int]int{},
 		nextSchedID: 1, nextRotID: 1, schedules: map[int]*fakeSchedule{},
 		nextServiceID: 1, services: map[int]*fakeService{},
+		nextTemplateID: 1, templates: map[int]map[string]json.RawMessage{},
 		nextWindowID: 1, windows: map[int]*fakeWindow{},
 		nextSourceID: 1, sources: map[int]*fakeSource{}, nextRoutingID: 1, routings: map[int]*fakeRouting{},
 	}
@@ -221,6 +225,8 @@ func (a *fakeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		a.serveSchedules(w, r, parts[1:], body)
 	case parts[0] == "maintenance-windows":
 		a.serveMaintenanceWindows(w, r, parts[1:], body)
+	case parts[0] == "maintenance-templates":
+		a.serveMaintenanceTemplates(w, r, parts[1:], body)
 	case parts[0] == "alert-sources":
 		a.serveAlertSources(w, r, parts[1:], body)
 	case parts[0] == "alert-routings":
@@ -390,6 +396,9 @@ func (a *fakeAPI) checkNothingLeft(*terraform.State) error {
 	}
 	if len(a.windows) > 0 {
 		return fmt.Errorf("%d maintenance windows left after destroy", len(a.windows))
+	}
+	if len(a.templates) > 0 {
+		return fmt.Errorf("%d maintenance templates left after destroy", len(a.templates))
 	}
 	if len(a.sources) > 0 {
 		return fmt.Errorf("%d alert sources left after destroy", len(a.sources))
@@ -938,6 +947,20 @@ func (a *fakeAPI) windowJSON(mw *fakeWindow) map[string]any {
 func (a *fakeAPI) serveMaintenanceWindows(w http.ResponseWriter, r *http.Request, rest []string, body map[string]json.RawMessage) {
 	if len(rest) == 0 && r.Method == http.MethodPost {
 		mw := &fakeWindow{ID: a.nextWindowID}
+		if raw, ok := body["templateId"]; ok {
+			var id int
+			if err := json.Unmarshal(raw, &id); err != nil || a.templates[id] == nil {
+				writeJSON(w, http.StatusBadRequest, map[string]string{"message": "Maintenance template not found"})
+				return
+			}
+			for _, key := range []string{"teamId", "conditions", "conditionsLogicalOperator"} {
+				if _, present := body[key]; present {
+					writeJSON(w, http.StatusBadRequest, map[string]string{"message": key + " conflicts with templateId"})
+					return
+				}
+				body[key] = a.templates[id][key]
+			}
+		}
 		if raw, ok := body["teamId"]; ok {
 			_ = json.Unmarshal(raw, &mw.TeamID)
 		}

@@ -14,5 +14,6 @@ output-options:
     - Schedules
     - Services
     - Maintenance Windows
+    - Maintenance Templates
     - Alert Sources
     - Alert Routings
