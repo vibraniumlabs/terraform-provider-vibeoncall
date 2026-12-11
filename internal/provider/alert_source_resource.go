@@ -48,12 +48,13 @@ type AlertSourceResourceModel struct {
 var alertSourceProviders = []string{
 	string(client.CreateAlertSourceRequestProviderAzuremonitor), string(client.CreateAlertSourceRequestProviderCloudamqp),
 	string(client.CreateAlertSourceRequestProviderCloudwatch), string(client.CreateAlertSourceRequestProviderCoralogix),
-	string(client.CreateAlertSourceRequestProviderDatadog), string(client.CreateAlertSourceRequestProviderEmail),
-	string(client.CreateAlertSourceRequestProviderEmbraceio), string(client.CreateAlertSourceRequestProviderGrafana),
-	string(client.CreateAlertSourceRequestProviderHttp), string(client.CreateAlertSourceRequestProviderJira),
-	string(client.CreateAlertSourceRequestProviderNewrelic), string(client.CreateAlertSourceRequestProviderOpsgenie),
-	string(client.CreateAlertSourceRequestProviderPagerduty), string(client.CreateAlertSourceRequestProviderPrometheus),
-	string(client.CreateAlertSourceRequestProviderSentry), string(client.CreateAlertSourceRequestProviderSns),
+	string(client.CreateAlertSourceRequestProviderCronitor), string(client.CreateAlertSourceRequestProviderDatadog),
+	string(client.CreateAlertSourceRequestProviderEmail), string(client.CreateAlertSourceRequestProviderEmbraceio),
+	string(client.CreateAlertSourceRequestProviderGrafana), string(client.CreateAlertSourceRequestProviderHttp),
+	string(client.CreateAlertSourceRequestProviderJira), string(client.CreateAlertSourceRequestProviderNewrelic),
+	string(client.CreateAlertSourceRequestProviderOpsgenie), string(client.CreateAlertSourceRequestProviderPagerduty),
+	string(client.CreateAlertSourceRequestProviderPrometheus), string(client.CreateAlertSourceRequestProviderSentry),
+	string(client.CreateAlertSourceRequestProviderSns),
 }
 
 func (r *AlertSourceResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {

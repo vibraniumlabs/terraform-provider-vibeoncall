@@ -1430,6 +1430,8 @@ components:
         updatedAt:
           type: string
           format: date-time
+        repeat:
+          $ref: "#/components/schemas/PublicEscalationPolicyRepeatResponse"
         tiers:
           type: array
           items:
@@ -1442,7 +1444,27 @@ components:
         - teamId
         - isDefault
         - updatedAt
+        - repeat
         - tiers
+    PublicEscalationPolicyRepeatResponse:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: Whether the policy repeats.
+        interval:
+          type: integer
+          exclusiveMinimum: 0
+          description: Wait after the last tier is paged before the first tier runs again, in milliseconds (60000 to 3600000, which is 1 to 60 minutes). The same unit as a tier's `acknowledgementTimeThreshold`.
+        maxCount:
+          type: integer
+          exclusiveMinimum: 0
+          description: How many more times the policy runs after its first run (1 to 20). 3 means four runs in total.
+      required:
+        - enabled
+        - interval
+        - maxCount
+      description: "Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it."
     PublicEscalationPolicyTierResponse:
       type: object
       properties:
@@ -1546,6 +1568,8 @@ components:
             $ref: "#/components/schemas/PublicEscalationPolicyTierInput"
           minItems: 1
           description: At least one tier is required. Tiers escalate in array order, starting with the first item. The server assigns their positions.
+        repeat:
+          $ref: "#/components/schemas/PublicEscalationPolicyRepeatInput"
       required:
         - name
         - description
@@ -1640,6 +1664,24 @@ components:
         - scheduleId
         - rotationId
       additionalProperties: false
+    PublicEscalationPolicyRepeatInput:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: Whether the policy repeats.
+        interval:
+          type: integer
+          minimum: 60000
+          maximum: 3600000
+          description: Wait after the last tier is paged before the first tier runs again, in milliseconds (60000 to 3600000, which is 1 to 60 minutes). The same unit as a tier's `acknowledgementTimeThreshold`.
+        maxCount:
+          type: integer
+          minimum: 1
+          maximum: 20
+          description: How many more times the policy runs after its first run (1 to 20). 3 means four runs in total.
+      additionalProperties: false
+      description: "Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it. Every field is optional. On create, a field left out takes its default (off, 300000 ms, 3); on update it keeps its saved value. A value outside the limits is rejected."
     UpdatePublicEscalationPolicyRequest:
       type: object
       properties:
@@ -1658,6 +1700,8 @@ components:
             $ref: "#/components/schemas/PublicEscalationPolicyTierInput"
           minItems: 1
           description: At least one tier is required. Tiers escalate in array order, starting with the first item. The server assigns their positions.
+        repeat:
+          $ref: "#/components/schemas/PublicEscalationPolicyRepeatInput"
       additionalProperties: false
       minProperties: 1
     CreateEscalationRequest:
@@ -3695,6 +3739,7 @@ components:
                   - http
                   - azuremonitor
                   - cloudamqp
+                  - cronitor
                   - pagerduty
               minItems: 1
           required:
@@ -4115,6 +4160,7 @@ components:
             - http
             - azuremonitor
             - cloudamqp
+            - cronitor
             - pagerduty
         teamId:
           type:
@@ -4193,6 +4239,7 @@ components:
             - http
             - azuremonitor
             - cloudamqp
+            - cronitor
             - pagerduty
           description: The monitoring tool that delivers to this source. Cannot be changed later.
         teamId:
@@ -4515,6 +4562,7 @@ components:
                   - http
                   - azuremonitor
                   - cloudamqp
+                  - cronitor
                   - pagerduty
               minItems: 1
           required:

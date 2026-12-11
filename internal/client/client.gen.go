@@ -299,6 +299,7 @@ const (
 	AlertRoutingProviderConditionRuleProvidersCloudamqp    AlertRoutingProviderConditionRuleProviders = "cloudamqp"
 	AlertRoutingProviderConditionRuleProvidersCloudwatch   AlertRoutingProviderConditionRuleProviders = "cloudwatch"
 	AlertRoutingProviderConditionRuleProvidersCoralogix    AlertRoutingProviderConditionRuleProviders = "coralogix"
+	AlertRoutingProviderConditionRuleProvidersCronitor     AlertRoutingProviderConditionRuleProviders = "cronitor"
 	AlertRoutingProviderConditionRuleProvidersDatadog      AlertRoutingProviderConditionRuleProviders = "datadog"
 	AlertRoutingProviderConditionRuleProvidersEmail        AlertRoutingProviderConditionRuleProviders = "email"
 	AlertRoutingProviderConditionRuleProvidersEmbraceio    AlertRoutingProviderConditionRuleProviders = "embraceio"
@@ -324,6 +325,8 @@ func (e AlertRoutingProviderConditionRuleProviders) Valid() bool {
 	case AlertRoutingProviderConditionRuleProvidersCloudwatch:
 		return true
 	case AlertRoutingProviderConditionRuleProvidersCoralogix:
+		return true
+	case AlertRoutingProviderConditionRuleProvidersCronitor:
 		return true
 	case AlertRoutingProviderConditionRuleProvidersDatadog:
 		return true
@@ -488,6 +491,7 @@ const (
 	AlertSourceProviderCloudamqp    AlertSourceProvider = "cloudamqp"
 	AlertSourceProviderCloudwatch   AlertSourceProvider = "cloudwatch"
 	AlertSourceProviderCoralogix    AlertSourceProvider = "coralogix"
+	AlertSourceProviderCronitor     AlertSourceProvider = "cronitor"
 	AlertSourceProviderDatadog      AlertSourceProvider = "datadog"
 	AlertSourceProviderEmail        AlertSourceProvider = "email"
 	AlertSourceProviderEmbraceio    AlertSourceProvider = "embraceio"
@@ -512,6 +516,8 @@ func (e AlertSourceProvider) Valid() bool {
 	case AlertSourceProviderCloudwatch:
 		return true
 	case AlertSourceProviderCoralogix:
+		return true
+	case AlertSourceProviderCronitor:
 		return true
 	case AlertSourceProviderDatadog:
 		return true
@@ -677,6 +683,7 @@ const (
 	CreateAlertSourceRequestProviderCloudamqp    CreateAlertSourceRequestProvider = "cloudamqp"
 	CreateAlertSourceRequestProviderCloudwatch   CreateAlertSourceRequestProvider = "cloudwatch"
 	CreateAlertSourceRequestProviderCoralogix    CreateAlertSourceRequestProvider = "coralogix"
+	CreateAlertSourceRequestProviderCronitor     CreateAlertSourceRequestProvider = "cronitor"
 	CreateAlertSourceRequestProviderDatadog      CreateAlertSourceRequestProvider = "datadog"
 	CreateAlertSourceRequestProviderEmail        CreateAlertSourceRequestProvider = "email"
 	CreateAlertSourceRequestProviderEmbraceio    CreateAlertSourceRequestProvider = "embraceio"
@@ -701,6 +708,8 @@ func (e CreateAlertSourceRequestProvider) Valid() bool {
 	case CreateAlertSourceRequestProviderCloudwatch:
 		return true
 	case CreateAlertSourceRequestProviderCoralogix:
+		return true
+	case CreateAlertSourceRequestProviderCronitor:
 		return true
 	case CreateAlertSourceRequestProviderDatadog:
 		return true
@@ -995,6 +1004,7 @@ const (
 	MaintenanceWindowProviderConditionRuleProvidersCloudamqp    MaintenanceWindowProviderConditionRuleProviders = "cloudamqp"
 	MaintenanceWindowProviderConditionRuleProvidersCloudwatch   MaintenanceWindowProviderConditionRuleProviders = "cloudwatch"
 	MaintenanceWindowProviderConditionRuleProvidersCoralogix    MaintenanceWindowProviderConditionRuleProviders = "coralogix"
+	MaintenanceWindowProviderConditionRuleProvidersCronitor     MaintenanceWindowProviderConditionRuleProviders = "cronitor"
 	MaintenanceWindowProviderConditionRuleProvidersDatadog      MaintenanceWindowProviderConditionRuleProviders = "datadog"
 	MaintenanceWindowProviderConditionRuleProvidersEmail        MaintenanceWindowProviderConditionRuleProviders = "email"
 	MaintenanceWindowProviderConditionRuleProvidersEmbraceio    MaintenanceWindowProviderConditionRuleProviders = "embraceio"
@@ -1020,6 +1030,8 @@ func (e MaintenanceWindowProviderConditionRuleProviders) Valid() bool {
 	case MaintenanceWindowProviderConditionRuleProvidersCloudwatch:
 		return true
 	case MaintenanceWindowProviderConditionRuleProvidersCoralogix:
+		return true
+	case MaintenanceWindowProviderConditionRuleProvidersCronitor:
 		return true
 	case MaintenanceWindowProviderConditionRuleProvidersDatadog:
 		return true
@@ -2183,10 +2195,13 @@ type CreateMaintenanceWindowRequestConditionsLogicalOperator string
 
 // CreatePublicEscalationPolicyRequest defines model for CreatePublicEscalationPolicyRequest.
 type CreatePublicEscalationPolicyRequest struct {
-	Description string                 `json:"description"`
-	IsDefault   *bool                  `json:"isDefault,omitempty"`
-	Name        string                 `json:"name"`
-	TeamId      nullable.Nullable[int] `json:"teamId,omitempty"`
+	Description string `json:"description"`
+	IsDefault   *bool  `json:"isDefault,omitempty"`
+	Name        string `json:"name"`
+
+	// Repeat Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it. Every field is optional. On create, a field left out takes its default (off, 300000 ms, 3); on update it keeps its saved value. A value outside the limits is rejected.
+	Repeat *PublicEscalationPolicyRepeatInput `json:"repeat,omitempty"`
+	TeamId nullable.Nullable[int]             `json:"teamId,omitempty"`
 
 	// Tiers At least one tier is required. Tiers escalate in array order, starting with the first item. The server assigns their positions.
 	Tiers []PublicEscalationPolicyTierInput `json:"tiers"`
@@ -2737,13 +2752,40 @@ type PublicEscalationPolicyListResponse struct {
 	Total    int                              `json:"total"`
 }
 
+// PublicEscalationPolicyRepeatInput Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it. Every field is optional. On create, a field left out takes its default (off, 300000 ms, 3); on update it keeps its saved value. A value outside the limits is rejected.
+type PublicEscalationPolicyRepeatInput struct {
+	// Enabled Whether the policy repeats.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Interval Wait after the last tier is paged before the first tier runs again, in milliseconds (60000 to 3600000, which is 1 to 60 minutes). The same unit as a tier's `acknowledgementTimeThreshold`.
+	Interval *int `json:"interval,omitempty"`
+
+	// MaxCount How many more times the policy runs after its first run (1 to 20). 3 means four runs in total.
+	MaxCount *int `json:"maxCount,omitempty"`
+}
+
+// PublicEscalationPolicyRepeatResponse Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it.
+type PublicEscalationPolicyRepeatResponse struct {
+	// Enabled Whether the policy repeats.
+	Enabled bool `json:"enabled"`
+
+	// Interval Wait after the last tier is paged before the first tier runs again, in milliseconds (60000 to 3600000, which is 1 to 60 minutes). The same unit as a tier's `acknowledgementTimeThreshold`.
+	Interval int `json:"interval"`
+
+	// MaxCount How many more times the policy runs after its first run (1 to 20). 3 means four runs in total.
+	MaxCount int `json:"maxCount"`
+}
+
 // PublicEscalationPolicyResponse defines model for PublicEscalationPolicyResponse.
 type PublicEscalationPolicyResponse struct {
-	Description string                 `json:"description"`
-	Id          int                    `json:"id"`
-	IsDefault   bool                   `json:"isDefault"`
-	Name        string                 `json:"name"`
-	TeamId      nullable.Nullable[int] `json:"teamId"`
+	Description string `json:"description"`
+	Id          int    `json:"id"`
+	IsDefault   bool   `json:"isDefault"`
+	Name        string `json:"name"`
+
+	// Repeat Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it.
+	Repeat PublicEscalationPolicyRepeatResponse `json:"repeat"`
+	TeamId nullable.Nullable[int]               `json:"teamId"`
 
 	// Tiers Tiers in escalation order, starting with the first item.
 	Tiers     []PublicEscalationPolicyTierResponse `json:"tiers"`
@@ -3458,6 +3500,9 @@ type UpdatePublicEscalationPolicyRequest struct {
 	Description *string `json:"description,omitempty"`
 	IsDefault   *bool   `json:"isDefault,omitempty"`
 	Name        *string `json:"name,omitempty"`
+
+	// Repeat Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it. Every field is optional. On create, a field left out takes its default (off, 300000 ms, 3); on update it keeps its saved value. A value outside the limits is rejected.
+	Repeat *PublicEscalationPolicyRepeatInput `json:"repeat,omitempty"`
 
 	// Tiers At least one tier is required. Tiers escalate in array order, starting with the first item. The server assigns their positions.
 	Tiers *[]PublicEscalationPolicyTierInput `json:"tiers,omitempty"`

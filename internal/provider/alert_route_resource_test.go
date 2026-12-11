@@ -150,12 +150,12 @@ func TestAlertRouteResourceLifecycle(t *testing.T) {
 	})
 }
 
-func TestAlertRouteResourceJiraAndPagerDutyConditions(t *testing.T) {
+func TestAlertRouteResourceSourceTypeConditions(t *testing.T) {
 	api, srv := newFakeAPI(t)
 	config := func(providers string) string {
 		return alertRouteConfig(srv.URL, fmt.Sprintf(`
   rules = [{
-    name = "Jira and PagerDuty"
+    name = "Source types"
     condition_groups = [{
       operator   = "AND"
       conditions = [{ provider = { providers = [%s] } }]
@@ -166,12 +166,12 @@ func TestAlertRouteResourceJiraAndPagerDutyConditions(t *testing.T) {
 	}
 	check := func(providers string) resource.TestCheckFunc {
 		return api.checkRoutingRules(1, fmt.Sprintf(`[
-  {"name":"Jira and PagerDuty","logicalOperator":"AND","conditions":[
+  {"name":"Source types","logicalOperator":"AND","conditions":[
     {"type":"provider","rule":{"operator":"one_of","providers":[%s]}}
   ],"action":{"type":"DO_NOTHING"}}
 ]`, providers))
 	}
-	updated := config(`"datadog", "jira", "pagerduty"`)
+	updated := config(`"cronitor", "datadog", "jira", "pagerduty"`)
 
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories(),
@@ -189,7 +189,7 @@ func TestAlertRouteResourceJiraAndPagerDutyConditions(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(route, plancheck.ResourceActionUpdate)},
 				},
-				Check: check(`"datadog", "jira", "pagerduty"`),
+				Check: check(`"cronitor", "datadog", "jira", "pagerduty"`),
 			},
 			{ResourceName: route, ImportState: true, ImportStateVerify: true},
 			{Config: updated, PlanOnly: true},
