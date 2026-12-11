@@ -740,6 +740,24 @@ func (e CreateAlertSourceRequestProvider) Valid() bool {
 	}
 }
 
+// Defines values for CreateMaintenanceTemplateRequestConditionsLogicalOperator.
+const (
+	CreateMaintenanceTemplateRequestConditionsLogicalOperatorAND CreateMaintenanceTemplateRequestConditionsLogicalOperator = "AND"
+	CreateMaintenanceTemplateRequestConditionsLogicalOperatorOR  CreateMaintenanceTemplateRequestConditionsLogicalOperator = "OR"
+)
+
+// Valid indicates whether the value is a known member of the CreateMaintenanceTemplateRequestConditionsLogicalOperator enum.
+func (e CreateMaintenanceTemplateRequestConditionsLogicalOperator) Valid() bool {
+	switch e {
+	case CreateMaintenanceTemplateRequestConditionsLogicalOperatorAND:
+		return true
+	case CreateMaintenanceTemplateRequestConditionsLogicalOperatorOR:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateMaintenanceWindowRequestConditionsLogicalOperator.
 const (
 	CreateMaintenanceWindowRequestConditionsLogicalOperatorAND CreateMaintenanceWindowRequestConditionsLogicalOperator = "AND"
@@ -752,6 +770,24 @@ func (e CreateMaintenanceWindowRequestConditionsLogicalOperator) Valid() bool {
 	case CreateMaintenanceWindowRequestConditionsLogicalOperatorAND:
 		return true
 	case CreateMaintenanceWindowRequestConditionsLogicalOperatorOR:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MaintenanceTemplateConditionsLogicalOperator.
+const (
+	MaintenanceTemplateConditionsLogicalOperatorAND MaintenanceTemplateConditionsLogicalOperator = "AND"
+	MaintenanceTemplateConditionsLogicalOperatorOR  MaintenanceTemplateConditionsLogicalOperator = "OR"
+)
+
+// Valid indicates whether the value is a known member of the MaintenanceTemplateConditionsLogicalOperator enum.
+func (e MaintenanceTemplateConditionsLogicalOperator) Valid() bool {
+	switch e {
+	case MaintenanceTemplateConditionsLogicalOperatorAND:
+		return true
+	case MaintenanceTemplateConditionsLogicalOperatorOR:
 		return true
 	default:
 		return false
@@ -1469,6 +1505,24 @@ func (e TimelineShiftWeekday) Valid() bool {
 	}
 }
 
+// Defines values for UpdateMaintenanceTemplateRequestConditionsLogicalOperator.
+const (
+	UpdateMaintenanceTemplateRequestConditionsLogicalOperatorAND UpdateMaintenanceTemplateRequestConditionsLogicalOperator = "AND"
+	UpdateMaintenanceTemplateRequestConditionsLogicalOperatorOR  UpdateMaintenanceTemplateRequestConditionsLogicalOperator = "OR"
+)
+
+// Valid indicates whether the value is a known member of the UpdateMaintenanceTemplateRequestConditionsLogicalOperator enum.
+func (e UpdateMaintenanceTemplateRequestConditionsLogicalOperator) Valid() bool {
+	switch e {
+	case UpdateMaintenanceTemplateRequestConditionsLogicalOperatorAND:
+		return true
+	case UpdateMaintenanceTemplateRequestConditionsLogicalOperatorOR:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateMaintenanceWindowRequestConditionsLogicalOperator.
 const (
 	UpdateMaintenanceWindowRequestConditionsLogicalOperatorAND UpdateMaintenanceWindowRequestConditionsLogicalOperator = "AND"
@@ -1511,6 +1565,21 @@ const (
 func (e ListAlertSourcesParamsTeamId0) Valid() bool {
 	switch e {
 	case ListAlertSourcesParamsTeamId0Null:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListMaintenanceTemplatesParamsTeamId0.
+const (
+	ListMaintenanceTemplatesParamsTeamId0Null ListMaintenanceTemplatesParamsTeamId0 = "null"
+)
+
+// Valid indicates whether the value is a known member of the ListMaintenanceTemplatesParamsTeamId0 enum.
+func (e ListMaintenanceTemplatesParamsTeamId0) Valid() bool {
+	switch e {
+	case ListMaintenanceTemplatesParamsTeamId0Null:
 		return true
 	default:
 		return false
@@ -2070,6 +2139,27 @@ type CreateAlertSourceRequest struct {
 // CreateAlertSourceRequestProvider The monitoring tool that delivers to this source. Cannot be changed later.
 type CreateAlertSourceRequestProvider string
 
+// CreateMaintenanceTemplateRequest defines model for CreateMaintenanceTemplateRequest.
+type CreateMaintenanceTemplateRequest struct {
+	// Conditions Limits which in-scope alerts a window made from the template applies to. Omit or send null to suppress automatic paging for every alert in scope. Must be sent together with conditionsLogicalOperator. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions.
+	Conditions nullable.Nullable[[]MaintenanceWindowCondition] `json:"conditions,omitempty"`
+
+	// ConditionsLogicalOperator How the top-level conditions combine. Must be sent together with conditions.
+	ConditionsLogicalOperator nullable.Nullable[CreateMaintenanceTemplateRequestConditionsLogicalOperator] `json:"conditionsLogicalOperator,omitempty"`
+
+	// Description Description (max 512 characters).
+	Description nullable.Nullable[string] `json:"description,omitempty"`
+
+	// Name Display name (max 64 characters).
+	Name string `json:"name"`
+
+	// TeamId Team the template, and every window made from it, is scoped to. Omit or send null for a global template that applies to every team in the organization.
+	TeamId nullable.Nullable[int32] `json:"teamId,omitempty"`
+}
+
+// CreateMaintenanceTemplateRequestConditionsLogicalOperator How the top-level conditions combine. Must be sent together with conditions.
+type CreateMaintenanceTemplateRequestConditionsLogicalOperator string
+
 // CreateMaintenanceWindowRequest defines model for CreateMaintenanceWindowRequest.
 type CreateMaintenanceWindowRequest struct {
 	// AnnouncementChannels IDs of the chat channels to announce the window start and end in, as returned by GET /integrations/chat/channels. Every ID must belong to the connected chat platform. Omit or send null or an empty list for no announcements.
@@ -2171,6 +2261,51 @@ type Label struct {
 // LabelsListResponse defines model for LabelsListResponse.
 type LabelsListResponse struct {
 	Labels []Label `json:"labels"`
+}
+
+// MaintenanceTemplate defines model for MaintenanceTemplate.
+type MaintenanceTemplate struct {
+	// Conditions Conditions limiting which in-scope alerts apply; null when the template applies to all.
+	Conditions nullable.Nullable[[]MaintenanceWindowCondition] `json:"conditions"`
+
+	// ConditionsLogicalOperator How the top-level conditions combine; null when there are no conditions.
+	ConditionsLogicalOperator nullable.Nullable[MaintenanceTemplateConditionsLogicalOperator] `json:"conditionsLogicalOperator"`
+
+	// CreatedAt ISO 8601 creation timestamp.
+	CreatedAt time.Time `json:"createdAt"`
+
+	// Description Description.
+	Description nullable.Nullable[string] `json:"description"`
+
+	// Id Unique identifier of the maintenance template.
+	Id int32 `json:"id"`
+
+	// Name Display name.
+	Name string `json:"name"`
+
+	// TeamId ID of the team the template is scoped to, or null for a global template.
+	TeamId nullable.Nullable[int32] `json:"teamId"`
+
+	// UpdatedAt ISO 8601 last-update timestamp.
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// MaintenanceTemplateConditionsLogicalOperator How the top-level conditions combine; null when there are no conditions.
+type MaintenanceTemplateConditionsLogicalOperator string
+
+// MaintenanceTemplateResponse defines model for MaintenanceTemplateResponse.
+type MaintenanceTemplateResponse struct {
+	MaintenanceTemplate MaintenanceTemplate `json:"maintenanceTemplate"`
+}
+
+// MaintenanceTemplatesListResponse defines model for MaintenanceTemplatesListResponse.
+type MaintenanceTemplatesListResponse struct {
+	// HasMore Whether more maintenance templates are available beyond the current page.
+	HasMore              bool                  `json:"hasMore"`
+	MaintenanceTemplates []MaintenanceTemplate `json:"maintenanceTemplates"`
+
+	// Total Total number of maintenance templates matching the filters.
+	Total int32 `json:"total"`
 }
 
 // MaintenanceWindow defines model for MaintenanceWindow.
@@ -3312,6 +3447,27 @@ type UpdateAlertSourceRequest struct {
 	Name          *string                                     `json:"name,omitempty"`
 }
 
+// UpdateMaintenanceTemplateRequest Partial update: only the fields sent are changed. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it.
+type UpdateMaintenanceTemplateRequest struct {
+	// Conditions Limits which in-scope alerts a window made from the template applies to. Omit or send null to suppress automatic paging for every alert in scope. Must be sent together with conditionsLogicalOperator. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions.
+	Conditions nullable.Nullable[[]MaintenanceWindowCondition] `json:"conditions,omitempty"`
+
+	// ConditionsLogicalOperator How the top-level conditions combine. Must be sent together with conditions.
+	ConditionsLogicalOperator nullable.Nullable[UpdateMaintenanceTemplateRequestConditionsLogicalOperator] `json:"conditionsLogicalOperator,omitempty"`
+
+	// Description Description (max 512 characters).
+	Description nullable.Nullable[string] `json:"description,omitempty"`
+
+	// Name Display name (max 64 characters).
+	Name *string `json:"name,omitempty"`
+
+	// TeamId Team the template, and every window made from it, is scoped to. Omit or send null for a global template that applies to every team in the organization.
+	TeamId nullable.Nullable[int32] `json:"teamId,omitempty"`
+}
+
+// UpdateMaintenanceTemplateRequestConditionsLogicalOperator How the top-level conditions combine. Must be sent together with conditions.
+type UpdateMaintenanceTemplateRequestConditionsLogicalOperator string
+
 // UpdateMaintenanceWindowRequest Partial update: only the fields sent are changed. The team scope is fixed at creation. To end an active window early, send endAt set to the current time. Ended windows cannot be updated; active windows cannot change startAt and must keep endAt at or after the current time.
 type UpdateMaintenanceWindowRequest struct {
 	// AnnouncementChannels IDs of the chat channels to announce the window start and end in, as returned by GET /integrations/chat/channels. Every ID must belong to the connected chat platform. Omit or send null or an empty list for no announcements.
@@ -3532,6 +3688,51 @@ type ListMicrosoftTeamsTeamsParams struct {
 
 // ListMicrosoftTeamsTeams400JSONResponseBody defines parameters for ListMicrosoftTeamsTeams.
 type ListMicrosoftTeamsTeams400JSONResponseBody struct {
+	union json.RawMessage
+}
+
+// ListMaintenanceTemplatesParams defines parameters for ListMaintenanceTemplates.
+type ListMaintenanceTemplatesParams struct {
+	// Limit Maximum number of items to return (default 20, max 100).
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Offset Number of items to skip before starting to collect the result set.
+	Offset *int32 `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// TeamId Only templates scoped to this team. Send the literal `null` for global templates only; omit to list templates of every scope.
+	TeamId *struct {
+		union json.RawMessage
+	} `form:"teamId,omitempty" json:"teamId,omitempty"`
+}
+
+// ListMaintenanceTemplatesParamsTeamId0 defines parameters for ListMaintenanceTemplates.
+type ListMaintenanceTemplatesParamsTeamId0 string
+
+// ListMaintenanceTemplatesParamsTeamId1 defines parameters for ListMaintenanceTemplates.
+type ListMaintenanceTemplatesParamsTeamId1 = int
+
+// ListMaintenanceTemplates400JSONResponseBody defines parameters for ListMaintenanceTemplates.
+type ListMaintenanceTemplates400JSONResponseBody struct {
+	union json.RawMessage
+}
+
+// CreateMaintenanceTemplate400JSONResponseBody defines parameters for CreateMaintenanceTemplate.
+type CreateMaintenanceTemplate400JSONResponseBody struct {
+	union json.RawMessage
+}
+
+// DeleteMaintenanceTemplate400JSONResponseBody defines parameters for DeleteMaintenanceTemplate.
+type DeleteMaintenanceTemplate400JSONResponseBody struct {
+	union json.RawMessage
+}
+
+// GetMaintenanceTemplate400JSONResponseBody defines parameters for GetMaintenanceTemplate.
+type GetMaintenanceTemplate400JSONResponseBody struct {
+	union json.RawMessage
+}
+
+// UpdateMaintenanceTemplate400JSONResponseBody defines parameters for UpdateMaintenanceTemplate.
+type UpdateMaintenanceTemplate400JSONResponseBody struct {
 	union json.RawMessage
 }
 
@@ -3862,6 +4063,12 @@ type CreateEscalationPolicyJSONRequestBody = CreatePublicEscalationPolicyRequest
 
 // UpdateEscalationPolicyJSONRequestBody defines body for UpdateEscalationPolicy for application/json ContentType.
 type UpdateEscalationPolicyJSONRequestBody = UpdatePublicEscalationPolicyRequest
+
+// CreateMaintenanceTemplateJSONRequestBody defines body for CreateMaintenanceTemplate for application/json ContentType.
+type CreateMaintenanceTemplateJSONRequestBody = CreateMaintenanceTemplateRequest
+
+// UpdateMaintenanceTemplateJSONRequestBody defines body for UpdateMaintenanceTemplate for application/json ContentType.
+type UpdateMaintenanceTemplateJSONRequestBody = UpdateMaintenanceTemplateRequest
 
 // CreateMaintenanceWindowJSONRequestBody defines body for CreateMaintenanceWindow for application/json ContentType.
 type CreateMaintenanceWindowJSONRequestBody = CreateMaintenanceWindowRequest
@@ -7186,6 +7393,316 @@ func (t *ListMicrosoftTeamsTeams400JSONResponseBody) UnmarshalJSON(b []byte) err
 	return err
 }
 
+// AsValidationErrorResponse returns the union data inside the ListMaintenanceTemplates400JSONResponseBody as a ValidationErrorResponse
+func (t ListMaintenanceTemplates400JSONResponseBody) AsValidationErrorResponse() (ValidationErrorResponse, error) {
+	var body ValidationErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromValidationErrorResponse overwrites any union data inside the ListMaintenanceTemplates400JSONResponseBody as the provided ValidationErrorResponse
+func (t *ListMaintenanceTemplates400JSONResponseBody) FromValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeValidationErrorResponse performs a merge with any union data inside the ListMaintenanceTemplates400JSONResponseBody, using the provided ValidationErrorResponse
+func (t *ListMaintenanceTemplates400JSONResponseBody) MergeValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsErrorResponse returns the union data inside the ListMaintenanceTemplates400JSONResponseBody as a ErrorResponse
+func (t ListMaintenanceTemplates400JSONResponseBody) AsErrorResponse() (ErrorResponse, error) {
+	var body ErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromErrorResponse overwrites any union data inside the ListMaintenanceTemplates400JSONResponseBody as the provided ErrorResponse
+func (t *ListMaintenanceTemplates400JSONResponseBody) FromErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeErrorResponse performs a merge with any union data inside the ListMaintenanceTemplates400JSONResponseBody, using the provided ErrorResponse
+func (t *ListMaintenanceTemplates400JSONResponseBody) MergeErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ListMaintenanceTemplates400JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ListMaintenanceTemplates400JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsValidationErrorResponse returns the union data inside the CreateMaintenanceTemplate400JSONResponseBody as a ValidationErrorResponse
+func (t CreateMaintenanceTemplate400JSONResponseBody) AsValidationErrorResponse() (ValidationErrorResponse, error) {
+	var body ValidationErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromValidationErrorResponse overwrites any union data inside the CreateMaintenanceTemplate400JSONResponseBody as the provided ValidationErrorResponse
+func (t *CreateMaintenanceTemplate400JSONResponseBody) FromValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeValidationErrorResponse performs a merge with any union data inside the CreateMaintenanceTemplate400JSONResponseBody, using the provided ValidationErrorResponse
+func (t *CreateMaintenanceTemplate400JSONResponseBody) MergeValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsErrorResponse returns the union data inside the CreateMaintenanceTemplate400JSONResponseBody as a ErrorResponse
+func (t CreateMaintenanceTemplate400JSONResponseBody) AsErrorResponse() (ErrorResponse, error) {
+	var body ErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromErrorResponse overwrites any union data inside the CreateMaintenanceTemplate400JSONResponseBody as the provided ErrorResponse
+func (t *CreateMaintenanceTemplate400JSONResponseBody) FromErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeErrorResponse performs a merge with any union data inside the CreateMaintenanceTemplate400JSONResponseBody, using the provided ErrorResponse
+func (t *CreateMaintenanceTemplate400JSONResponseBody) MergeErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CreateMaintenanceTemplate400JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CreateMaintenanceTemplate400JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsValidationErrorResponse returns the union data inside the DeleteMaintenanceTemplate400JSONResponseBody as a ValidationErrorResponse
+func (t DeleteMaintenanceTemplate400JSONResponseBody) AsValidationErrorResponse() (ValidationErrorResponse, error) {
+	var body ValidationErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromValidationErrorResponse overwrites any union data inside the DeleteMaintenanceTemplate400JSONResponseBody as the provided ValidationErrorResponse
+func (t *DeleteMaintenanceTemplate400JSONResponseBody) FromValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeValidationErrorResponse performs a merge with any union data inside the DeleteMaintenanceTemplate400JSONResponseBody, using the provided ValidationErrorResponse
+func (t *DeleteMaintenanceTemplate400JSONResponseBody) MergeValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsErrorResponse returns the union data inside the DeleteMaintenanceTemplate400JSONResponseBody as a ErrorResponse
+func (t DeleteMaintenanceTemplate400JSONResponseBody) AsErrorResponse() (ErrorResponse, error) {
+	var body ErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromErrorResponse overwrites any union data inside the DeleteMaintenanceTemplate400JSONResponseBody as the provided ErrorResponse
+func (t *DeleteMaintenanceTemplate400JSONResponseBody) FromErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeErrorResponse performs a merge with any union data inside the DeleteMaintenanceTemplate400JSONResponseBody, using the provided ErrorResponse
+func (t *DeleteMaintenanceTemplate400JSONResponseBody) MergeErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t DeleteMaintenanceTemplate400JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *DeleteMaintenanceTemplate400JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsValidationErrorResponse returns the union data inside the GetMaintenanceTemplate400JSONResponseBody as a ValidationErrorResponse
+func (t GetMaintenanceTemplate400JSONResponseBody) AsValidationErrorResponse() (ValidationErrorResponse, error) {
+	var body ValidationErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromValidationErrorResponse overwrites any union data inside the GetMaintenanceTemplate400JSONResponseBody as the provided ValidationErrorResponse
+func (t *GetMaintenanceTemplate400JSONResponseBody) FromValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeValidationErrorResponse performs a merge with any union data inside the GetMaintenanceTemplate400JSONResponseBody, using the provided ValidationErrorResponse
+func (t *GetMaintenanceTemplate400JSONResponseBody) MergeValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsErrorResponse returns the union data inside the GetMaintenanceTemplate400JSONResponseBody as a ErrorResponse
+func (t GetMaintenanceTemplate400JSONResponseBody) AsErrorResponse() (ErrorResponse, error) {
+	var body ErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromErrorResponse overwrites any union data inside the GetMaintenanceTemplate400JSONResponseBody as the provided ErrorResponse
+func (t *GetMaintenanceTemplate400JSONResponseBody) FromErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeErrorResponse performs a merge with any union data inside the GetMaintenanceTemplate400JSONResponseBody, using the provided ErrorResponse
+func (t *GetMaintenanceTemplate400JSONResponseBody) MergeErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetMaintenanceTemplate400JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetMaintenanceTemplate400JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsValidationErrorResponse returns the union data inside the UpdateMaintenanceTemplate400JSONResponseBody as a ValidationErrorResponse
+func (t UpdateMaintenanceTemplate400JSONResponseBody) AsValidationErrorResponse() (ValidationErrorResponse, error) {
+	var body ValidationErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromValidationErrorResponse overwrites any union data inside the UpdateMaintenanceTemplate400JSONResponseBody as the provided ValidationErrorResponse
+func (t *UpdateMaintenanceTemplate400JSONResponseBody) FromValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeValidationErrorResponse performs a merge with any union data inside the UpdateMaintenanceTemplate400JSONResponseBody, using the provided ValidationErrorResponse
+func (t *UpdateMaintenanceTemplate400JSONResponseBody) MergeValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsErrorResponse returns the union data inside the UpdateMaintenanceTemplate400JSONResponseBody as a ErrorResponse
+func (t UpdateMaintenanceTemplate400JSONResponseBody) AsErrorResponse() (ErrorResponse, error) {
+	var body ErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromErrorResponse overwrites any union data inside the UpdateMaintenanceTemplate400JSONResponseBody as the provided ErrorResponse
+func (t *UpdateMaintenanceTemplate400JSONResponseBody) FromErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeErrorResponse performs a merge with any union data inside the UpdateMaintenanceTemplate400JSONResponseBody, using the provided ErrorResponse
+func (t *UpdateMaintenanceTemplate400JSONResponseBody) MergeErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateMaintenanceTemplate400JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateMaintenanceTemplate400JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsValidationErrorResponse returns the union data inside the CreateMaintenanceWindow400JSONResponseBody as a ValidationErrorResponse
 func (t CreateMaintenanceWindow400JSONResponseBody) AsValidationErrorResponse() (ValidationErrorResponse, error) {
 	var body ValidationErrorResponse
@@ -8314,6 +8831,61 @@ type ClientInterface interface {
 	// Corresponds with GET /labels (the `ListLabels` operationId).
 	ListLabels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListMaintenanceTemplates List maintenance templates
+	//
+	// Returns a paginated list of maintenance templates for the API key organization, by name. A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows.
+	//
+	// Corresponds with GET /maintenance-templates (the `ListMaintenanceTemplates` operationId).
+	ListMaintenanceTemplates(ctx context.Context, params *ListMaintenanceTemplatesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateMaintenanceTemplateWithBody Create a maintenance template
+	//
+	// A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /maintenance-templates (the `CreateMaintenanceTemplate` operationId).
+	CreateMaintenanceTemplateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateMaintenanceTemplate Create a maintenance template
+	//
+	// A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /maintenance-templates (the `CreateMaintenanceTemplate` operationId).
+	CreateMaintenanceTemplate(ctx context.Context, body CreateMaintenanceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteMaintenanceTemplate Delete a maintenance template
+	//
+	// Deletes the template. Windows already created from it are not changed. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+	//
+	// Corresponds with DELETE /maintenance-templates/{id} (the `DeleteMaintenanceTemplate` operationId).
+	DeleteMaintenanceTemplate(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetMaintenanceTemplate Get a maintenance template
+	//
+	// Corresponds with GET /maintenance-templates/{id} (the `GetMaintenanceTemplate` operationId).
+	GetMaintenanceTemplate(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateMaintenanceTemplateWithBody Update a maintenance template
+	//
+	// Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /maintenance-templates/{id} (the `UpdateMaintenanceTemplate` operationId).
+	UpdateMaintenanceTemplateWithBody(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateMaintenanceTemplate Update a maintenance template
+	//
+	// Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /maintenance-templates/{id} (the `UpdateMaintenanceTemplate` operationId).
+	UpdateMaintenanceTemplate(ctx context.Context, id int32, body UpdateMaintenanceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListMaintenanceWindows List maintenance windows
 	//
 	// Returns a paginated list of maintenance windows for the API key organization, newest start first. A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately.
@@ -9217,6 +9789,131 @@ func (c *Client) ListMicrosoftTeamsTeams(ctx context.Context, params *ListMicros
 // Corresponds with GET /labels (the `ListLabels` operationId).
 func (c *Client) ListLabels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListLabelsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListMaintenanceTemplates List maintenance templates
+//
+// Returns a paginated list of maintenance templates for the API key organization, by name. A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows.
+//
+// Corresponds with GET /maintenance-templates (the `ListMaintenanceTemplates` operationId).
+func (c *Client) ListMaintenanceTemplates(ctx context.Context, params *ListMaintenanceTemplatesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListMaintenanceTemplatesRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateMaintenanceTemplateWithBody Create a maintenance template
+//
+// A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /maintenance-templates (the `CreateMaintenanceTemplate` operationId).
+func (c *Client) CreateMaintenanceTemplateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateMaintenanceTemplateRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateMaintenanceTemplate Create a maintenance template
+//
+// A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /maintenance-templates (the `CreateMaintenanceTemplate` operationId).
+func (c *Client) CreateMaintenanceTemplate(ctx context.Context, body CreateMaintenanceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateMaintenanceTemplateRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteMaintenanceTemplate Delete a maintenance template
+//
+// Deletes the template. Windows already created from it are not changed. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+//
+// Corresponds with DELETE /maintenance-templates/{id} (the `DeleteMaintenanceTemplate` operationId).
+func (c *Client) DeleteMaintenanceTemplate(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteMaintenanceTemplateRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetMaintenanceTemplate Get a maintenance template
+//
+// Corresponds with GET /maintenance-templates/{id} (the `GetMaintenanceTemplate` operationId).
+func (c *Client) GetMaintenanceTemplate(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMaintenanceTemplateRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateMaintenanceTemplateWithBody Update a maintenance template
+//
+// Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /maintenance-templates/{id} (the `UpdateMaintenanceTemplate` operationId).
+func (c *Client) UpdateMaintenanceTemplateWithBody(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateMaintenanceTemplateRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateMaintenanceTemplate Update a maintenance template
+//
+// Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /maintenance-templates/{id} (the `UpdateMaintenanceTemplate` operationId).
+func (c *Client) UpdateMaintenanceTemplate(ctx context.Context, id int32, body UpdateMaintenanceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateMaintenanceTemplateRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -11175,6 +11872,239 @@ func NewListLabelsRequest(server string) (*http.Request, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewListMaintenanceTemplatesRequest constructs an http.Request for the ListMaintenanceTemplates method
+func NewListMaintenanceTemplatesRequest(server string, params *ListMaintenanceTemplatesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/maintenance-templates")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "offset", *params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.TeamId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "teamId", *params.TeamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateMaintenanceTemplateRequest calls the generic CreateMaintenanceTemplate builder with application/json body
+func NewCreateMaintenanceTemplateRequest(server string, body CreateMaintenanceTemplateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateMaintenanceTemplateRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateMaintenanceTemplateRequestWithBody constructs an http.Request for the CreateMaintenanceTemplate method, with any body, and a specified content type
+func NewCreateMaintenanceTemplateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/maintenance-templates")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteMaintenanceTemplateRequest constructs an http.Request for the DeleteMaintenanceTemplate method
+func NewDeleteMaintenanceTemplateRequest(server string, id int32) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/maintenance-templates/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetMaintenanceTemplateRequest constructs an http.Request for the GetMaintenanceTemplate method
+func NewGetMaintenanceTemplateRequest(server string, id int32) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/maintenance-templates/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateMaintenanceTemplateRequest calls the generic UpdateMaintenanceTemplate builder with application/json body
+func NewUpdateMaintenanceTemplateRequest(server string, id int32, body UpdateMaintenanceTemplateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateMaintenanceTemplateRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUpdateMaintenanceTemplateRequestWithBody constructs an http.Request for the UpdateMaintenanceTemplate method, with any body, and a specified content type
+func NewUpdateMaintenanceTemplateRequestWithBody(server string, id int32, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/maintenance-templates/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -13819,6 +14749,67 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /labels (the `ListLabels` operationId).
 	ListLabelsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListLabelsResponse, error)
 
+	// ListMaintenanceTemplatesWithResponse List maintenance templates
+	//
+	// Returns a paginated list of maintenance templates for the API key organization, by name. A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /maintenance-templates (the `ListMaintenanceTemplates` operationId).
+	ListMaintenanceTemplatesWithResponse(ctx context.Context, params *ListMaintenanceTemplatesParams, reqEditors ...RequestEditorFn) (*ListMaintenanceTemplatesResponse, error)
+
+	// CreateMaintenanceTemplateWithBodyWithResponse Create a maintenance template
+	//
+	// A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /maintenance-templates (the `CreateMaintenanceTemplate` operationId).
+	CreateMaintenanceTemplateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateMaintenanceTemplateResponse, error)
+
+	// CreateMaintenanceTemplateWithResponse Create a maintenance template
+	//
+	// A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /maintenance-templates (the `CreateMaintenanceTemplate` operationId).
+	CreateMaintenanceTemplateWithResponse(ctx context.Context, body CreateMaintenanceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateMaintenanceTemplateResponse, error)
+
+	// DeleteMaintenanceTemplateWithResponse Delete a maintenance template
+	//
+	// Deletes the template. Windows already created from it are not changed. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /maintenance-templates/{id} (the `DeleteMaintenanceTemplate` operationId).
+	DeleteMaintenanceTemplateWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*DeleteMaintenanceTemplateResponse, error)
+
+	// GetMaintenanceTemplateWithResponse Get a maintenance template
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /maintenance-templates/{id} (the `GetMaintenanceTemplate` operationId).
+	GetMaintenanceTemplateWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*GetMaintenanceTemplateResponse, error)
+
+	// UpdateMaintenanceTemplateWithBodyWithResponse Update a maintenance template
+	//
+	// Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /maintenance-templates/{id} (the `UpdateMaintenanceTemplate` operationId).
+	UpdateMaintenanceTemplateWithBodyWithResponse(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateMaintenanceTemplateResponse, error)
+
+	// UpdateMaintenanceTemplateWithResponse Update a maintenance template
+	//
+	// Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /maintenance-templates/{id} (the `UpdateMaintenanceTemplate` operationId).
+	UpdateMaintenanceTemplateWithResponse(ctx context.Context, id int32, body UpdateMaintenanceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateMaintenanceTemplateResponse, error)
+
 	// ListMaintenanceWindowsWithResponse List maintenance windows
 	//
 	// Returns a paginated list of maintenance windows for the API key organization, newest start first. A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately.
@@ -15685,6 +16676,358 @@ func (r ListLabelsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ListLabelsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListMaintenanceTemplatesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MaintenanceTemplatesListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ListMaintenanceTemplates400JSONResponseBody
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListMaintenanceTemplatesResponse) GetJSON200() *MaintenanceTemplatesListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListMaintenanceTemplatesResponse) GetJSON400() *ListMaintenanceTemplates400JSONResponseBody {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListMaintenanceTemplatesResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ListMaintenanceTemplatesResponse) GetJSON500() *ErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ListMaintenanceTemplatesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListMaintenanceTemplatesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListMaintenanceTemplatesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListMaintenanceTemplatesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateMaintenanceTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *MaintenanceTemplateResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *CreateMaintenanceTemplate400JSONResponseBody
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateMaintenanceTemplateResponse) GetJSON201() *MaintenanceTemplateResponse {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateMaintenanceTemplateResponse) GetJSON400() *CreateMaintenanceTemplate400JSONResponseBody {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateMaintenanceTemplateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateMaintenanceTemplateResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateMaintenanceTemplateResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CreateMaintenanceTemplateResponse) GetJSON500() *ErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateMaintenanceTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateMaintenanceTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateMaintenanceTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateMaintenanceTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteMaintenanceTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DeleteMaintenanceTemplate400JSONResponseBody
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteMaintenanceTemplateResponse) GetJSON400() *DeleteMaintenanceTemplate400JSONResponseBody {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteMaintenanceTemplateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteMaintenanceTemplateResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteMaintenanceTemplateResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DeleteMaintenanceTemplateResponse) GetJSON500() *ErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteMaintenanceTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteMaintenanceTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteMaintenanceTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteMaintenanceTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetMaintenanceTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MaintenanceTemplateResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *GetMaintenanceTemplate400JSONResponseBody
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetMaintenanceTemplateResponse) GetJSON200() *MaintenanceTemplateResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetMaintenanceTemplateResponse) GetJSON400() *GetMaintenanceTemplate400JSONResponseBody {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetMaintenanceTemplateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetMaintenanceTemplateResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetMaintenanceTemplateResponse) GetJSON500() *ErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetMaintenanceTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMaintenanceTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMaintenanceTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetMaintenanceTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateMaintenanceTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MaintenanceTemplateResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *UpdateMaintenanceTemplate400JSONResponseBody
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateMaintenanceTemplateResponse) GetJSON200() *MaintenanceTemplateResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateMaintenanceTemplateResponse) GetJSON400() *UpdateMaintenanceTemplate400JSONResponseBody {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateMaintenanceTemplateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateMaintenanceTemplateResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateMaintenanceTemplateResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r UpdateMaintenanceTemplateResponse) GetJSON500() *ErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateMaintenanceTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateMaintenanceTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateMaintenanceTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateMaintenanceTemplateResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -19304,6 +20647,109 @@ func (c *ClientWithResponses) ListLabelsWithResponse(ctx context.Context, reqEdi
 	return ParseListLabelsResponse(rsp)
 }
 
+// ListMaintenanceTemplatesWithResponse List maintenance templates
+//
+// Returns a paginated list of maintenance templates for the API key organization, by name. A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /maintenance-templates (the `ListMaintenanceTemplates` operationId).
+func (c *ClientWithResponses) ListMaintenanceTemplatesWithResponse(ctx context.Context, params *ListMaintenanceTemplatesParams, reqEditors ...RequestEditorFn) (*ListMaintenanceTemplatesResponse, error) {
+	rsp, err := c.ListMaintenanceTemplates(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListMaintenanceTemplatesResponse(rsp)
+}
+
+// CreateMaintenanceTemplateWithBodyWithResponse Create a maintenance template
+//
+// A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /maintenance-templates (the `CreateMaintenanceTemplate` operationId).
+func (c *ClientWithResponses) CreateMaintenanceTemplateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateMaintenanceTemplateResponse, error) {
+	rsp, err := c.CreateMaintenanceTemplateWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateMaintenanceTemplateResponse(rsp)
+}
+
+// CreateMaintenanceTemplateWithResponse Create a maintenance template
+//
+// A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /maintenance-templates (the `CreateMaintenanceTemplate` operationId).
+func (c *ClientWithResponses) CreateMaintenanceTemplateWithResponse(ctx context.Context, body CreateMaintenanceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateMaintenanceTemplateResponse, error) {
+	rsp, err := c.CreateMaintenanceTemplate(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateMaintenanceTemplateResponse(rsp)
+}
+
+// DeleteMaintenanceTemplateWithResponse Delete a maintenance template
+//
+// Deletes the template. Windows already created from it are not changed. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /maintenance-templates/{id} (the `DeleteMaintenanceTemplate` operationId).
+func (c *ClientWithResponses) DeleteMaintenanceTemplateWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*DeleteMaintenanceTemplateResponse, error) {
+	rsp, err := c.DeleteMaintenanceTemplate(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteMaintenanceTemplateResponse(rsp)
+}
+
+// GetMaintenanceTemplateWithResponse Get a maintenance template
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /maintenance-templates/{id} (the `GetMaintenanceTemplate` operationId).
+func (c *ClientWithResponses) GetMaintenanceTemplateWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*GetMaintenanceTemplateResponse, error) {
+	rsp, err := c.GetMaintenanceTemplate(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMaintenanceTemplateResponse(rsp)
+}
+
+// UpdateMaintenanceTemplateWithBodyWithResponse Update a maintenance template
+//
+// Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /maintenance-templates/{id} (the `UpdateMaintenanceTemplate` operationId).
+func (c *ClientWithResponses) UpdateMaintenanceTemplateWithBodyWithResponse(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateMaintenanceTemplateResponse, error) {
+	rsp, err := c.UpdateMaintenanceTemplateWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateMaintenanceTemplateResponse(rsp)
+}
+
+// UpdateMaintenanceTemplateWithResponse Update a maintenance template
+//
+// Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /maintenance-templates/{id} (the `UpdateMaintenanceTemplate` operationId).
+func (c *ClientWithResponses) UpdateMaintenanceTemplateWithResponse(ctx context.Context, id int32, body UpdateMaintenanceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateMaintenanceTemplateResponse, error) {
+	rsp, err := c.UpdateMaintenanceTemplate(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateMaintenanceTemplateResponse(rsp)
+}
+
 // ListMaintenanceWindowsWithResponse List maintenance windows
 //
 // Returns a paginated list of maintenance windows for the API key organization, newest start first. A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately.
@@ -21273,6 +22719,286 @@ func ParseListLabelsResponse(rsp *http.Response) (*ListLabelsResponse, error) {
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListMaintenanceTemplatesResponse parses an HTTP response from a ListMaintenanceTemplatesWithResponse call
+func ParseListMaintenanceTemplatesResponse(rsp *http.Response) (*ListMaintenanceTemplatesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListMaintenanceTemplatesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MaintenanceTemplatesListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ListMaintenanceTemplates400JSONResponseBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateMaintenanceTemplateResponse parses an HTTP response from a CreateMaintenanceTemplateWithResponse call
+func ParseCreateMaintenanceTemplateResponse(rsp *http.Response) (*CreateMaintenanceTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateMaintenanceTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest MaintenanceTemplateResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest CreateMaintenanceTemplate400JSONResponseBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteMaintenanceTemplateResponse parses an HTTP response from a DeleteMaintenanceTemplateWithResponse call
+func ParseDeleteMaintenanceTemplateResponse(rsp *http.Response) (*DeleteMaintenanceTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteMaintenanceTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DeleteMaintenanceTemplate400JSONResponseBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetMaintenanceTemplateResponse parses an HTTP response from a GetMaintenanceTemplateWithResponse call
+func ParseGetMaintenanceTemplateResponse(rsp *http.Response) (*GetMaintenanceTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMaintenanceTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MaintenanceTemplateResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest GetMaintenanceTemplate400JSONResponseBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateMaintenanceTemplateResponse parses an HTTP response from a UpdateMaintenanceTemplateWithResponse call
+func ParseUpdateMaintenanceTemplateResponse(rsp *http.Response) (*UpdateMaintenanceTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateMaintenanceTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MaintenanceTemplateResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest UpdateMaintenanceTemplate400JSONResponseBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse

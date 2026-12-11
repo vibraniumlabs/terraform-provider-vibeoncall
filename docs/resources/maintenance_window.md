@@ -9,11 +9,15 @@ description: |-
 
 A maintenance window: a planned period during which matching alerts do not page anyone. Alerts are still ingested and created. Suited to planned, short-lived windows.
 
-~> **Warning** A window with neither `team_id` nor `condition_groups` mutes automatic paging for every alert in the organization while it is active.
+~> **Warning** A global window without conditions mutes automatic paging for every alert in the organization while it is active. This also applies when the window copies a global template without conditions.
 
 ~> **Note** Once `start_at` has passed, the window's `start_at` cannot change, and changing `team_id` fails at plan time because it would replace the window. Once `end_at` has passed, the window cannot change at all. To keep an ended window in the app's history when you remove it from your configuration, use a `removed` block with `destroy = false`; destroying it deletes it from the app.
 
-If a started window's team is changed in the app, the next plan wants to replace it and fails with the same `team_id` error. Set `team_id` in your configuration to the new team, or change the team back in the app.
+If you manage the team inline and change it in the app after the window starts, the next plan wants to replace the window and fails with the same `team_id` error. Set `team_id` in your configuration to the new team, or change the team back in the app.
+
+## Creating a window from a template
+
+Set `template_id` to copy a maintenance template's team and conditions when Terraform creates the window. Set the window's own name, times and announcement channels as usual. Editing the template affects future windows only. While you use `template_id`, Terraform preserves any edits made to the window's conditions in the app. Changing or removing `template_id` requires a replacement window with a future start time.
 
 ## Conditions
 
@@ -43,6 +47,13 @@ resource "vibeoncall_maintenance_window" "db_upgrade" {
       { severity = { operator = "less_than_or_equal", severity = "SEV3" } },
     ]
   }]
+}
+
+resource "vibeoncall_maintenance_window" "scheduled_deploy" {
+  name        = "Scheduled deployment"
+  template_id = vibeoncall_maintenance_template.deploy.id
+  start_at    = "2027-01-15T09:00:00Z"
+  end_at      = "2027-01-15T10:00:00Z"
 }
 
 resource "vibeoncall_maintenance_window" "staging_nights" {
@@ -81,9 +92,10 @@ resource "vibeoncall_maintenance_window" "staging_nights" {
 ### Optional
 
 - `announcement_channels` (Set of String) IDs of the Slack or Microsoft Teams channels to announce the window's start and end in, from `data.vibeoncall_chat_channel.<name>.id`.
-- `condition_groups` (Attributes List) Limits which alerts the window covers. An alert is covered when it matches any group. Omit to cover every alert of the team, or of the organization for a global window. (see [below for nested schema](#nestedatt--condition_groups))
+- `condition_groups` (Attributes List) Limits which alerts the window covers. An alert is covered when it matches any group. Without a template, omitting the groups covers every alert in scope. (see [below for nested schema](#nestedatt--condition_groups))
 - `description` (String) Window description. Remove the argument to clear it.
-- `team_id` (String) Numeric ID of the team whose alerts the window covers. Omit for a global window that covers every team. Changing it replaces the window, which fails once `start_at` has passed.
+- `team_id` (String) Numeric ID of the team whose alerts the window covers. Omit both `team_id` and `template_id` for a global window. Changing the team replaces the window, which requires a future start time.
+- `template_id` (String) Numeric ID of the maintenance template to copy at creation. Use this in place of `team_id` and `condition_groups`. Adding, changing or removing the ID replaces the window.
 
 ### Read-Only
 
@@ -180,4 +192,6 @@ The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/c
 terraform import vibeoncall_maintenance_window.db_upgrade 42
 ```
 
-An imported window reads `start_at` and `end_at` back in UTC. If your configuration writes them with another offset, the first plan after import shows an update that changes only their format and sends nothing to the API. A window whose conditions the app's editor cannot build, such as a group nested in a group, cannot be imported. If such conditions are written through the API to a window Terraform already manages, the next plan shows them as changed and the apply replaces them with your configuration.
+An imported window reads `start_at` and `end_at` back in UTC. If your configuration writes them with another offset, the first plan after import shows an update that changes only their format and sends nothing to the API. A window whose conditions the app's editor cannot build, such as a group nested in a group, cannot be imported. If you manage conditions inline and someone writes such conditions through the API, the next plan shows the change and the apply restores your configured conditions.
+
+The API returns the window's team and conditions on import. Use those inline arguments to keep the existing window. Configuring `template_id` after import creates a replacement because the API does not retain the source template ID.
