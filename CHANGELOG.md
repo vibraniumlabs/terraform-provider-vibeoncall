@@ -1,9 +1,18 @@
-## 0.1.4 (Unreleased)
+## 0.1.4 (December 12, 2026)
+
+FEATURES:
+
+* **New Resource:** `vibeoncall_maintenance_template` saves a team scope and alert conditions to reuse in maintenance windows.
 
 ENHANCEMENTS:
 
+* resource/vibeoncall_maintenance_window: Add `template_id` to create a window from a maintenance template. The window copies the template's team and conditions when it is created; later template edits apply only to new windows. While `template_id` is set, Terraform keeps edits made to the window's conditions in the app. Changing or removing `template_id` replaces the window, which requires a future start time.
 * resource/vibeoncall_alert_source: Accept `type = "cronitor"` for Cronitor webhook sources. Upgrade the provider to this version or later to configure Cronitor sources.
 * resource/vibeoncall_alert_route, resource/vibeoncall_maintenance_window: Accept `cronitor` in provider conditions.
+
+NOTES:
+
+* Sync the bundled OpenAPI specification with the production API.
 
 ## 0.1.3 (December 1, 2026)
 

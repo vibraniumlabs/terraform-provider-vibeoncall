@@ -200,8 +200,10 @@ components:
       type: object
       properties:
         id:
-          type: integer
-          description: Unique identifier of the organization role.
+          type:
+            - integer
+            - "null"
+          description: Unique identifier of the organization role, or null for a role created since `roles` was added.
           format: int32
         name:
           type: string
@@ -328,6 +330,21 @@ components:
       required:
         - message
       description: Generic error response.
+    ApiKeyDenialResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Human-readable error message.
+          example: The API key's role does not allow incident.addComment here.
+        unit:
+          type: string
+          description: The permission unit the API key's role does not allow.
+          example: incident.addComment
+      required:
+        - message
+        - unit
+      description: Why the API key was refused.
     TeamResponse:
       type: object
       properties:
@@ -371,23 +388,6 @@ components:
         - inboundEmailAddress
         - externalProvider
         - externalTeamId
-    ApiKeyDenialResponse:
-      type: object
-      properties:
-        message:
-          type: string
-          description: Human-readable error message.
-          example: "API key permission denied for action: incident.comment"
-        missingActions:
-          type: array
-          items:
-            type: string
-          description: The actions this API key would need; absent when the key is read-only.
-          example:
-            - incident.comment
-      required:
-        - message
-      description: Why the API key was refused.
     CreateTeamRequest:
       type: object
       properties:
@@ -478,18 +478,37 @@ components:
             - pending
             - revoked
           description: Account status of the user in the organization (active, pending, revoked).
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/HeldRole"
+          description: Every role the user holds in this team. These are not the organization roles returned by the members endpoints.
         role:
           type: string
           enum:
             - admin
             - member
-          description: Membership role of the user in this team (admin or member). This is not the organization role returned by the members endpoints.
+          description: "Deprecated: use `roles`; it will be removed. `admin` when the user holds the admin role in this team, otherwise `member`."
+          deprecated: true
       required:
         - id
         - email
         - fullName
         - status
+        - roles
         - role
+    HeldRole:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name of the organization role, unique in the organization.
+        isDefault:
+          type: boolean
+          description: Whether this is one of the default roles every organization shares, rather than one of the organization's own.
+      required:
+        - name
+        - isDefault
     TeamMemberAssignmentResponse:
       type: object
       properties:
@@ -500,15 +519,22 @@ components:
           type: integer
           description: ID of the assigned user.
           format: int32
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/HeldRole"
+          description: Every role the user holds in the team after the assignment.
         role:
           type: string
           enum:
             - admin
             - member
-          description: Role assigned to the user.
+          description: "Deprecated: use `roles`; it will be removed. `admin` when the user holds the admin role in the team, otherwise `member`."
+          deprecated: true
       required:
         - success
         - userId
+        - roles
         - role
     AssignTeamMemberRequest:
       type: object
@@ -518,12 +544,20 @@ components:
           exclusiveMinimum: 0
           description: ID of the user to assign to the team.
           format: int32
+        roleNames:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          minItems: 1
+          description: "Roles to bind to the user in the team, beside any they hold there. Required unless the deprecated `role` is given: a binding names its role."
         role:
           type: string
           enum:
             - admin
             - member
-          description: Team membership role. Defaults to member.
+          description: "Deprecated: use `roleNames`; it will be removed. `admin` binds the admin role in the team, `member` binds view."
+          deprecated: true
       required:
         - userId
     TeamOnCallResponse:
@@ -2747,6 +2781,11 @@ components:
           anyOf:
             - $ref: "#/components/schemas/MemberRole"
             - type: "null"
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrganizationRole"
+          description: Every role the user holds over the organization, with its current name and id. This is what `roleNames` filters on. A pending invitation holds none until it is accepted.
         labels:
           type: array
           items:
@@ -2766,9 +2805,32 @@ components:
         - fullName
         - status
         - role
+        - roles
         - labels
         - createdAt
         - updatedAt
+    OrganizationRole:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier of the role. It stays the same while the role exists; a role deleted and created again under the same name gets a new one.
+        name:
+          type: string
+          description: Name of the role, unique in the organization.
+        builtInKey:
+          type:
+            - string
+            - "null"
+          enum:
+            - dedicated-admin
+            - edit
+            - view
+          description: The default role this is (dedicated-admin, edit, view), or null for a role of the organization's own.
+      required:
+        - id
+        - name
+        - builtInKey
     MemberLabel:
       type: object
       properties:
@@ -4864,6 +4926,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -4903,7 +4971,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -4957,6 +5025,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Team not found or does not belong to the organization.
           content:
@@ -5011,7 +5085,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -5071,7 +5145,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -5153,6 +5227,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Team not found or does not belong to the organization.
           content:
@@ -5169,7 +5249,7 @@ paths:
       tags:
         - Teams
       summary: Assign a member to a team
-      description: Adds a user to a team or updates the existing team membership role.
+      description: Adds a user to a team, or binds more roles to a user already in it.
       operationId: assignTeamMember
       security:
         - ApiKeyAuth: []
@@ -5207,7 +5287,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -5271,7 +5351,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -5331,6 +5411,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Team not found or does not belong to the organization.
           content:
@@ -5404,6 +5490,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -5445,7 +5537,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -5514,7 +5606,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -5573,7 +5665,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -5635,6 +5727,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Schedule, rotation, team, or participant not found in the API key organization.
           content:
@@ -5693,7 +5791,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -5762,7 +5860,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -5840,7 +5938,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -5908,7 +6006,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -5969,6 +6067,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Schedule not found in the API key organization, or deleted.
           content:
@@ -6061,6 +6165,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Schedule, rotation, team, or participant not found in the API key organization.
           content:
@@ -6127,7 +6237,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -6208,7 +6318,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -6279,7 +6389,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -6348,6 +6458,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -6457,6 +6573,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: At least one requested team short ID was not found.
           content:
@@ -6561,6 +6683,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: At least one requested team short ID was not found.
           content:
@@ -6702,6 +6830,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -6771,6 +6905,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -6812,7 +6952,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -6874,6 +7014,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Escalation policy or referenced resource not found.
           content:
@@ -6931,7 +7077,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -6990,7 +7136,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -7021,7 +7167,7 @@ paths:
       security:
         - ApiKeyAuth: []
       summary: Page an alert or incident through an escalation policy
-      description: Pages exactly one existing alert or incident through any escalation policy in the API key’s organization. The first page starts at Tier 1. For tracked targets, a new request uses any pending tier for that policy, advances after the last admitted tier, or pages the final tier again. Different policies can page the same target independently. Older targets continue to start at Tier 1. Requires alert.page for alertId or incident.page for incidentId, including when paging is skipped. Returns an empty 202 Accepted after the workflow is registered, or skips paging when the target is ineligible, such as an acknowledged target or a muted alert. It does not reopen the target. Notification delivery continues asynchronously using existing urgency and notification preferences. An optional Idempotency-Key replays the original response, including failures and skipped 202 responses, for 24 hours from reservation. Keys are scoped to the organization and operation across API key rotation. Interrupted executions are never resumed. Replays do not page again, even if a skipped target later reopens. To deliberately page again, use a new key or omit it. After expiry a key can start new work. This does not guarantee exactly-once notification delivery. Limited to 60 requests per fixed 60-second window per API key, in addition to the global public API limit. Retries and skipped requests consume allowance.
+      description: Pages exactly one existing alert or incident through any escalation policy in the API key’s organization. The first page starts at Tier 1. For tracked targets, a new request uses any pending tier for that policy, advances after the last admitted tier, or pages the final tier again. Different policies can page the same target independently. Older targets continue to start at Tier 1. Requires escalation.trigger, and alert.getById for alertId or incident.get for incidentId, where the target is, including when paging is skipped. Returns an empty 202 Accepted after the workflow is registered, or skips paging when the target is ineligible, such as an acknowledged target or a muted alert. It does not reopen the target. Notification delivery continues asynchronously using existing urgency and notification preferences. An optional Idempotency-Key replays the original response, including failures and skipped 202 responses, for 24 hours from reservation. Keys are scoped to the organization and operation across API key rotation. Interrupted executions are never resumed. Replays do not page again, even if a skipped target later reopens. To deliberately page again, use a new key or omit it. After expiry a key can start new work. This does not guarantee exactly-once notification delivery. Limited to 60 requests per fixed 60-second window per API key, in addition to the global public API limit. Retries and skipped requests consume allowance.
       parameters:
         - schema:
             type: string
@@ -7055,7 +7201,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -7157,7 +7303,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -7221,7 +7367,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -7414,7 +7560,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -7639,6 +7785,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -7690,6 +7842,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Incident not found.
           content:
@@ -7797,7 +7955,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -7858,6 +8016,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -7921,7 +8085,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -8024,7 +8188,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -8123,7 +8287,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -8200,7 +8364,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -8275,7 +8439,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -8374,7 +8538,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -8452,7 +8616,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -8516,7 +8680,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -8590,7 +8754,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -8664,7 +8828,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -8818,6 +8982,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -8862,6 +9032,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Alert not found.
           content:
@@ -8935,7 +9111,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -8993,7 +9169,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -9054,6 +9230,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -9113,7 +9295,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -9185,7 +9367,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -9259,7 +9441,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -9338,7 +9520,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -9402,7 +9584,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -9478,7 +9660,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -9552,7 +9734,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -9668,6 +9850,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -9696,6 +9884,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -9761,10 +9955,20 @@ paths:
             items:
               type: integer
               exclusiveMinimum: 0
-            description: Organization role IDs to include. Repeatable or comma-separated; a member matches when its organization role is any of the given roles.
+            description: Organization role IDs to include, as `role.id` gives them. Repeatable or comma-separated; a member matches when its organization role is any of the given roles.
           required: false
-          description: Organization role IDs to include. Repeatable or comma-separated; a member matches when its organization role is any of the given roles.
+          description: Organization role IDs to include, as `role.id` gives them. Repeatable or comma-separated; a member matches when its organization role is any of the given roles.
           name: roleIds
+          in: query
+        - schema:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            description: Organization role names to include, as `roles` gives them. Repeatable or comma-separated; a member matches when it holds any of the given roles.
+          required: false
+          description: Organization role names to include, as `roles` gives them. Repeatable or comma-separated; a member matches when it holds any of the given roles.
+          name: roleNames
           in: query
         - schema:
             type: array
@@ -9795,6 +9999,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -9840,6 +10050,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Member not found or does not belong to the organization.
           content:
@@ -9858,7 +10074,7 @@ paths:
         - Members
       operationId: revokeMemberAccess
       summary: Revoke access for one organization member
-      description: Requires member.manage. A full-scope key may revoke a built-in administrator if another active built-in administrator remains. Repeating a revoke returns alreadyRevoked.
+      description: Requires org.manageUsers and org.bindRoles over the organization. Every role binding of the member goes. The organization's last admin is refused (409). Repeating a revoke returns alreadyRevoked.
       security:
         - ApiKeyAuth: []
       parameters:
@@ -9903,7 +10119,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: The key lacks permission or cannot manage a built-in administrator.
+          description: The key is not bound to a role that allows it.
           content:
             application/json:
               schema:
@@ -9987,6 +10203,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -10070,6 +10292,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Automation action not found or does not belong to the organization.
           content:
@@ -10159,6 +10387,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Automation action not found or does not belong to the organization.
           content:
@@ -10217,6 +10451,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Automation action or execution not found.
           content:
@@ -10315,6 +10555,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -10387,7 +10633,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -10441,6 +10687,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Service not found or does not belong to the organization.
           content:
@@ -10527,7 +10779,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -10584,7 +10836,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -10666,7 +10918,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -10748,7 +11000,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -10819,7 +11071,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -10890,7 +11142,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -10969,6 +11221,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "409":
           description: The Microsoft Teams integration is not connected or still needs consent.
           content:
@@ -11051,6 +11309,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: The Microsoft Teams team is not one the connected account has joined.
           content:
@@ -11147,6 +11411,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -11188,7 +11458,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -11254,6 +11524,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Maintenance window not found or does not belong to the organization.
           content:
@@ -11311,7 +11587,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -11374,7 +11650,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -11452,6 +11728,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Maintenance window not found or does not belong to the organization.
           content:
@@ -11530,6 +11812,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -11540,7 +11828,7 @@ paths:
       tags:
         - Maintenance Templates
       summary: Create a maintenance template
-      description: "A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization."
+      description: "A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows."
       operationId: createMaintenanceTemplate
       security: *a11
       requestBody:
@@ -11570,7 +11858,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -11625,6 +11913,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Maintenance template not found or does not belong to the organization.
           content:
@@ -11641,7 +11935,7 @@ paths:
       tags:
         - Maintenance Templates
       summary: Update a maintenance template
-      description: "Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization."
+      description: "Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows."
       operationId: updateMaintenanceTemplate
       security: *a11
       parameters:
@@ -11681,7 +11975,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -11702,7 +11996,7 @@ paths:
       tags:
         - Maintenance Templates
       summary: Delete a maintenance template
-      description: "Deletes the template. Windows already created from it are not changed. The API key grants organization-wide access: it can manage both global templates (no team) and templates scoped to any team in the organization."
+      description: Deletes the template. Windows already created from it are not changed. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
       operationId: deleteMaintenanceTemplate
       security: *a11
       parameters:
@@ -11733,7 +12027,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -11794,7 +12088,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -11840,7 +12134,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -11904,7 +12198,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -11966,7 +12260,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -12025,7 +12319,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -12084,6 +12378,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "500":
           description: Internal server error.
           content:
@@ -12125,7 +12425,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -12187,6 +12487,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyDenialResponse"
         "404":
           description: Alert routing or team not found.
           content:
@@ -12244,7 +12550,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
@@ -12303,7 +12609,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: "Permission denied: the API key is read-only, or its access does not include an action this request needs."
+          description: "Permission denied: the API key's role does not allow a permission unit this request needs."
           content:
             application/json:
               schema:
