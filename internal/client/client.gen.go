@@ -1962,7 +1962,10 @@ type AlertSource struct {
 	Name         string                    `json:"name"`
 	Provider     AlertSourceProvider       `json:"provider"`
 	TeamId       nullable.Nullable[int]    `json:"teamId"`
-	UpdatedAt    time.Time                 `json:"updatedAt"`
+
+	// TitleFrom Null titles alerts the provider's default way. Omission preserves the setting on update.
+	TitleFrom nullable.Nullable[AlertSourceTitleFrom] `json:"titleFrom"`
+	UpdatedAt time.Time                               `json:"updatedAt"`
 
 	// WebhookToken The secret token at the end of webhookUrl; null for an email source.
 	WebhookToken nullable.Nullable[string] `json:"webhookToken"`
@@ -1981,6 +1984,9 @@ type AlertSourceDeduplication = string
 type AlertSourceListResponse struct {
 	AlertSources []AlertSource `json:"alertSources"`
 }
+
+// AlertSourceTitleFrom What titles the alerts created from this source, in place of the provider's default. Prometheus and Grafana sources accept `summary`: an alert that carries a `summary` annotation is titled by it, and its description stops reading that annotation. Other providers accept null only. More values may be added later. Applies to alerts created afterwards; existing alerts keep their title. Omit on create for the default; omit on update to preserve the setting.
+type AlertSourceTitleFrom = string
 
 // AlertSummary defines model for AlertSummary.
 type AlertSummary struct {
@@ -2161,6 +2167,9 @@ type CreateAlertSourceRequest struct {
 
 	// TeamId Omit or send null for an organization-level source. Cannot be changed later.
 	TeamId nullable.Nullable[int] `json:"teamId,omitempty"`
+
+	// TitleFrom Null titles alerts the provider's default way. Omission preserves the setting on update.
+	TitleFrom nullable.Nullable[AlertSourceTitleFrom] `json:"titleFrom,omitempty"`
 }
 
 // CreateAlertSourceRequestProvider The monitoring tool that delivers to this source. Cannot be changed later.
@@ -3068,7 +3077,9 @@ type PublicScheduleRotationConfig1Type string
 
 // PublicScheduleRotationInput defines model for PublicScheduleRotationInput.
 type PublicScheduleRotationInput struct {
-	Name string `json:"name"`
+	// HandoffInterval Participant handoff interval in seconds, in whole calendar days from 1 through 365. Omit on create for the daily or weekly default. Omit on update or preview to keep the stored interval.
+	HandoffInterval *int   `json:"handoffInterval,omitempty"`
+	Name            string `json:"name"`
 
 	// Participants Ordered user IDs; each ID must appear only once.
 	Participants []int `json:"participants"`
@@ -3082,6 +3093,9 @@ type PublicScheduleRotationInput struct {
 
 // PublicScheduleRotationResponse defines model for PublicScheduleRotationResponse.
 type PublicScheduleRotationResponse struct {
+	// HandoffInterval Participant handoff interval in seconds, in whole calendar days from 1 through 365. Omit on create for the daily or weekly default. Omit on update or preview to keep the stored interval.
+	HandoffInterval *int `json:"handoffInterval,omitempty"`
+
 	// Id Rotation ID.
 	Id   int32  `json:"id"`
 	Name string `json:"name"`
@@ -3098,7 +3112,9 @@ type PublicScheduleRotationResponse struct {
 
 // PublicScheduleRotationUpdateInput defines model for PublicScheduleRotationUpdateInput.
 type PublicScheduleRotationUpdateInput struct {
-	Name string `json:"name"`
+	// HandoffInterval Participant handoff interval in seconds, in whole calendar days from 1 through 365. Omit on create for the daily or weekly default. Omit on update or preview to keep the stored interval.
+	HandoffInterval *int   `json:"handoffInterval,omitempty"`
+	Name            string `json:"name"`
 
 	// Participants Ordered user IDs; each ID must appear only once.
 	Participants []int `json:"participants"`
@@ -3511,6 +3527,9 @@ type UpdateAlertSourceRequest struct {
 	Deduplication nullable.Nullable[AlertSourceDeduplication] `json:"deduplication,omitempty"`
 	IsEnabled     *bool                                       `json:"isEnabled,omitempty"`
 	Name          *string                                     `json:"name,omitempty"`
+
+	// TitleFrom Null titles alerts the provider's default way. Omission preserves the setting on update.
+	TitleFrom nullable.Nullable[AlertSourceTitleFrom] `json:"titleFrom,omitempty"`
 }
 
 // UpdateMaintenanceTemplateRequest Partial update: only the fields sent are changed. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it.

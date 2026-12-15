@@ -13,6 +13,8 @@ An alert source: the webhook URL, or inbound email address, a tool sends alerts 
 
 Changing `type` or `team_id` replaces the source, and the new source has a new `webhook_url`. Set `create_before_destroy`, as in the example, so the old URL keeps accepting alerts until the monitoring tool's configuration, referencing `webhook_url`, moves to the new one.
 
+~> **Note** Removing `title_from` from the configuration does not reset it: Terraform then leaves the setting alone, including a value chosen in the app. Set `title_from = ""` to go back to the default title.
+
 ## Example Usage
 
 For Jira Cloud, set `type = "jira"` and configure the source's `webhook_url` in Jira's webhook settings. No connected Jira account or Jira API credentials are required. You can match these alerts in alert routing rules and maintenance windows with `provider = { providers = ["jira"] }`.
@@ -49,6 +51,21 @@ resource "vibeoncall_alert_source" "email" {
 # Omit deduplication (or set null) to match by subject within this source.
 # To include the sender, use deduplication = "{{subject}}-{{sender}}".
 # Templates and populated matching keys are limited to 500 characters.
+
+# Title each alert by its summary annotation, when it has one.
+resource "vibeoncall_alert_source" "prometheus" {
+  name       = "Prometheus production"
+  type       = "prometheus"
+  team_id    = vibeoncall_team.payments.id
+  title_from = "summary"
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+# Removing title_from keeps the stored setting. To go back to the default
+# title, set title_from = "".
 
 # Configure this source's webhook_url in Jira Cloud's webhook settings.
 resource "vibeoncall_alert_source" "jira" {
@@ -88,6 +105,7 @@ resource "vibeoncall_alert_source" "pagerduty" {
 - `deduplication` (String) Email sources only. Omit or set null for the provider default (`{{subject}}`); an empty string disables matching. Custom templates allow literal text and `{{subject}}`, `{{sender}}`, `{{body}}` variables. Templates and populated keys are limited to 500 characters. Matching stays within this source. Missing values become empty text; an empty result creates a separate alert. Removing a configured value restores the default. Identical first 500 characters or different templates that populate to the same text can match.
 - `enabled` (Boolean) Whether the source accepts alerts. A disabled source rejects what arrives on it. Defaults to `true`.
 - `team_id` (String) Numeric ID of the team the source belongs to. Omit for an organization-level source. Changing it replaces the source, which gives it a new webhook URL.
+- `title_from` (String) What titles the alerts created from this source. `summary`, on `prometheus` and `grafana` sources, titles an alert by its `summary` annotation when it has one, and the alert's description stops reading that annotation. An empty string uses the default title for the source's `type`. Omit or set null to leave the setting as it is, including a value chosen in the app; removing a configured value does not reset it, so set an empty string for that. Applies to alerts created afterwards; existing alerts keep their title. The API decides which values a `type` accepts and may add more.
 
 ### Read-Only
 
