@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
 type fakeSource struct {
@@ -14,6 +16,7 @@ type fakeSource struct {
 	TeamID         *int
 	AlertRoutingID *int
 	Deduplication  *string
+	TitleFrom      *string
 	IsEnabled      bool
 }
 
@@ -28,6 +31,7 @@ func (s *fakeSource) json() map[string]any {
 	return map[string]any{
 		"id": s.ID, "name": s.Name, "provider": s.Provider, "teamId": s.TeamID,
 		"alertRoutingId": s.AlertRoutingID, "isEnabled": s.IsEnabled, "deduplication": s.Deduplication,
+		"titleFrom":  s.TitleFrom,
 		"webhookUrl": webhookURL, "webhookToken": webhookToken, "emailAddress": emailAddress,
 		"createdAt": "2026-01-01T00:00:00Z", "updatedAt": "2026-01-01T00:00:00Z",
 	}
@@ -66,11 +70,12 @@ func (a *fakeAPI) serveAlertSources(w http.ResponseWriter, r *http.Request, rest
 		writeJSON(w, http.StatusOK, s.json())
 	case http.MethodPatch:
 		for key := range body {
-			if key != "name" && key != "alertRoutingId" && key != "isEnabled" && key != "deduplication" {
+			if key != "name" && key != "alertRoutingId" && key != "isEnabled" && key != "deduplication" && key != "titleFrom" {
 				writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Unrecognized key: " + key})
 				return
 			}
 		}
+		a.sourcePatches = append(a.sourcePatches, body)
 		if a.applySourceBody(w, s, body) {
 			writeJSON(w, http.StatusOK, s.json())
 		}
@@ -90,6 +95,17 @@ func (a *fakeAPI) applySourceBody(w http.ResponseWriter, s *fakeSource, body map
 			writeJSON(w, http.StatusBadRequest, map[string]string{"message": "Deduplication must be a nullable string"})
 			return false
 		}
+	}
+	if raw, ok := body["titleFrom"]; ok {
+		next.TitleFrom = nil
+		if err := json.Unmarshal(raw, &next.TitleFrom); err != nil || (next.TitleFrom != nil && *next.TitleFrom == "") {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"message": "titleFrom must be null or a non-empty string"})
+			return false
+		}
+	}
+	if next.TitleFrom != nil && (*next.TitleFrom != "summary" || (next.Provider != "prometheus" && next.Provider != "grafana")) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"message": fmt.Sprintf("titleFrom %q is not available for %s sources", *next.TitleFrom, next.Provider)})
+		return false
 	}
 	if raw, ok := body["name"]; ok {
 		_ = json.Unmarshal(raw, &next.Name)
@@ -139,6 +155,45 @@ func (a *fakeAPI) setSourceEnabled(id int, enabled bool) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	a.sources[id].IsEnabled = enabled
+}
+
+// setSourceTitleFrom stands in for someone changing the setting in the app.
+func (a *fakeAPI) setSourceTitleFrom(id int, titleFrom *string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.sources[id].TitleFrom = titleFrom
+}
+
+// checkSourceTitleFrom checks what the API stores for the test's one source
+// and whether the last update sent the field at all.
+func (a *fakeAPI) checkSourceTitleFrom(want *string, sentInLastPatch bool) func(*terraform.State) error {
+	return func(*terraform.State) error {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		if len(a.sources) != 1 {
+			return fmt.Errorf("expected one source, found %d", len(a.sources))
+		}
+		var got *string
+		for _, s := range a.sources {
+			got = s.TitleFrom
+		}
+		if (got == nil) != (want == nil) || (got != nil && *got != *want) {
+			return fmt.Errorf("the source stores titleFrom %v, want %v", deref(got), deref(want))
+		}
+		if len(a.sourcePatches) > 0 {
+			if _, sent := a.sourcePatches[len(a.sourcePatches)-1]["titleFrom"]; sent != sentInLastPatch {
+				return fmt.Errorf("last update sent titleFrom: %t, want %t", sent, sentInLastPatch)
+			}
+		}
+		return nil
+	}
+}
+
+func deref(s *string) string {
+	if s == nil {
+		return "null"
+	}
+	return *s
 }
 
 func (a *fakeAPI) addSourceUsing(routingID int) int {

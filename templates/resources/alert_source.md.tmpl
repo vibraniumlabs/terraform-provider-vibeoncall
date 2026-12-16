@@ -13,6 +13,8 @@ description: |-
 
 Changing `type` or `team_id` replaces the source, and the new source has a new `webhook_url`. Set `create_before_destroy`, as in the example, so the old URL keeps accepting alerts until the monitoring tool's configuration, referencing `webhook_url`, moves to the new one.
 
+~> **Note** Removing `title_from` from the configuration does not reset it: Terraform then leaves the setting alone, including a value chosen in the app. Set `title_from = ""` to go back to the default title.
+
 ## Example Usage
 
 For Jira Cloud, set `type = "jira"` and configure the source's `webhook_url` in Jira's webhook settings. No connected Jira account or Jira API credentials are required. You can match these alerts in alert routing rules and maintenance windows with `provider = { providers = ["jira"] }`.

@@ -28,6 +28,21 @@ resource "vibeoncall_alert_source" "email" {
 # To include the sender, use deduplication = "{{subject}}-{{sender}}".
 # Templates and populated matching keys are limited to 500 characters.
 
+# Title each alert by its summary annotation, when it has one.
+resource "vibeoncall_alert_source" "prometheus" {
+  name       = "Prometheus production"
+  type       = "prometheus"
+  team_id    = vibeoncall_team.payments.id
+  title_from = "summary"
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+# Removing title_from keeps the stored setting. To go back to the default
+# title, set title_from = "".
+
 # Configure this source's webhook_url in Jira Cloud's webhook settings.
 resource "vibeoncall_alert_source" "jira" {
   name    = "Jira issues"

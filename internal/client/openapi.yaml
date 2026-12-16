@@ -237,6 +237,11 @@ components:
       type: string
       maxLength: 500
       description: Email sources only. Null uses the provider default ({{subject}}); an empty string disables matching. Templates support {{subject}}, {{sender}} and {{body}}. Template and populated key are limited to 500 characters. Matching is scoped to this source. Omit on create for the default; omit on update to preserve the setting.
+    AlertSourceTitleFrom:
+      type: string
+      minLength: 1
+      maxLength: 64
+      description: "What titles the alerts created from this source, in place of the provider's default. Prometheus and Grafana sources accept `summary`: an alert that carries a `summary` annotation is titled by it, and its description stops reading that annotation. Other providers accept null only. More values may be added later. Applies to alerts created afterwards; existing alerts keep their title. Omit on create for the default; omit on update to preserve the setting."
     TeamsListResponse:
       type: object
       properties:
@@ -694,6 +699,13 @@ components:
           format: date
           description: First date this rotation takes effect, in YYYY-MM-DD format.
           example: 2026-09-01
+        handoffInterval:
+          type: integer
+          minimum: 86400
+          maximum: 31536000
+          description: Participant handoff interval in seconds, in whole calendar days from 1 through 365. Omit on create for the daily or weekly default. Omit on update or preview to keep the stored interval.
+          multipleOf: 86400
+          example: 259200
         rotationConfig:
           $ref: "#/components/schemas/PublicScheduleRotationConfig"
         participants:
@@ -883,6 +895,13 @@ components:
           format: date
           description: First date this rotation takes effect, in YYYY-MM-DD format.
           example: 2026-09-01
+        handoffInterval:
+          type: integer
+          minimum: 86400
+          maximum: 31536000
+          description: Participant handoff interval in seconds, in whole calendar days from 1 through 365. Omit on create for the daily or weekly default. Omit on update or preview to keep the stored interval.
+          multipleOf: 86400
+          example: 259200
         rotationConfig:
           $ref: "#/components/schemas/PublicScheduleRotationConfig"
         participants:
@@ -946,6 +965,13 @@ components:
           format: date
           description: First date this rotation takes effect, in YYYY-MM-DD format.
           example: 2026-09-01
+        handoffInterval:
+          type: integer
+          minimum: 86400
+          maximum: 31536000
+          description: Participant handoff interval in seconds, in whole calendar days from 1 through 365. Omit on create for the daily or weekly default. Omit on update or preview to keep the stored interval.
+          multipleOf: 86400
+          example: 259200
         rotationConfig:
           $ref: "#/components/schemas/PublicScheduleRotationConfig"
         participants:
@@ -2000,12 +2026,12 @@ components:
         id:
           type: string
           minLength: 1
-        name: &a4
+        name: &a5
           type: string
-        definitionId: &a5
+        definitionId: &a6
           type: string
           format: uuid
-        value: &a6
+        value: &a7
           type:
             - string
             - boolean
@@ -4239,6 +4265,11 @@ components:
           anyOf: &a3
             - $ref: "#/components/schemas/AlertSourceDeduplication"
             - type: "null"
+        titleFrom:
+          description: Null titles alerts the provider's default way. Omission preserves the setting on update.
+          anyOf: &a4
+            - $ref: "#/components/schemas/AlertSourceTitleFrom"
+            - type: "null"
         isEnabled:
           type: boolean
         webhookUrl:
@@ -4269,6 +4300,7 @@ components:
         - teamId
         - alertRoutingId
         - deduplication
+        - titleFrom
         - isEnabled
         - webhookUrl
         - webhookToken
@@ -4313,6 +4345,9 @@ components:
         deduplication:
           description: Null uses the provider default; an empty string disables matching. Omission preserves the setting on update.
           anyOf: *a3
+        titleFrom:
+          description: Null titles alerts the provider's default way. Omission preserves the setting on update.
+          anyOf: *a4
         alertRoutingId:
           type:
             - integer
@@ -4336,6 +4371,9 @@ components:
         deduplication:
           description: Null uses the provider default; an empty string disables matching. Omission preserves the setting on update.
           anyOf: *a3
+        titleFrom:
+          description: Null titles alerts the provider's default way. Omission preserves the setting on update.
+          anyOf: *a4
         alertRoutingId:
           type:
             - integer
@@ -7483,15 +7521,15 @@ paths:
                   default: true
                 customFields:
                   type: array
-                  items: &a9
+                  items: &a10
                     type: object
                     additionalProperties: false
                     required:
                       - value
                     properties:
-                      name: *a4
-                      definitionId: *a5
-                      value: *a6
+                      name: *a5
+                      definitionId: *a6
+                      value: *a7
                     anyOf:
                       - required:
                           - name
@@ -8160,7 +8198,7 @@ paths:
                           - userId
                   minItems: 1
                   description: Responders to add to or remove from the incident.
-                  example: &a7
+                  example: &a8
                     - type: user
                       userId: 123
                     - type: team
@@ -8263,7 +8301,7 @@ paths:
                           - userId
                   minItems: 1
                   description: Responders to add to or remove from the incident.
-                  example: *a7
+                  example: *a8
               required:
                 - responders
               additionalProperties: false
@@ -8338,7 +8376,7 @@ paths:
                   minItems: 1
                   maxItems: 5
                   description: Label names to add or remove (1-5 items, 30 characters max per label).
-                  example: &a8
+                  example: &a9
                     - customer-impacting
                     - checkout
               required:
@@ -8415,7 +8453,7 @@ paths:
                   minItems: 1
                   maxItems: 5
                   description: Label names to add or remove (1-5 items, 30 characters max per label).
-                  example: *a8
+                  example: *a9
               required:
                 - labels
               additionalProperties: false
@@ -8724,7 +8762,7 @@ paths:
               properties:
                 customFields:
                   type: array
-                  items: *a9
+                  items: *a10
                   description: Supply a name and text value for a one-off field, or a definitionId and native value for a catalog field. Use option IDs for selections. Null clears a value.
                   example:
                     - name: region
@@ -9635,7 +9673,7 @@ paths:
                   minItems: 1
                   maxItems: 5
                   description: Label names to add or remove (1-5 items, 30 characters max per label).
-                  example: &a10
+                  example: &a11
                     - OverwriteQuietHours
                     - Critical
               required:
@@ -9711,7 +9749,7 @@ paths:
                   minItems: 1
                   maxItems: 5
                   description: Label names to add or remove (1-5 items, 30 characters max per label).
-                  example: *a10
+                  example: *a11
               required:
                 - labels
       responses:
@@ -11753,7 +11791,7 @@ paths:
       summary: List maintenance templates
       description: "Returns a paginated list of maintenance templates for the API key organization, by name. A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows."
       operationId: listMaintenanceTemplates
-      security: &a11
+      security: &a12
         - ApiKeyAuth: []
       parameters:
         - schema:
@@ -11830,7 +11868,7 @@ paths:
       summary: Create a maintenance template
       description: "A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows."
       operationId: createMaintenanceTemplate
-      security: *a11
+      security: *a12
       requestBody:
         content:
           application/json:
@@ -11881,7 +11919,7 @@ paths:
         - Maintenance Templates
       summary: Get a maintenance template
       operationId: getMaintenanceTemplate
-      security: *a11
+      security: *a12
       parameters:
         - schema:
             type: integer
@@ -11937,7 +11975,7 @@ paths:
       summary: Update a maintenance template
       description: "Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows."
       operationId: updateMaintenanceTemplate
-      security: *a11
+      security: *a12
       parameters:
         - schema:
             type: integer
@@ -11998,7 +12036,7 @@ paths:
       summary: Delete a maintenance template
       description: Deletes the template. Windows already created from it are not changed. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
       operationId: deleteMaintenanceTemplate
-      security: *a11
+      security: *a12
       parameters:
         - schema:
             type: integer
