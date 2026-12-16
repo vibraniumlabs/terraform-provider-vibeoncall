@@ -104,6 +104,7 @@ type fakeAPI struct {
 	windowPatch   map[string]json.RawMessage
 	nextSourceID  int
 	sources       map[int]*fakeSource
+	sourcePatches []map[string]json.RawMessage
 	nextRoutingID int
 	routings      map[int]*fakeRouting
 
