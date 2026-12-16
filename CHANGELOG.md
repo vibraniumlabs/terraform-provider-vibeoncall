@@ -1,8 +1,14 @@
-## 0.1.5 (Unreleased)
+## 0.1.5 (December 16, 2026)
 
 ENHANCEMENTS:
 
 * resource/vibeoncall_alert_source: Add `title_from` to choose what titles the alerts a source creates. `title_from = "summary"` titles Prometheus and Grafana alerts by their `summary` annotation, and an empty string restores the default title. Without the attribute, Terraform leaves the setting as it is, including a value chosen in the app.
+* resource/vibeoncall_schedule: Add `handoff_interval` to rotations to hand off every 1 to 365 local calendar days. Without the attribute, a newly created rotation hands off daily or weekly, and an existing rotation keeps its current interval.
+
+NOTES:
+
+* Sync the bundled OpenAPI specification with the production API.
+* resource/vibeoncall_escalation_policy: The API now lets a tier page every member of a team. This version does not manage those targets yet: applying a change to a policy removes team targets that were added to its tiers in the app.
 
 ## 0.1.4 (December 12, 2026)
 
