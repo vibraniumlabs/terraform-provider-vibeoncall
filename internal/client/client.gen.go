@@ -2884,6 +2884,12 @@ type PublicEscalationPolicyScheduleTargetInput struct {
 // PublicEscalationPolicyScheduleTargetInputMode defines model for PublicEscalationPolicyScheduleTargetInput.Mode.
 type PublicEscalationPolicyScheduleTargetInputMode string
 
+// PublicEscalationPolicyTeamMemberTarget defines model for PublicEscalationPolicyTeamMemberTarget.
+type PublicEscalationPolicyTeamMemberTarget struct {
+	// TeamId The team whose members the tier pages.
+	TeamId int `json:"teamId"`
+}
+
 // PublicEscalationPolicyTierInput defines model for PublicEscalationPolicyTierInput.
 type PublicEscalationPolicyTierInput struct {
 	// AcknowledgementTimeThreshold Acknowledgement timeout in milliseconds.
@@ -2893,8 +2899,11 @@ type PublicEscalationPolicyTierInput struct {
 	ChannelTargets  *[]PublicEscalationPolicyChannelTarget       `json:"channelTargets,omitempty"`
 	RotationTargets *[]PublicEscalationPolicyRotationTargetInput `json:"rotationTargets,omitempty"`
 	ScheduleTargets *[]PublicEscalationPolicyScheduleTargetInput `json:"scheduleTargets,omitempty"`
-	UserIds         *[]int                                       `json:"userIds,omitempty"`
-	union           json.RawMessage
+
+	// TeamMemberTargets Teams whose members the tier pages: every current member who is not revoked, read when the escalation starts, so joining or leaving the team needs no policy change. This does not run the team's escalation policy.
+	TeamMemberTargets *[]PublicEscalationPolicyTeamMemberTarget `json:"teamMemberTargets,omitempty"`
+	UserIds           *[]int                                    `json:"userIds,omitempty"`
+	union             json.RawMessage
 }
 
 // PublicEscalationPolicyTierInput0 defines model for PublicEscalationPolicyTierInput.0.
@@ -2914,6 +2923,11 @@ type PublicEscalationPolicyTierInput2 struct {
 
 // PublicEscalationPolicyTierInput3 defines model for PublicEscalationPolicyTierInput.3.
 type PublicEscalationPolicyTierInput3 struct {
+	TeamMemberTargets []interface{} `json:"teamMemberTargets"`
+}
+
+// PublicEscalationPolicyTierInput4 defines model for PublicEscalationPolicyTierInput.4.
+type PublicEscalationPolicyTierInput4 struct {
 	UserIds []interface{} `json:"userIds"`
 }
 
@@ -2927,7 +2941,8 @@ type PublicEscalationPolicyTierResponse struct {
 		Mode       PublicEscalationPolicyTierResponseScheduleTargetsMode `json:"mode"`
 		ScheduleId int                                                   `json:"scheduleId"`
 	} `json:"scheduleTargets"`
-	UserIds []int `json:"userIds"`
+	TeamMemberTargets []PublicEscalationPolicyTeamMemberTarget `json:"teamMemberTargets"`
+	UserIds           []int                                    `json:"userIds"`
 }
 
 // PublicEscalationPolicyTierResponseScheduleTargetsMode defines model for PublicEscalationPolicyTierResponse.ScheduleTargets.Mode.
@@ -6104,6 +6119,32 @@ func (t *PublicEscalationPolicyTierInput) MergePublicEscalationPolicyTierInput3(
 	return err
 }
 
+// AsPublicEscalationPolicyTierInput4 returns the union data inside the PublicEscalationPolicyTierInput as a PublicEscalationPolicyTierInput4
+func (t PublicEscalationPolicyTierInput) AsPublicEscalationPolicyTierInput4() (PublicEscalationPolicyTierInput4, error) {
+	var body PublicEscalationPolicyTierInput4
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPublicEscalationPolicyTierInput4 overwrites any union data inside the PublicEscalationPolicyTierInput as the provided PublicEscalationPolicyTierInput4
+func (t *PublicEscalationPolicyTierInput) FromPublicEscalationPolicyTierInput4(v PublicEscalationPolicyTierInput4) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePublicEscalationPolicyTierInput4 performs a merge with any union data inside the PublicEscalationPolicyTierInput, using the provided PublicEscalationPolicyTierInput4
+func (t *PublicEscalationPolicyTierInput) MergePublicEscalationPolicyTierInput4(v PublicEscalationPolicyTierInput4) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t PublicEscalationPolicyTierInput) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	if err != nil {
@@ -6140,6 +6181,13 @@ func (t PublicEscalationPolicyTierInput) MarshalJSON() ([]byte, error) {
 		object["scheduleTargets"], err = json.Marshal(t.ScheduleTargets)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'scheduleTargets': %w", err)
+		}
+	}
+
+	if t.TeamMemberTargets != nil {
+		object["teamMemberTargets"], err = json.Marshal(t.TeamMemberTargets)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'teamMemberTargets': %w", err)
 		}
 	}
 
@@ -6189,6 +6237,13 @@ func (t *PublicEscalationPolicyTierInput) UnmarshalJSON(b []byte) error {
 		err = json.Unmarshal(raw, &t.ScheduleTargets)
 		if err != nil {
 			return fmt.Errorf("error reading 'scheduleTargets': %w", err)
+		}
+	}
+
+	if raw, found := object["teamMemberTargets"]; found {
+		err = json.Unmarshal(raw, &t.TeamMemberTargets)
+		if err != nil {
+			return fmt.Errorf("error reading 'teamMemberTargets': %w", err)
 		}
 	}
 
