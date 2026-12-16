@@ -1559,6 +1559,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PublicEscalationPolicyChannelTarget"
+        teamMemberTargets:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicEscalationPolicyTeamMemberTarget"
         userIds:
           type: array
           items:
@@ -1570,6 +1574,7 @@ components:
         - scheduleTargets
         - rotationTargets
         - channelTargets
+        - teamMemberTargets
         - userIds
     PublicEscalationPolicyRotationTargetResponse:
       type: object
@@ -1604,6 +1609,16 @@ components:
       required:
         - id
         - label
+      additionalProperties: false
+    PublicEscalationPolicyTeamMemberTarget:
+      type: object
+      properties:
+        teamId:
+          type: integer
+          exclusiveMinimum: 0
+          description: The team whose members the tier pages.
+      required:
+        - teamId
       additionalProperties: false
     CreatePublicEscalationPolicyRequest:
       type: object
@@ -1655,6 +1670,11 @@ components:
           items:
             $ref: "#/components/schemas/PublicEscalationPolicyChannelTarget"
           description: Slack or Teams channels the tier posts the alert or incident card to. Acknowledging the alert from the card stops the escalation.
+        teamMemberTargets:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicEscalationPolicyTeamMemberTarget"
+          description: "Teams whose members the tier pages: every current member who is not revoked, read when the escalation starts, so joining or leaving the team needs no policy change. This does not run the team's escalation policy."
         userIds:
           type: array
           items:
@@ -1680,6 +1700,12 @@ components:
             - channelTargets
           properties:
             channelTargets:
+              type: array
+              minItems: 1
+        - required:
+            - teamMemberTargets
+          properties:
+            teamMemberTargets:
               type: array
               minItems: 1
         - required:
