@@ -3,6 +3,7 @@
 ENHANCEMENTS:
 
 * resource/vibeoncall_alert_source: Add `title_from` to choose what titles the alerts a source creates. `title_from = "summary"` titles Prometheus and Grafana alerts by their `summary` annotation, and an empty string restores the default title. Without the attribute, Terraform leaves the setting as it is, including a value chosen in the app.
+* resource/vibeoncall_schedule: Add `handoff_interval` to rotations to hand off every 1 to 365 local calendar days. Without the attribute, a newly created rotation hands off daily or weekly, and an existing rotation keeps its current interval.
 
 ## 0.1.4 (December 12, 2026)
 

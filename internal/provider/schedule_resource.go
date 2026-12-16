@@ -23,6 +23,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
@@ -57,6 +58,27 @@ func (v calendarDate) ValidateString(ctx context.Context, req validator.StringRe
 	}
 }
 
+type handoffIntervalValidator struct{}
+
+func (handoffIntervalValidator) Description(context.Context) string {
+	return "must be a multiple of 86400 seconds from 86400 through 31536000 (1 to 365 whole days)"
+}
+
+func (v handoffIntervalValidator) MarkdownDescription(ctx context.Context) string {
+	return v.Description(ctx)
+}
+
+func (v handoffIntervalValidator) ValidateInt64(ctx context.Context, req validator.Int64Request, resp *validator.Int64Response) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+		return
+	}
+	const secondsPerDay = 86400
+	seconds := req.ConfigValue.ValueInt64()
+	if seconds < secondsPerDay || seconds > 365*secondsPerDay || seconds%secondsPerDay != 0 {
+		resp.Diagnostics.AddAttributeError(req.Path, "Invalid handoff interval", fmt.Sprintf("%d %s.", seconds, v.Description(ctx)))
+	}
+}
+
 var (
 	_ resource.Resource                = &ScheduleResource{}
 	_ resource.ResourceWithImportState = &ScheduleResource{}
@@ -80,13 +102,14 @@ type ScheduleResourceModel struct {
 }
 
 type scheduleRotationModel struct {
-	ID             types.String        `tfsdk:"id"`
-	Name           types.String        `tfsdk:"name"`
-	StartDate      types.String        `tfsdk:"start_date"`
-	ParticipantIDs types.List          `tfsdk:"participant_ids"`
-	Daily          *dailyRotationModel `tfsdk:"daily"`
-	Weekly         *weeklyRangeModel   `tfsdk:"weekly"`
-	WeeklyWindows  *weeklyWindowsModel `tfsdk:"weekly_windows"`
+	ID              types.String        `tfsdk:"id"`
+	Name            types.String        `tfsdk:"name"`
+	StartDate       types.String        `tfsdk:"start_date"`
+	ParticipantIDs  types.List          `tfsdk:"participant_ids"`
+	HandoffInterval types.Int64         `tfsdk:"handoff_interval"`
+	Daily           *dailyRotationModel `tfsdk:"daily"`
+	Weekly          *weeklyRangeModel   `tfsdk:"weekly"`
+	WeeklyWindows   *weeklyWindowsModel `tfsdk:"weekly_windows"`
 }
 
 type dailyRotationModel struct {
@@ -209,8 +232,14 @@ func (r *ScheduleResource) Schema(ctx context.Context, req resource.SchemaReques
 								listvalidator.ValueStringsAre(numericID),
 							},
 						},
+						"handoff_interval": schema.Int64Attribute{
+							MarkdownDescription: "Time between participant handoffs, in seconds. Use a multiple of 86400 from 86400 through 31536000 (1 to 365 local calendar days). On create, the default is one day for daily coverage and one week for weekly coverage.",
+							Optional:            true,
+							Computed:            true,
+							Validators:          []validator.Int64{handoffIntervalValidator{}},
+						},
 						"daily": schema.SingleNestedAttribute{
-							MarkdownDescription: "Hand off every day. Coverage runs from `start_time` to `end_time`; equal times cover the whole day.",
+							MarkdownDescription: "Daily coverage from `start_time` to `end_time`. Equal times cover the whole day.",
 							Optional:            true,
 							Validators: []validator.Object{objectvalidator.ExactlyOneOf(
 								path.MatchRelative().AtParent().AtName("weekly"),
@@ -222,7 +251,7 @@ func (r *ScheduleResource) Schema(ctx context.Context, req resource.SchemaReques
 							},
 						},
 						"weekly": schema.SingleNestedAttribute{
-							MarkdownDescription: "Hand off every week, covering one range from `start_day` `start_time` to `end_day` `end_time`. The same start and end covers the whole week.",
+							MarkdownDescription: "Weekly coverage from `start_day` `start_time` to `end_day` `end_time`. The same start and end covers the whole week.",
 							Optional:            true,
 							Attributes: map[string]schema.Attribute{
 								"start_day":        weekdayAttribute("First day of the range.", true),
@@ -236,7 +265,7 @@ func (r *ScheduleResource) Schema(ctx context.Context, req resource.SchemaReques
 							},
 						},
 						"weekly_windows": schema.SingleNestedAttribute{
-							MarkdownDescription: "Hand off every week, covering several windows.",
+							MarkdownDescription: "Weekly coverage across several windows.",
 							Optional:            true,
 							Attributes: map[string]schema.Attribute{
 								"windows": schema.ListNestedAttribute{
@@ -296,9 +325,22 @@ func (r *ScheduleResource) ModifyPlan(ctx context.Context, req resource.ModifyPl
 	resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("rotations"), plan.Rotations)...)
 }
 
+// The plan can carry a remote interval even when the configuration leaves it unmanaged.
+func scheduleForWrite(ctx context.Context, plan tfsdk.Plan, config tfsdk.Config, diags *diag.Diagnostics) ScheduleResourceModel {
+	var schedule ScheduleResourceModel
+	diags.Append(plan.Get(ctx, &schedule)...)
+	for i := range schedule.Rotations {
+		var interval types.Int64
+		diags.Append(config.GetAttribute(ctx, path.Root("rotations").AtListIndex(i).AtName("handoff_interval"), &interval)...)
+		if interval.IsNull() {
+			schedule.Rotations[i].HandoffInterval = types.Int64Null()
+		}
+	}
+	return schedule
+}
+
 func (r *ScheduleResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
-	var plan ScheduleResourceModel
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	plan := scheduleForWrite(ctx, req.Plan, req.Config, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -369,8 +411,8 @@ func (r *ScheduleResource) read(ctx context.Context, id int32, m *ScheduleResour
 }
 
 func (r *ScheduleResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var plan, state ScheduleResourceModel
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	plan := scheduleForWrite(ctx, req.Plan, req.Config, &resp.Diagnostics)
+	var state ScheduleResourceModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -465,6 +507,7 @@ func (r *ScheduleResource) updateRotations(ctx context.Context, scheduleID int32
 		res, err := r.client.UpdateScheduleRotationWithResponse(ctx, scheduleID, rotationID, client.PublicScheduleRotationUpdateInput{
 			Name:                    in.Name,
 			StartAt:                 in.StartAt,
+			HandoffInterval:         in.HandoffInterval,
 			RotationConfig:          in.RotationConfig,
 			Participants:            in.Participants,
 			StoreParticipantsAsSent: &storeAsSent,
@@ -533,9 +576,10 @@ func (r *ScheduleResource) ImportState(ctx context.Context, req resource.ImportS
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
 }
 
-func sameRotation(a, b scheduleRotationModel) bool {
-	return a.Name.Equal(b.Name) && a.StartDate.Equal(b.StartDate) && a.ParticipantIDs.Equal(b.ParticipantIDs) &&
-		reflect.DeepEqual(rotationConfigToAPI(a), rotationConfigToAPI(b))
+func sameRotation(planned, prior scheduleRotationModel) bool {
+	return planned.Name.Equal(prior.Name) && planned.StartDate.Equal(prior.StartDate) && planned.ParticipantIDs.Equal(prior.ParticipantIDs) &&
+		(planned.HandoffInterval.IsNull() || planned.HandoffInterval.Equal(prior.HandoffInterval)) &&
+		reflect.DeepEqual(rotationConfigToAPI(planned), rotationConfigToAPI(prior))
 }
 
 type priorRotation struct {
@@ -774,6 +818,9 @@ func rotationConfigToAPI(rot scheduleRotationModel) apiRotationConfig {
 func rotationToAPI(ctx context.Context, rot scheduleRotationModel) (client.PublicScheduleRotationInput, diag.Diagnostics) {
 	var diags diag.Diagnostics
 	in := client.PublicScheduleRotationInput{Name: rot.Name.ValueString()}
+	if !rot.HandoffInterval.IsNull() && !rot.HandoffInterval.IsUnknown() {
+		in.HandoffInterval = new(int(rot.HandoffInterval.ValueInt64()))
+	}
 
 	startAt, err := time.Parse(dateLayout, rot.StartDate.ValueString())
 	if err != nil {
@@ -810,6 +857,9 @@ func rotationFromAPI(rot client.PublicScheduleRotationResponse, prior scheduleRo
 		Name:           types.StringValue(rot.Name),
 		StartDate:      types.StringValue(rot.StartAt.Format(dateLayout)),
 		ParticipantIDs: types.ListValueMust(types.StringType, participants),
+	}
+	if rot.HandoffInterval != nil {
+		m.HandoffInterval = types.Int64Value(int64(*rot.HandoffInterval))
 	}
 
 	raw, err := rot.RotationConfig.MarshalJSON()

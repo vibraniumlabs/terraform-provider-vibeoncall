@@ -31,10 +31,11 @@ resource "vibeoncall_schedule" "sre" {
 
   rotations = [
     {
-      # Hands off every Monday at 09:00 and covers the whole week.
-      name            = "Weekly"
-      start_date      = "2026-09-07"
-      participant_ids = [vibeoncall_team_membership.ada.user_id, vibeoncall_team_membership.alan.user_id]
+      # Covers the whole week and hands off every three days at 09:00.
+      name             = "Primary"
+      start_date       = "2026-09-07"
+      participant_ids  = [vibeoncall_team_membership.ada.user_id, vibeoncall_team_membership.alan.user_id]
+      handoff_interval = 259200
       weekly = {
         start_day  = "monday"
         start_time = "09:00"
