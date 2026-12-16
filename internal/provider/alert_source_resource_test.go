@@ -208,6 +208,35 @@ resource "vibeoncall_alert_source" "pagerduty" {
 	})
 }
 
+func TestAlertSourceResourceCronitor(t *testing.T) {
+	api, srv := newFakeAPI(t)
+	seedTeamRoutings(api)
+	const source = "vibeoncall_alert_source.cronitor"
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories(),
+		CheckDestroy:             api.checkNothingLeft,
+		Steps: []resource.TestStep{{
+			Config: providerConfig(srv.URL) + `
+resource "vibeoncall_team" "payments" {
+  name = "Payments"
+}
+resource "vibeoncall_alert_source" "cronitor" {
+  name             = "Cron jobs"
+  type             = "cronitor"
+  team_id          = vibeoncall_team.payments.id
+  alert_routing_id = "10"
+}
+`,
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr(source, "type", "cronitor"),
+				resource.TestCheckResourceAttr(source, "webhook_url", "https://api.example.com/webhooks/cronitor/token-1"),
+				resource.TestCheckNoResourceAttr(source, "email_address"),
+			),
+		}},
+	})
+}
+
 func TestAlertSourceResourceDisabledInAppIsReEnabled(t *testing.T) {
 	api, srv := newFakeAPI(t)
 	config := alertSourceConfig(srv.URL, `name = "Alerts"`+"\n"+`type = "grafana"`)
@@ -379,6 +408,123 @@ resource "vibeoncall_alert_source" "source" {
   %s
 }
 `, tc.provider, tc.setting),
+					ExpectError: regexp.MustCompile(tc.error),
+				}},
+			})
+		})
+	}
+}
+
+func titleFromConfig(baseURL, name, sourceType, setting string) string {
+	return providerConfig(baseURL) + fmt.Sprintf(`
+resource "vibeoncall_alert_source" "source" {
+  name = %q
+  type = %q
+  %s
+}
+`, name, sourceType, setting)
+}
+
+func TestAlertSourceResourceTitleFrom(t *testing.T) {
+	api, srv := newFakeAPI(t)
+	const address = "vibeoncall_alert_source.source"
+	config := func(name, setting string) string { return titleFromConfig(srv.URL, name, "prometheus", setting) }
+	summary := strPtr("summary")
+	noChanges := resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}}
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories(),
+		CheckDestroy:             api.checkNothingLeft,
+		Steps: []resource.TestStep{
+			{Config: config("Prometheus", ""), Check: resource.TestCheckNoResourceAttr(address, "title_from")},
+			{Config: config("Prometheus", `title_from = "summary"`), Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr(address, "title_from", "summary"),
+				api.checkSourceTitleFrom(summary, true),
+			)},
+			{ResourceName: address, ImportState: true, ImportStateVerify: true},
+			// Removing the attribute, or setting it to null, keeps the stored value.
+			{Config: config("Prometheus", ""), ConfigPlanChecks: noChanges},
+			{Config: config("Prometheus", `title_from = null`), ConfigPlanChecks: noChanges},
+			{Config: config("Prometheus alerts", ""), Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr(address, "title_from", "summary"),
+				api.checkSourceTitleFrom(summary, false),
+			)},
+			// An empty string asks for the default, which the API stores as null.
+			{Config: config("Prometheus alerts", `title_from = ""`), Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr(address, "title_from", ""),
+				api.checkSourceTitleFrom(nil, true),
+			)},
+			{Config: config("Prometheus alerts", `title_from = ""`), ConfigPlanChecks: noChanges},
+			// A configured value is restored after the app changes it.
+			{
+				PreConfig: func() { api.setSourceTitleFrom(1, summary) },
+				Config:    config("Prometheus alerts", `title_from = ""`),
+				Check:     api.checkSourceTitleFrom(nil, true),
+			},
+			{Config: config("Prometheus alerts", `title_from = "summary"`), Check: api.checkSourceTitleFrom(summary, true)},
+			{
+				PreConfig: func() { api.setSourceTitleFrom(1, nil) },
+				Config:    config("Prometheus alerts", `title_from = "summary"`),
+				Check:     api.checkSourceTitleFrom(summary, true),
+			},
+		},
+	})
+}
+
+func TestAlertSourceResourceTitleFromOnCreate(t *testing.T) {
+	api, srv := newFakeAPI(t)
+	const address = "vibeoncall_alert_source.source"
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories(),
+		CheckDestroy:             api.checkNothingLeft,
+		Steps: []resource.TestStep{
+			{Config: titleFromConfig(srv.URL, "Grafana", "grafana", `title_from = "summary"`), Check: resource.TestCheckResourceAttr(address, "title_from", "summary")},
+			// Replacing the source starts from the new type's default.
+			{Config: titleFromConfig(srv.URL, "Grafana", "datadog", ""), Check: resource.TestCheckNoResourceAttr(address, "title_from")},
+			{Config: titleFromConfig(srv.URL, "Grafana", "sentry", `title_from = ""`), Check: resource.TestCheckResourceAttr(address, "title_from", "")},
+		},
+	})
+}
+
+func TestAlertSourceResourceKeepsTitleFromSetInApp(t *testing.T) {
+	api, srv := newFakeAPI(t)
+	const address = "vibeoncall_alert_source.source"
+	summary := strPtr("summary")
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories(),
+		CheckDestroy:             api.checkNothingLeft,
+		Steps: []resource.TestStep{
+			{Config: titleFromConfig(srv.URL, "Prometheus", "prometheus", "")},
+			{
+				PreConfig:        func() { api.setSourceTitleFrom(1, summary) },
+				Config:           titleFromConfig(srv.URL, "Prometheus", "prometheus", ""),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}},
+				Check:            resource.TestCheckResourceAttr(address, "title_from", "summary"),
+			},
+			{
+				Config: titleFromConfig(srv.URL, "Prometheus alerts", "prometheus", ""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(address, "title_from", "summary"),
+					api.checkSourceTitleFrom(summary, false),
+				),
+			},
+		},
+	})
+}
+
+func TestAlertSourceResourceRejectsInvalidTitleFrom(t *testing.T) {
+	_, srv := newFakeAPI(t)
+	for _, tc := range []struct{ name, sourceType, setting, error string }{
+		{"too long", "prometheus", `title_from = "` + strings.Repeat("a", 65) + `"`, "64"},
+		// The provider does not list the values: the API decides, and says so.
+		{"unsupported type", "datadog", `title_from = "summary"`, `not available for datadog\s+sources`},
+		{"unknown value", "grafana", `title_from = "labels"`, `not available for grafana\s+sources`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			resource.UnitTest(t, resource.TestCase{
+				ProtoV6ProviderFactories: protoV6ProviderFactories(),
+				Steps: []resource.TestStep{{
+					Config:      titleFromConfig(srv.URL, "Alert source", tc.sourceType, tc.setting),
 					ExpectError: regexp.MustCompile(tc.error),
 				}},
 			})

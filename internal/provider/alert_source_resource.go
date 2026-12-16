@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/oapi-codegen/nullable"
 
 	"github.com/vibraniumlabs/terraform-provider-vibeoncall/internal/client"
 )
@@ -39,6 +40,7 @@ type AlertSourceResourceModel struct {
 	TeamID         types.String `tfsdk:"team_id"`
 	AlertRoutingID types.String `tfsdk:"alert_routing_id"`
 	Deduplication  types.String `tfsdk:"deduplication"`
+	TitleFrom      types.String `tfsdk:"title_from"`
 	Enabled        types.Bool   `tfsdk:"enabled"`
 	WebhookURL     types.String `tfsdk:"webhook_url"`
 	WebhookToken   types.String `tfsdk:"webhook_token"`
@@ -48,12 +50,13 @@ type AlertSourceResourceModel struct {
 var alertSourceProviders = []string{
 	string(client.CreateAlertSourceRequestProviderAzuremonitor), string(client.CreateAlertSourceRequestProviderCloudamqp),
 	string(client.CreateAlertSourceRequestProviderCloudwatch), string(client.CreateAlertSourceRequestProviderCoralogix),
-	string(client.CreateAlertSourceRequestProviderDatadog), string(client.CreateAlertSourceRequestProviderEmail),
-	string(client.CreateAlertSourceRequestProviderEmbraceio), string(client.CreateAlertSourceRequestProviderGrafana),
-	string(client.CreateAlertSourceRequestProviderHttp), string(client.CreateAlertSourceRequestProviderJira),
-	string(client.CreateAlertSourceRequestProviderNewrelic), string(client.CreateAlertSourceRequestProviderOpsgenie),
-	string(client.CreateAlertSourceRequestProviderPagerduty), string(client.CreateAlertSourceRequestProviderPrometheus),
-	string(client.CreateAlertSourceRequestProviderSentry), string(client.CreateAlertSourceRequestProviderSns),
+	string(client.CreateAlertSourceRequestProviderCronitor), string(client.CreateAlertSourceRequestProviderDatadog),
+	string(client.CreateAlertSourceRequestProviderEmail), string(client.CreateAlertSourceRequestProviderEmbraceio),
+	string(client.CreateAlertSourceRequestProviderGrafana), string(client.CreateAlertSourceRequestProviderHttp),
+	string(client.CreateAlertSourceRequestProviderJira), string(client.CreateAlertSourceRequestProviderNewrelic),
+	string(client.CreateAlertSourceRequestProviderOpsgenie), string(client.CreateAlertSourceRequestProviderPagerduty),
+	string(client.CreateAlertSourceRequestProviderPrometheus), string(client.CreateAlertSourceRequestProviderSentry),
+	string(client.CreateAlertSourceRequestProviderSns),
 }
 
 func (r *AlertSourceResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -104,6 +107,13 @@ func (r *AlertSourceResource) Schema(ctx context.Context, req resource.SchemaReq
 				Optional:            true,
 				Validators:          []validator.String{utf16LengthAtMost(500)},
 			},
+			"title_from": schema.StringAttribute{
+				MarkdownDescription: "What titles the alerts created from this source. `summary`, on `prometheus` and `grafana` sources, titles an alert by its `summary` annotation when it has one, and the alert's description stops reading that annotation. An empty string uses the default title for the source's `type`. Omit or set null to leave the setting as it is, including a value chosen in the app; removing a configured value does not reset it, so set an empty string for that. Applies to alerts created afterwards; existing alerts keep their title. The API decides which values a `type` accepts and may add more.",
+				Optional:            true,
+				Computed:            true,
+				Validators:          []validator.String{utf16LengthAtMost(64)},
+				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
+			},
 			"enabled": schema.BoolAttribute{
 				MarkdownDescription: "Whether the source accepts alerts. A disabled source rejects what arrives on it. Defaults to `true`.",
 				Optional:            true,
@@ -128,12 +138,15 @@ func (r *AlertSourceResource) Configure(ctx context.Context, req resource.Config
 func (r *AlertSourceResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	var plan AlertSourceResourceModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	var configuredTitleFrom types.String
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("title_from"), &configuredTitleFrom)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
 	res, err := r.client.CreateAlertSourceWithResponse(ctx, client.CreateAlertSourceJSONRequestBody{
 		Deduplication:  nullableString(plan.Deduplication),
+		TitleFrom:      titleFromRequest(configuredTitleFrom),
 		Name:           plan.Name.ValueString(),
 		Provider:       client.CreateAlertSourceRequestProvider(plan.Type.ValueString()),
 		TeamId:         nullableID[int](plan.TeamID),
@@ -183,6 +196,8 @@ func (r *AlertSourceResource) Read(ctx context.Context, req resource.ReadRequest
 func (r *AlertSourceResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan AlertSourceResourceModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	var configuredTitleFrom types.String
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("title_from"), &configuredTitleFrom)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -193,6 +208,7 @@ func (r *AlertSourceResource) Update(ctx context.Context, req resource.UpdateReq
 
 	res, err := r.client.UpdateAlertSourceWithResponse(ctx, id, client.UpdateAlertSourceJSONRequestBody{
 		Deduplication:  nullableString(plan.Deduplication),
+		TitleFrom:      titleFromRequest(configuredTitleFrom),
 		Name:           plan.Name.ValueStringPointer(),
 		AlertRoutingId: nullableID[int](plan.AlertRoutingID),
 		IsEnabled:      plan.Enabled.ValueBoolPointer(),
@@ -249,6 +265,28 @@ func setAlertSourceState(m *AlertSourceResourceModel, s *client.AlertSource) {
 	m.WebhookToken = stringFromNullable(s.WebhookToken)
 	m.EmailAddress = stringFromNullable(s.EmailAddress)
 	m.Deduplication = stringFromNullable(s.Deduplication)
+	// The API reports the default as null. Keep the configured empty string
+	// that asked for it, so the state still matches the configuration.
+	if titleFrom := stringFromNullable(s.TitleFrom); !titleFrom.IsNull() || !m.TitleFrom.Equal(types.StringValue(defaultTitleFrom)) {
+		m.TitleFrom = titleFrom
+	}
+}
+
+// defaultTitleFrom is what a configuration writes to ask for the default
+// title. The API takes null for it and never accepts an empty string.
+const defaultTitleFrom = ""
+
+// titleFromRequest leaves the field out when the configuration does not set
+// it, so the API keeps the stored setting.
+func titleFromRequest(configured types.String) nullable.Nullable[client.AlertSourceTitleFrom] {
+	switch {
+	case configured.IsNull() || configured.IsUnknown():
+		return nullable.Nullable[client.AlertSourceTitleFrom]{}
+	case configured.ValueString() == defaultTitleFrom:
+		return nullable.NewNullNullable[client.AlertSourceTitleFrom]()
+	default:
+		return nullable.NewNullableWithValue(configured.ValueString())
+	}
 }
 
 func (r *AlertSourceResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {

@@ -17,6 +17,13 @@ resource "vibeoncall_maintenance_window" "db_upgrade" {
   }]
 }
 
+resource "vibeoncall_maintenance_window" "scheduled_deploy" {
+  name        = "Scheduled deployment"
+  template_id = vibeoncall_maintenance_template.deploy.id
+  start_at    = "2027-01-15T09:00:00Z"
+  end_at      = "2027-01-15T10:00:00Z"
+}
+
 resource "vibeoncall_maintenance_window" "staging_nights" {
   name     = "Staging, nights and weekends"
   start_at = "2026-11-20T00:00:00Z"

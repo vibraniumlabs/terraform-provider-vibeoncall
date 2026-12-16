@@ -345,7 +345,8 @@ func listTeamMembers(ctx context.Context, c *client.ClientWithResponses, teamID 
 }
 
 func assignTeamMember(ctx context.Context, c *client.ClientWithResponses, teamID string, userID int32, role string, diags *diag.Diagnostics) bool {
-	r := client.AssignTeamMemberRequestRole(role)
+	// The API deprecates role in favor of roleNames but still accepts it.
+	r := client.AssignTeamMemberRequestRole(role) //nolint:staticcheck // TODO: move to roleNames before the API removes role.
 	res, err := c.AssignTeamMemberWithResponse(ctx, teamID, client.AssignTeamMemberJSONRequestBody{UserId: userID, Role: &r})
 	if err != nil {
 		diags.AddError("Assign team member failed", fmt.Sprintf("user %d: %s", userID, err))

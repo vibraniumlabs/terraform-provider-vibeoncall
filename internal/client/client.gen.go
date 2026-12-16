@@ -299,6 +299,7 @@ const (
 	AlertRoutingProviderConditionRuleProvidersCloudamqp    AlertRoutingProviderConditionRuleProviders = "cloudamqp"
 	AlertRoutingProviderConditionRuleProvidersCloudwatch   AlertRoutingProviderConditionRuleProviders = "cloudwatch"
 	AlertRoutingProviderConditionRuleProvidersCoralogix    AlertRoutingProviderConditionRuleProviders = "coralogix"
+	AlertRoutingProviderConditionRuleProvidersCronitor     AlertRoutingProviderConditionRuleProviders = "cronitor"
 	AlertRoutingProviderConditionRuleProvidersDatadog      AlertRoutingProviderConditionRuleProviders = "datadog"
 	AlertRoutingProviderConditionRuleProvidersEmail        AlertRoutingProviderConditionRuleProviders = "email"
 	AlertRoutingProviderConditionRuleProvidersEmbraceio    AlertRoutingProviderConditionRuleProviders = "embraceio"
@@ -324,6 +325,8 @@ func (e AlertRoutingProviderConditionRuleProviders) Valid() bool {
 	case AlertRoutingProviderConditionRuleProvidersCloudwatch:
 		return true
 	case AlertRoutingProviderConditionRuleProvidersCoralogix:
+		return true
+	case AlertRoutingProviderConditionRuleProvidersCronitor:
 		return true
 	case AlertRoutingProviderConditionRuleProvidersDatadog:
 		return true
@@ -488,6 +491,7 @@ const (
 	AlertSourceProviderCloudamqp    AlertSourceProvider = "cloudamqp"
 	AlertSourceProviderCloudwatch   AlertSourceProvider = "cloudwatch"
 	AlertSourceProviderCoralogix    AlertSourceProvider = "coralogix"
+	AlertSourceProviderCronitor     AlertSourceProvider = "cronitor"
 	AlertSourceProviderDatadog      AlertSourceProvider = "datadog"
 	AlertSourceProviderEmail        AlertSourceProvider = "email"
 	AlertSourceProviderEmbraceio    AlertSourceProvider = "embraceio"
@@ -512,6 +516,8 @@ func (e AlertSourceProvider) Valid() bool {
 	case AlertSourceProviderCloudwatch:
 		return true
 	case AlertSourceProviderCoralogix:
+		return true
+	case AlertSourceProviderCronitor:
 		return true
 	case AlertSourceProviderDatadog:
 		return true
@@ -677,6 +683,7 @@ const (
 	CreateAlertSourceRequestProviderCloudamqp    CreateAlertSourceRequestProvider = "cloudamqp"
 	CreateAlertSourceRequestProviderCloudwatch   CreateAlertSourceRequestProvider = "cloudwatch"
 	CreateAlertSourceRequestProviderCoralogix    CreateAlertSourceRequestProvider = "coralogix"
+	CreateAlertSourceRequestProviderCronitor     CreateAlertSourceRequestProvider = "cronitor"
 	CreateAlertSourceRequestProviderDatadog      CreateAlertSourceRequestProvider = "datadog"
 	CreateAlertSourceRequestProviderEmail        CreateAlertSourceRequestProvider = "email"
 	CreateAlertSourceRequestProviderEmbraceio    CreateAlertSourceRequestProvider = "embraceio"
@@ -701,6 +708,8 @@ func (e CreateAlertSourceRequestProvider) Valid() bool {
 	case CreateAlertSourceRequestProviderCloudwatch:
 		return true
 	case CreateAlertSourceRequestProviderCoralogix:
+		return true
+	case CreateAlertSourceRequestProviderCronitor:
 		return true
 	case CreateAlertSourceRequestProviderDatadog:
 		return true
@@ -731,6 +740,24 @@ func (e CreateAlertSourceRequestProvider) Valid() bool {
 	}
 }
 
+// Defines values for CreateMaintenanceTemplateRequestConditionsLogicalOperator.
+const (
+	CreateMaintenanceTemplateRequestConditionsLogicalOperatorAND CreateMaintenanceTemplateRequestConditionsLogicalOperator = "AND"
+	CreateMaintenanceTemplateRequestConditionsLogicalOperatorOR  CreateMaintenanceTemplateRequestConditionsLogicalOperator = "OR"
+)
+
+// Valid indicates whether the value is a known member of the CreateMaintenanceTemplateRequestConditionsLogicalOperator enum.
+func (e CreateMaintenanceTemplateRequestConditionsLogicalOperator) Valid() bool {
+	switch e {
+	case CreateMaintenanceTemplateRequestConditionsLogicalOperatorAND:
+		return true
+	case CreateMaintenanceTemplateRequestConditionsLogicalOperatorOR:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateMaintenanceWindowRequestConditionsLogicalOperator.
 const (
 	CreateMaintenanceWindowRequestConditionsLogicalOperatorAND CreateMaintenanceWindowRequestConditionsLogicalOperator = "AND"
@@ -743,6 +770,24 @@ func (e CreateMaintenanceWindowRequestConditionsLogicalOperator) Valid() bool {
 	case CreateMaintenanceWindowRequestConditionsLogicalOperatorAND:
 		return true
 	case CreateMaintenanceWindowRequestConditionsLogicalOperatorOR:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MaintenanceTemplateConditionsLogicalOperator.
+const (
+	MaintenanceTemplateConditionsLogicalOperatorAND MaintenanceTemplateConditionsLogicalOperator = "AND"
+	MaintenanceTemplateConditionsLogicalOperatorOR  MaintenanceTemplateConditionsLogicalOperator = "OR"
+)
+
+// Valid indicates whether the value is a known member of the MaintenanceTemplateConditionsLogicalOperator enum.
+func (e MaintenanceTemplateConditionsLogicalOperator) Valid() bool {
+	switch e {
+	case MaintenanceTemplateConditionsLogicalOperatorAND:
+		return true
+	case MaintenanceTemplateConditionsLogicalOperatorOR:
 		return true
 	default:
 		return false
@@ -959,6 +1004,7 @@ const (
 	MaintenanceWindowProviderConditionRuleProvidersCloudamqp    MaintenanceWindowProviderConditionRuleProviders = "cloudamqp"
 	MaintenanceWindowProviderConditionRuleProvidersCloudwatch   MaintenanceWindowProviderConditionRuleProviders = "cloudwatch"
 	MaintenanceWindowProviderConditionRuleProvidersCoralogix    MaintenanceWindowProviderConditionRuleProviders = "coralogix"
+	MaintenanceWindowProviderConditionRuleProvidersCronitor     MaintenanceWindowProviderConditionRuleProviders = "cronitor"
 	MaintenanceWindowProviderConditionRuleProvidersDatadog      MaintenanceWindowProviderConditionRuleProviders = "datadog"
 	MaintenanceWindowProviderConditionRuleProvidersEmail        MaintenanceWindowProviderConditionRuleProviders = "email"
 	MaintenanceWindowProviderConditionRuleProvidersEmbraceio    MaintenanceWindowProviderConditionRuleProviders = "embraceio"
@@ -984,6 +1030,8 @@ func (e MaintenanceWindowProviderConditionRuleProviders) Valid() bool {
 	case MaintenanceWindowProviderConditionRuleProvidersCloudwatch:
 		return true
 	case MaintenanceWindowProviderConditionRuleProvidersCoralogix:
+		return true
+	case MaintenanceWindowProviderConditionRuleProvidersCronitor:
 		return true
 	case MaintenanceWindowProviderConditionRuleProvidersDatadog:
 		return true
@@ -1196,6 +1244,27 @@ func (e OnCallHoursShiftWeekday) Valid() bool {
 	case OnCallHoursShiftWeekdayTuesday:
 		return true
 	case OnCallHoursShiftWeekdayWednesday:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OrganizationRoleBuiltInKey.
+const (
+	DedicatedAdmin OrganizationRoleBuiltInKey = "dedicated-admin"
+	Edit           OrganizationRoleBuiltInKey = "edit"
+	View           OrganizationRoleBuiltInKey = "view"
+)
+
+// Valid indicates whether the value is a known member of the OrganizationRoleBuiltInKey enum.
+func (e OrganizationRoleBuiltInKey) Valid() bool {
+	switch e {
+	case DedicatedAdmin:
+		return true
+	case Edit:
+		return true
+	case View:
 		return true
 	default:
 		return false
@@ -1457,6 +1526,24 @@ func (e TimelineShiftWeekday) Valid() bool {
 	}
 }
 
+// Defines values for UpdateMaintenanceTemplateRequestConditionsLogicalOperator.
+const (
+	UpdateMaintenanceTemplateRequestConditionsLogicalOperatorAND UpdateMaintenanceTemplateRequestConditionsLogicalOperator = "AND"
+	UpdateMaintenanceTemplateRequestConditionsLogicalOperatorOR  UpdateMaintenanceTemplateRequestConditionsLogicalOperator = "OR"
+)
+
+// Valid indicates whether the value is a known member of the UpdateMaintenanceTemplateRequestConditionsLogicalOperator enum.
+func (e UpdateMaintenanceTemplateRequestConditionsLogicalOperator) Valid() bool {
+	switch e {
+	case UpdateMaintenanceTemplateRequestConditionsLogicalOperatorAND:
+		return true
+	case UpdateMaintenanceTemplateRequestConditionsLogicalOperatorOR:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateMaintenanceWindowRequestConditionsLogicalOperator.
 const (
 	UpdateMaintenanceWindowRequestConditionsLogicalOperatorAND UpdateMaintenanceWindowRequestConditionsLogicalOperator = "AND"
@@ -1505,6 +1592,21 @@ func (e ListAlertSourcesParamsTeamId0) Valid() bool {
 	}
 }
 
+// Defines values for ListMaintenanceTemplatesParamsTeamId0.
+const (
+	ListMaintenanceTemplatesParamsTeamId0Null ListMaintenanceTemplatesParamsTeamId0 = "null"
+)
+
+// Valid indicates whether the value is a known member of the ListMaintenanceTemplatesParamsTeamId0 enum.
+func (e ListMaintenanceTemplatesParamsTeamId0) Valid() bool {
+	switch e {
+	case ListMaintenanceTemplatesParamsTeamId0Null:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListMaintenanceWindowsParamsTeamId0.
 const (
 	ListMaintenanceWindowsParamsTeamId0Null ListMaintenanceWindowsParamsTeamId0 = "null"
@@ -1535,6 +1637,24 @@ func (e ListMembersParamsStatus) Valid() bool {
 	case ListMembersParamsStatusPending:
 		return true
 	case ListMembersParamsStatusRevoked:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RevokeMemberAccess200JSONResponseBodyOutcome.
+const (
+	RevokeMemberAccess200JSONResponseBodyOutcomeAlreadyRevoked RevokeMemberAccess200JSONResponseBodyOutcome = "alreadyRevoked"
+	RevokeMemberAccess200JSONResponseBodyOutcomeRevoked        RevokeMemberAccess200JSONResponseBodyOutcome = "revoked"
+)
+
+// Valid indicates whether the value is a known member of the RevokeMemberAccess200JSONResponseBodyOutcome enum.
+func (e RevokeMemberAccess200JSONResponseBodyOutcome) Valid() bool {
+	switch e {
+	case RevokeMemberAccess200JSONResponseBodyOutcomeAlreadyRevoked:
+		return true
+	case RevokeMemberAccess200JSONResponseBodyOutcomeRevoked:
 		return true
 	default:
 		return false
@@ -1842,7 +1962,10 @@ type AlertSource struct {
 	Name         string                    `json:"name"`
 	Provider     AlertSourceProvider       `json:"provider"`
 	TeamId       nullable.Nullable[int]    `json:"teamId"`
-	UpdatedAt    time.Time                 `json:"updatedAt"`
+
+	// TitleFrom Null titles alerts the provider's default way. Omission preserves the setting on update.
+	TitleFrom nullable.Nullable[AlertSourceTitleFrom] `json:"titleFrom"`
+	UpdatedAt time.Time                               `json:"updatedAt"`
 
 	// WebhookToken The secret token at the end of webhookUrl; null for an email source.
 	WebhookToken nullable.Nullable[string] `json:"webhookToken"`
@@ -1861,6 +1984,9 @@ type AlertSourceDeduplication = string
 type AlertSourceListResponse struct {
 	AlertSources []AlertSource `json:"alertSources"`
 }
+
+// AlertSourceTitleFrom What titles the alerts created from this source, in place of the provider's default. Prometheus and Grafana sources accept `summary`: an alert that carries a `summary` annotation is titled by it, and its description stops reading that annotation. Other providers accept null only. More values may be added later. Applies to alerts created afterwards; existing alerts keep their title. Omit on create for the default; omit on update to preserve the setting.
+type AlertSourceTitleFrom = string
 
 // AlertSummary defines model for AlertSummary.
 type AlertSummary struct {
@@ -1956,20 +2082,26 @@ type ApiKeyDenialResponse struct {
 	// Message Human-readable error message.
 	Message string `json:"message"`
 
-	// MissingActions The actions this API key would need; absent when the key is read-only.
-	MissingActions *[]string `json:"missingActions,omitempty"`
+	// Unit The permission unit the API key's role does not allow.
+	Unit string `json:"unit"`
 }
 
 // AssignTeamMemberRequest defines model for AssignTeamMemberRequest.
 type AssignTeamMemberRequest struct {
-	// Role Team membership role. Defaults to member.
+	// Role Deprecated: use `roleNames`; it will be removed. `admin` binds the admin role in the team, `member` binds view.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	Role *AssignTeamMemberRequestRole `json:"role,omitempty"`
+
+	// RoleNames Roles to bind to the user in the team, beside any they hold there. Required unless the deprecated `role` is given: a binding names its role.
+	RoleNames *[]string `json:"roleNames,omitempty"`
 
 	// UserId ID of the user to assign to the team.
 	UserId int32 `json:"userId"`
 }
 
-// AssignTeamMemberRequestRole Team membership role. Defaults to member.
+// AssignTeamMemberRequestRole Deprecated: use `roleNames`; it will be removed. `admin` binds the admin role in the team, `member` binds view.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type AssignTeamMemberRequestRole string
 
 // ChatChannel defines model for ChatChannel.
@@ -2035,10 +2167,34 @@ type CreateAlertSourceRequest struct {
 
 	// TeamId Omit or send null for an organization-level source. Cannot be changed later.
 	TeamId nullable.Nullable[int] `json:"teamId,omitempty"`
+
+	// TitleFrom Null titles alerts the provider's default way. Omission preserves the setting on update.
+	TitleFrom nullable.Nullable[AlertSourceTitleFrom] `json:"titleFrom,omitempty"`
 }
 
 // CreateAlertSourceRequestProvider The monitoring tool that delivers to this source. Cannot be changed later.
 type CreateAlertSourceRequestProvider string
+
+// CreateMaintenanceTemplateRequest defines model for CreateMaintenanceTemplateRequest.
+type CreateMaintenanceTemplateRequest struct {
+	// Conditions Limits which in-scope alerts a window made from the template applies to. Omit or send null to suppress automatic paging for every alert in scope. Must be sent together with conditionsLogicalOperator. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions.
+	Conditions nullable.Nullable[[]MaintenanceWindowCondition] `json:"conditions,omitempty"`
+
+	// ConditionsLogicalOperator How the top-level conditions combine. Must be sent together with conditions.
+	ConditionsLogicalOperator nullable.Nullable[CreateMaintenanceTemplateRequestConditionsLogicalOperator] `json:"conditionsLogicalOperator,omitempty"`
+
+	// Description Description (max 512 characters).
+	Description nullable.Nullable[string] `json:"description,omitempty"`
+
+	// Name Display name (max 64 characters).
+	Name string `json:"name"`
+
+	// TeamId Team the template, and every window made from it, is scoped to. Omit or send null for a global template that applies to every team in the organization.
+	TeamId nullable.Nullable[int32] `json:"teamId,omitempty"`
+}
+
+// CreateMaintenanceTemplateRequestConditionsLogicalOperator How the top-level conditions combine. Must be sent together with conditions.
+type CreateMaintenanceTemplateRequestConditionsLogicalOperator string
 
 // CreateMaintenanceWindowRequest defines model for CreateMaintenanceWindowRequest.
 type CreateMaintenanceWindowRequest struct {
@@ -2063,8 +2219,11 @@ type CreateMaintenanceWindowRequest struct {
 	// StartAt ISO 8601 start instant. On create it must not be more than two minutes in the past.
 	StartAt time.Time `json:"startAt"`
 
-	// TeamId Team the window is scoped to. Omit or send null for a global window that applies to every team in the organization. Fixed after creation.
+	// TeamId Team the window is scoped to. Omit or send null for a global window that applies to every team in the organization. Fixed after creation. Leave out when sending templateId: the template sets the scope.
 	TeamId nullable.Nullable[int32] `json:"teamId,omitempty"`
+
+	// TemplateId ID of a maintenance template, as returned by GET /maintenance-templates. The window gets a copy of the template's team scope and conditions; it keeps no link to the template. Cannot be sent together with conditions or conditionsLogicalOperator.
+	TemplateId nullable.Nullable[int32] `json:"templateId,omitempty"`
 }
 
 // CreateMaintenanceWindowRequestConditionsLogicalOperator How the top-level conditions combine. Must be sent together with conditions.
@@ -2072,10 +2231,13 @@ type CreateMaintenanceWindowRequestConditionsLogicalOperator string
 
 // CreatePublicEscalationPolicyRequest defines model for CreatePublicEscalationPolicyRequest.
 type CreatePublicEscalationPolicyRequest struct {
-	Description string                 `json:"description"`
-	IsDefault   *bool                  `json:"isDefault,omitempty"`
-	Name        string                 `json:"name"`
-	TeamId      nullable.Nullable[int] `json:"teamId,omitempty"`
+	Description string `json:"description"`
+	IsDefault   *bool  `json:"isDefault,omitempty"`
+	Name        string `json:"name"`
+
+	// Repeat Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it. Every field is optional. On create, a field left out takes its default (off, 300000 ms, 3); on update it keeps its saved value. A value outside the limits is rejected.
+	Repeat *PublicEscalationPolicyRepeatInput `json:"repeat,omitempty"`
+	TeamId nullable.Nullable[int]             `json:"teamId,omitempty"`
 
 	// Tiers At least one tier is required. Tiers escalate in array order, starting with the first item. The server assigns their positions.
 	Tiers []PublicEscalationPolicyTierInput `json:"tiers"`
@@ -2111,6 +2273,15 @@ type ErrorResponse struct {
 	Message string `json:"message"`
 }
 
+// HeldRole defines model for HeldRole.
+type HeldRole struct {
+	// IsDefault Whether this is one of the default roles every organization shares, rather than one of the organization's own.
+	IsDefault bool `json:"isDefault"`
+
+	// Name Name of the organization role, unique in the organization.
+	Name string `json:"name"`
+}
+
 // Label defines model for Label.
 type Label struct {
 	// AlertUsageCount Number of alerts using this label.
@@ -2135,6 +2306,51 @@ type Label struct {
 // LabelsListResponse defines model for LabelsListResponse.
 type LabelsListResponse struct {
 	Labels []Label `json:"labels"`
+}
+
+// MaintenanceTemplate defines model for MaintenanceTemplate.
+type MaintenanceTemplate struct {
+	// Conditions Conditions limiting which in-scope alerts apply; null when the template applies to all.
+	Conditions nullable.Nullable[[]MaintenanceWindowCondition] `json:"conditions"`
+
+	// ConditionsLogicalOperator How the top-level conditions combine; null when there are no conditions.
+	ConditionsLogicalOperator nullable.Nullable[MaintenanceTemplateConditionsLogicalOperator] `json:"conditionsLogicalOperator"`
+
+	// CreatedAt ISO 8601 creation timestamp.
+	CreatedAt time.Time `json:"createdAt"`
+
+	// Description Description.
+	Description nullable.Nullable[string] `json:"description"`
+
+	// Id Unique identifier of the maintenance template.
+	Id int32 `json:"id"`
+
+	// Name Display name.
+	Name string `json:"name"`
+
+	// TeamId ID of the team the template is scoped to, or null for a global template.
+	TeamId nullable.Nullable[int32] `json:"teamId"`
+
+	// UpdatedAt ISO 8601 last-update timestamp.
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// MaintenanceTemplateConditionsLogicalOperator How the top-level conditions combine; null when there are no conditions.
+type MaintenanceTemplateConditionsLogicalOperator string
+
+// MaintenanceTemplateResponse defines model for MaintenanceTemplateResponse.
+type MaintenanceTemplateResponse struct {
+	MaintenanceTemplate MaintenanceTemplate `json:"maintenanceTemplate"`
+}
+
+// MaintenanceTemplatesListResponse defines model for MaintenanceTemplatesListResponse.
+type MaintenanceTemplatesListResponse struct {
+	// HasMore Whether more maintenance templates are available beyond the current page.
+	HasMore              bool                  `json:"hasMore"`
+	MaintenanceTemplates []MaintenanceTemplate `json:"maintenanceTemplates"`
+
+	// Total Total number of maintenance templates matching the filters.
+	Total int32 `json:"total"`
 }
 
 // MaintenanceWindow defines model for MaintenanceWindow.
@@ -2411,6 +2627,9 @@ type Member struct {
 	// Role Organization role of the user. This is what `roleIds` filters on, and is distinct from the team membership `role` returned by the team members endpoint.
 	Role nullable.Nullable[MemberRole] `json:"role"`
 
+	// Roles Every role the user holds over the organization, with its current name and id. This is what `roleNames` filters on. A pending invitation holds none until it is accepted.
+	Roles []OrganizationRole `json:"roles"`
+
 	// Status Account status of the user in the organization (active, pending, revoked).
 	Status nullable.Nullable[MemberStatus] `json:"status"`
 
@@ -2438,8 +2657,8 @@ type MemberRole struct {
 	// BuiltInKey Key of the built-in role (admin, member, read_only), or null for a custom role.
 	BuiltInKey nullable.Nullable[MemberRoleBuiltInKey] `json:"builtInKey"`
 
-	// Id Unique identifier of the organization role.
-	Id int32 `json:"id"`
+	// Id Unique identifier of the organization role, or null for a role created since `roles` was added.
+	Id nullable.Nullable[int32] `json:"id"`
 
 	// Name Name of the organization role.
 	Name string `json:"name"`
@@ -2565,6 +2784,21 @@ type OnCallHoursSummary struct {
 	TotalPeople int32 `json:"totalPeople"`
 }
 
+// OrganizationRole defines model for OrganizationRole.
+type OrganizationRole struct {
+	// BuiltInKey The default role this is (dedicated-admin, edit, view), or null for a role of the organization's own.
+	BuiltInKey nullable.Nullable[OrganizationRoleBuiltInKey] `json:"builtInKey"`
+
+	// Id Unique identifier of the role. It stays the same while the role exists; a role deleted and created again under the same name gets a new one.
+	Id string `json:"id"`
+
+	// Name Name of the role, unique in the organization.
+	Name string `json:"name"`
+}
+
+// OrganizationRoleBuiltInKey The default role this is (dedicated-admin, edit, view), or null for a role of the organization's own.
+type OrganizationRoleBuiltInKey string
+
 // PublicEscalationPolicyChannelTarget defines model for PublicEscalationPolicyChannelTarget.
 type PublicEscalationPolicyChannelTarget struct {
 	// Id The channel ID in the workspace chat platform, for example a Slack channel ID or a Teams conversation ID.
@@ -2581,13 +2815,40 @@ type PublicEscalationPolicyListResponse struct {
 	Total    int                              `json:"total"`
 }
 
+// PublicEscalationPolicyRepeatInput Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it. Every field is optional. On create, a field left out takes its default (off, 300000 ms, 3); on update it keeps its saved value. A value outside the limits is rejected.
+type PublicEscalationPolicyRepeatInput struct {
+	// Enabled Whether the policy repeats.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Interval Wait after the last tier is paged before the first tier runs again, in milliseconds (60000 to 3600000, which is 1 to 60 minutes). The same unit as a tier's `acknowledgementTimeThreshold`.
+	Interval *int `json:"interval,omitempty"`
+
+	// MaxCount How many more times the policy runs after its first run (1 to 20). 3 means four runs in total.
+	MaxCount *int `json:"maxCount,omitempty"`
+}
+
+// PublicEscalationPolicyRepeatResponse Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it.
+type PublicEscalationPolicyRepeatResponse struct {
+	// Enabled Whether the policy repeats.
+	Enabled bool `json:"enabled"`
+
+	// Interval Wait after the last tier is paged before the first tier runs again, in milliseconds (60000 to 3600000, which is 1 to 60 minutes). The same unit as a tier's `acknowledgementTimeThreshold`.
+	Interval int `json:"interval"`
+
+	// MaxCount How many more times the policy runs after its first run (1 to 20). 3 means four runs in total.
+	MaxCount int `json:"maxCount"`
+}
+
 // PublicEscalationPolicyResponse defines model for PublicEscalationPolicyResponse.
 type PublicEscalationPolicyResponse struct {
-	Description string                 `json:"description"`
-	Id          int                    `json:"id"`
-	IsDefault   bool                   `json:"isDefault"`
-	Name        string                 `json:"name"`
-	TeamId      nullable.Nullable[int] `json:"teamId"`
+	Description string `json:"description"`
+	Id          int    `json:"id"`
+	IsDefault   bool   `json:"isDefault"`
+	Name        string `json:"name"`
+
+	// Repeat Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it.
+	Repeat PublicEscalationPolicyRepeatResponse `json:"repeat"`
+	TeamId nullable.Nullable[int]               `json:"teamId"`
 
 	// Tiers Tiers in escalation order, starting with the first item.
 	Tiers     []PublicEscalationPolicyTierResponse `json:"tiers"`
@@ -3028,8 +3289,12 @@ type ServicesListResponse struct {
 
 // TeamMemberAssignmentResponse defines model for TeamMemberAssignmentResponse.
 type TeamMemberAssignmentResponse struct {
-	// Role Role assigned to the user.
+	// Role Deprecated: use `roles`; it will be removed. `admin` when the user holds the admin role in the team, otherwise `member`.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	Role TeamMemberAssignmentResponseRole `json:"role"`
+
+	// Roles Every role the user holds in the team after the assignment.
+	Roles []HeldRole `json:"roles"`
 
 	// Success Whether the assignment completed successfully.
 	Success bool `json:"success"`
@@ -3038,7 +3303,9 @@ type TeamMemberAssignmentResponse struct {
 	UserId int32 `json:"userId"`
 }
 
-// TeamMemberAssignmentResponseRole Role assigned to the user.
+// TeamMemberAssignmentResponseRole Deprecated: use `roles`; it will be removed. `admin` when the user holds the admin role in the team, otherwise `member`.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type TeamMemberAssignmentResponseRole string
 
 // TeamMemberSummary defines model for TeamMemberSummary.
@@ -3052,14 +3319,20 @@ type TeamMemberSummary struct {
 	// Id Unique identifier of the user.
 	Id int32 `json:"id"`
 
-	// Role Membership role of the user in this team (admin or member). This is not the organization role returned by the members endpoints.
+	// Role Deprecated: use `roles`; it will be removed. `admin` when the user holds the admin role in this team, otherwise `member`.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	Role TeamMemberSummaryRole `json:"role"`
+
+	// Roles Every role the user holds in this team. These are not the organization roles returned by the members endpoints.
+	Roles []HeldRole `json:"roles"`
 
 	// Status Account status of the user in the organization (active, pending, revoked).
 	Status nullable.Nullable[TeamMemberSummaryStatus] `json:"status"`
 }
 
-// TeamMemberSummaryRole Membership role of the user in this team (admin or member). This is not the organization role returned by the members endpoints.
+// TeamMemberSummaryRole Deprecated: use `roles`; it will be removed. `admin` when the user holds the admin role in this team, otherwise `member`.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type TeamMemberSummaryRole string
 
 // TeamMemberSummaryStatus Account status of the user in the organization (active, pending, revoked).
@@ -3254,7 +3527,31 @@ type UpdateAlertSourceRequest struct {
 	Deduplication nullable.Nullable[AlertSourceDeduplication] `json:"deduplication,omitempty"`
 	IsEnabled     *bool                                       `json:"isEnabled,omitempty"`
 	Name          *string                                     `json:"name,omitempty"`
+
+	// TitleFrom Null titles alerts the provider's default way. Omission preserves the setting on update.
+	TitleFrom nullable.Nullable[AlertSourceTitleFrom] `json:"titleFrom,omitempty"`
 }
+
+// UpdateMaintenanceTemplateRequest Partial update: only the fields sent are changed. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it.
+type UpdateMaintenanceTemplateRequest struct {
+	// Conditions Limits which in-scope alerts a window made from the template applies to. Omit or send null to suppress automatic paging for every alert in scope. Must be sent together with conditionsLogicalOperator. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions.
+	Conditions nullable.Nullable[[]MaintenanceWindowCondition] `json:"conditions,omitempty"`
+
+	// ConditionsLogicalOperator How the top-level conditions combine. Must be sent together with conditions.
+	ConditionsLogicalOperator nullable.Nullable[UpdateMaintenanceTemplateRequestConditionsLogicalOperator] `json:"conditionsLogicalOperator,omitempty"`
+
+	// Description Description (max 512 characters).
+	Description nullable.Nullable[string] `json:"description,omitempty"`
+
+	// Name Display name (max 64 characters).
+	Name *string `json:"name,omitempty"`
+
+	// TeamId Team the template, and every window made from it, is scoped to. Omit or send null for a global template that applies to every team in the organization.
+	TeamId nullable.Nullable[int32] `json:"teamId,omitempty"`
+}
+
+// UpdateMaintenanceTemplateRequestConditionsLogicalOperator How the top-level conditions combine. Must be sent together with conditions.
+type UpdateMaintenanceTemplateRequestConditionsLogicalOperator string
 
 // UpdateMaintenanceWindowRequest Partial update: only the fields sent are changed. The team scope is fixed at creation. To end an active window early, send endAt set to the current time. Ended windows cannot be updated; active windows cannot change startAt and must keep endAt at or after the current time.
 type UpdateMaintenanceWindowRequest struct {
@@ -3288,6 +3585,9 @@ type UpdatePublicEscalationPolicyRequest struct {
 	Description *string `json:"description,omitempty"`
 	IsDefault   *bool   `json:"isDefault,omitempty"`
 	Name        *string `json:"name,omitempty"`
+
+	// Repeat Repeat: when no one acknowledges after the last tier is paged, the policy waits `interval` and runs again from the first tier, up to `maxCount` more times. An acknowledgement stops it. Every field is optional. On create, a field left out takes its default (off, 300000 ms, 3); on update it keeps its saved value. A value outside the limits is rejected.
+	Repeat *PublicEscalationPolicyRepeatInput `json:"repeat,omitempty"`
 
 	// Tiers At least one tier is required. Tiers escalate in array order, starting with the first item. The server assigns their positions.
 	Tiers *[]PublicEscalationPolicyTierInput `json:"tiers,omitempty"`
@@ -3476,6 +3776,51 @@ type ListMicrosoftTeamsTeams400JSONResponseBody struct {
 	union json.RawMessage
 }
 
+// ListMaintenanceTemplatesParams defines parameters for ListMaintenanceTemplates.
+type ListMaintenanceTemplatesParams struct {
+	// Limit Maximum number of items to return (default 20, max 100).
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Offset Number of items to skip before starting to collect the result set.
+	Offset *int32 `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// TeamId Only templates scoped to this team. Send the literal `null` for global templates only; omit to list templates of every scope.
+	TeamId *struct {
+		union json.RawMessage
+	} `form:"teamId,omitempty" json:"teamId,omitempty"`
+}
+
+// ListMaintenanceTemplatesParamsTeamId0 defines parameters for ListMaintenanceTemplates.
+type ListMaintenanceTemplatesParamsTeamId0 string
+
+// ListMaintenanceTemplatesParamsTeamId1 defines parameters for ListMaintenanceTemplates.
+type ListMaintenanceTemplatesParamsTeamId1 = int
+
+// ListMaintenanceTemplates400JSONResponseBody defines parameters for ListMaintenanceTemplates.
+type ListMaintenanceTemplates400JSONResponseBody struct {
+	union json.RawMessage
+}
+
+// CreateMaintenanceTemplate400JSONResponseBody defines parameters for CreateMaintenanceTemplate.
+type CreateMaintenanceTemplate400JSONResponseBody struct {
+	union json.RawMessage
+}
+
+// DeleteMaintenanceTemplate400JSONResponseBody defines parameters for DeleteMaintenanceTemplate.
+type DeleteMaintenanceTemplate400JSONResponseBody struct {
+	union json.RawMessage
+}
+
+// GetMaintenanceTemplate400JSONResponseBody defines parameters for GetMaintenanceTemplate.
+type GetMaintenanceTemplate400JSONResponseBody struct {
+	union json.RawMessage
+}
+
+// UpdateMaintenanceTemplate400JSONResponseBody defines parameters for UpdateMaintenanceTemplate.
+type UpdateMaintenanceTemplate400JSONResponseBody struct {
+	union json.RawMessage
+}
+
 // ListMaintenanceWindowsParams defines parameters for ListMaintenanceWindows.
 type ListMaintenanceWindowsParams struct {
 	// Limit Maximum number of items to return (default 20, max 100).
@@ -3532,8 +3877,11 @@ type ListMembersParams struct {
 	// Status Account statuses to include (active, pending, revoked). Repeatable or comma-separated; a member matches when its status is any of the given values.
 	Status *[]ListMembersParamsStatus `form:"status,omitempty" json:"status,omitempty"`
 
-	// RoleIds Organization role IDs to include. Repeatable or comma-separated; a member matches when its organization role is any of the given roles.
+	// RoleIds Organization role IDs to include, as `role.id` gives them. Repeatable or comma-separated; a member matches when its organization role is any of the given roles.
 	RoleIds *[]int `form:"roleIds,omitempty" json:"roleIds,omitempty"`
+
+	// RoleNames Organization role names to include, as `roles` gives them. Repeatable or comma-separated; a member matches when it holds any of the given roles.
+	RoleNames *[]string `form:"roleNames,omitempty" json:"roleNames,omitempty"`
 
 	// LabelIds Label IDs to include. Repeatable or comma-separated; a member matches when it carries any of the given labels. Use the labels endpoint to look up IDs.
 	LabelIds *[]int `form:"labelIds,omitempty" json:"labelIds,omitempty"`
@@ -3541,6 +3889,9 @@ type ListMembersParams struct {
 
 // ListMembersParamsStatus defines parameters for ListMembers.
 type ListMembersParamsStatus string
+
+// RevokeMemberAccess200JSONResponseBodyOutcome defines parameters for RevokeMemberAccess.
+type RevokeMemberAccess200JSONResponseBodyOutcome string
 
 // ListSchedulesParams defines parameters for ListSchedules.
 type ListSchedulesParams struct {
@@ -3800,6 +4151,12 @@ type CreateEscalationPolicyJSONRequestBody = CreatePublicEscalationPolicyRequest
 
 // UpdateEscalationPolicyJSONRequestBody defines body for UpdateEscalationPolicy for application/json ContentType.
 type UpdateEscalationPolicyJSONRequestBody = UpdatePublicEscalationPolicyRequest
+
+// CreateMaintenanceTemplateJSONRequestBody defines body for CreateMaintenanceTemplate for application/json ContentType.
+type CreateMaintenanceTemplateJSONRequestBody = CreateMaintenanceTemplateRequest
+
+// UpdateMaintenanceTemplateJSONRequestBody defines body for UpdateMaintenanceTemplate for application/json ContentType.
+type UpdateMaintenanceTemplateJSONRequestBody = UpdateMaintenanceTemplateRequest
 
 // CreateMaintenanceWindowJSONRequestBody defines body for CreateMaintenanceWindow for application/json ContentType.
 type CreateMaintenanceWindowJSONRequestBody = CreateMaintenanceWindowRequest
@@ -7124,6 +7481,316 @@ func (t *ListMicrosoftTeamsTeams400JSONResponseBody) UnmarshalJSON(b []byte) err
 	return err
 }
 
+// AsValidationErrorResponse returns the union data inside the ListMaintenanceTemplates400JSONResponseBody as a ValidationErrorResponse
+func (t ListMaintenanceTemplates400JSONResponseBody) AsValidationErrorResponse() (ValidationErrorResponse, error) {
+	var body ValidationErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromValidationErrorResponse overwrites any union data inside the ListMaintenanceTemplates400JSONResponseBody as the provided ValidationErrorResponse
+func (t *ListMaintenanceTemplates400JSONResponseBody) FromValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeValidationErrorResponse performs a merge with any union data inside the ListMaintenanceTemplates400JSONResponseBody, using the provided ValidationErrorResponse
+func (t *ListMaintenanceTemplates400JSONResponseBody) MergeValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsErrorResponse returns the union data inside the ListMaintenanceTemplates400JSONResponseBody as a ErrorResponse
+func (t ListMaintenanceTemplates400JSONResponseBody) AsErrorResponse() (ErrorResponse, error) {
+	var body ErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromErrorResponse overwrites any union data inside the ListMaintenanceTemplates400JSONResponseBody as the provided ErrorResponse
+func (t *ListMaintenanceTemplates400JSONResponseBody) FromErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeErrorResponse performs a merge with any union data inside the ListMaintenanceTemplates400JSONResponseBody, using the provided ErrorResponse
+func (t *ListMaintenanceTemplates400JSONResponseBody) MergeErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ListMaintenanceTemplates400JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ListMaintenanceTemplates400JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsValidationErrorResponse returns the union data inside the CreateMaintenanceTemplate400JSONResponseBody as a ValidationErrorResponse
+func (t CreateMaintenanceTemplate400JSONResponseBody) AsValidationErrorResponse() (ValidationErrorResponse, error) {
+	var body ValidationErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromValidationErrorResponse overwrites any union data inside the CreateMaintenanceTemplate400JSONResponseBody as the provided ValidationErrorResponse
+func (t *CreateMaintenanceTemplate400JSONResponseBody) FromValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeValidationErrorResponse performs a merge with any union data inside the CreateMaintenanceTemplate400JSONResponseBody, using the provided ValidationErrorResponse
+func (t *CreateMaintenanceTemplate400JSONResponseBody) MergeValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsErrorResponse returns the union data inside the CreateMaintenanceTemplate400JSONResponseBody as a ErrorResponse
+func (t CreateMaintenanceTemplate400JSONResponseBody) AsErrorResponse() (ErrorResponse, error) {
+	var body ErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromErrorResponse overwrites any union data inside the CreateMaintenanceTemplate400JSONResponseBody as the provided ErrorResponse
+func (t *CreateMaintenanceTemplate400JSONResponseBody) FromErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeErrorResponse performs a merge with any union data inside the CreateMaintenanceTemplate400JSONResponseBody, using the provided ErrorResponse
+func (t *CreateMaintenanceTemplate400JSONResponseBody) MergeErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CreateMaintenanceTemplate400JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CreateMaintenanceTemplate400JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsValidationErrorResponse returns the union data inside the DeleteMaintenanceTemplate400JSONResponseBody as a ValidationErrorResponse
+func (t DeleteMaintenanceTemplate400JSONResponseBody) AsValidationErrorResponse() (ValidationErrorResponse, error) {
+	var body ValidationErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromValidationErrorResponse overwrites any union data inside the DeleteMaintenanceTemplate400JSONResponseBody as the provided ValidationErrorResponse
+func (t *DeleteMaintenanceTemplate400JSONResponseBody) FromValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeValidationErrorResponse performs a merge with any union data inside the DeleteMaintenanceTemplate400JSONResponseBody, using the provided ValidationErrorResponse
+func (t *DeleteMaintenanceTemplate400JSONResponseBody) MergeValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsErrorResponse returns the union data inside the DeleteMaintenanceTemplate400JSONResponseBody as a ErrorResponse
+func (t DeleteMaintenanceTemplate400JSONResponseBody) AsErrorResponse() (ErrorResponse, error) {
+	var body ErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromErrorResponse overwrites any union data inside the DeleteMaintenanceTemplate400JSONResponseBody as the provided ErrorResponse
+func (t *DeleteMaintenanceTemplate400JSONResponseBody) FromErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeErrorResponse performs a merge with any union data inside the DeleteMaintenanceTemplate400JSONResponseBody, using the provided ErrorResponse
+func (t *DeleteMaintenanceTemplate400JSONResponseBody) MergeErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t DeleteMaintenanceTemplate400JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *DeleteMaintenanceTemplate400JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsValidationErrorResponse returns the union data inside the GetMaintenanceTemplate400JSONResponseBody as a ValidationErrorResponse
+func (t GetMaintenanceTemplate400JSONResponseBody) AsValidationErrorResponse() (ValidationErrorResponse, error) {
+	var body ValidationErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromValidationErrorResponse overwrites any union data inside the GetMaintenanceTemplate400JSONResponseBody as the provided ValidationErrorResponse
+func (t *GetMaintenanceTemplate400JSONResponseBody) FromValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeValidationErrorResponse performs a merge with any union data inside the GetMaintenanceTemplate400JSONResponseBody, using the provided ValidationErrorResponse
+func (t *GetMaintenanceTemplate400JSONResponseBody) MergeValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsErrorResponse returns the union data inside the GetMaintenanceTemplate400JSONResponseBody as a ErrorResponse
+func (t GetMaintenanceTemplate400JSONResponseBody) AsErrorResponse() (ErrorResponse, error) {
+	var body ErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromErrorResponse overwrites any union data inside the GetMaintenanceTemplate400JSONResponseBody as the provided ErrorResponse
+func (t *GetMaintenanceTemplate400JSONResponseBody) FromErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeErrorResponse performs a merge with any union data inside the GetMaintenanceTemplate400JSONResponseBody, using the provided ErrorResponse
+func (t *GetMaintenanceTemplate400JSONResponseBody) MergeErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetMaintenanceTemplate400JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetMaintenanceTemplate400JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsValidationErrorResponse returns the union data inside the UpdateMaintenanceTemplate400JSONResponseBody as a ValidationErrorResponse
+func (t UpdateMaintenanceTemplate400JSONResponseBody) AsValidationErrorResponse() (ValidationErrorResponse, error) {
+	var body ValidationErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromValidationErrorResponse overwrites any union data inside the UpdateMaintenanceTemplate400JSONResponseBody as the provided ValidationErrorResponse
+func (t *UpdateMaintenanceTemplate400JSONResponseBody) FromValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeValidationErrorResponse performs a merge with any union data inside the UpdateMaintenanceTemplate400JSONResponseBody, using the provided ValidationErrorResponse
+func (t *UpdateMaintenanceTemplate400JSONResponseBody) MergeValidationErrorResponse(v ValidationErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsErrorResponse returns the union data inside the UpdateMaintenanceTemplate400JSONResponseBody as a ErrorResponse
+func (t UpdateMaintenanceTemplate400JSONResponseBody) AsErrorResponse() (ErrorResponse, error) {
+	var body ErrorResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromErrorResponse overwrites any union data inside the UpdateMaintenanceTemplate400JSONResponseBody as the provided ErrorResponse
+func (t *UpdateMaintenanceTemplate400JSONResponseBody) FromErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeErrorResponse performs a merge with any union data inside the UpdateMaintenanceTemplate400JSONResponseBody, using the provided ErrorResponse
+func (t *UpdateMaintenanceTemplate400JSONResponseBody) MergeErrorResponse(v ErrorResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateMaintenanceTemplate400JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateMaintenanceTemplate400JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsValidationErrorResponse returns the union data inside the CreateMaintenanceWindow400JSONResponseBody as a ValidationErrorResponse
 func (t CreateMaintenanceWindow400JSONResponseBody) AsValidationErrorResponse() (ValidationErrorResponse, error) {
 	var body ValidationErrorResponse
@@ -8252,6 +8919,61 @@ type ClientInterface interface {
 	// Corresponds with GET /labels (the `ListLabels` operationId).
 	ListLabels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListMaintenanceTemplates List maintenance templates
+	//
+	// Returns a paginated list of maintenance templates for the API key organization, by name. A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows.
+	//
+	// Corresponds with GET /maintenance-templates (the `ListMaintenanceTemplates` operationId).
+	ListMaintenanceTemplates(ctx context.Context, params *ListMaintenanceTemplatesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateMaintenanceTemplateWithBody Create a maintenance template
+	//
+	// A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /maintenance-templates (the `CreateMaintenanceTemplate` operationId).
+	CreateMaintenanceTemplateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateMaintenanceTemplate Create a maintenance template
+	//
+	// A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /maintenance-templates (the `CreateMaintenanceTemplate` operationId).
+	CreateMaintenanceTemplate(ctx context.Context, body CreateMaintenanceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteMaintenanceTemplate Delete a maintenance template
+	//
+	// Deletes the template. Windows already created from it are not changed. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+	//
+	// Corresponds with DELETE /maintenance-templates/{id} (the `DeleteMaintenanceTemplate` operationId).
+	DeleteMaintenanceTemplate(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetMaintenanceTemplate Get a maintenance template
+	//
+	// Corresponds with GET /maintenance-templates/{id} (the `GetMaintenanceTemplate` operationId).
+	GetMaintenanceTemplate(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateMaintenanceTemplateWithBody Update a maintenance template
+	//
+	// Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /maintenance-templates/{id} (the `UpdateMaintenanceTemplate` operationId).
+	UpdateMaintenanceTemplateWithBody(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateMaintenanceTemplate Update a maintenance template
+	//
+	// Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /maintenance-templates/{id} (the `UpdateMaintenanceTemplate` operationId).
+	UpdateMaintenanceTemplate(ctx context.Context, id int32, body UpdateMaintenanceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListMaintenanceWindows List maintenance windows
 	//
 	// Returns a paginated list of maintenance windows for the API key organization, newest start first. A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately.
@@ -8261,7 +8983,7 @@ type ClientInterface interface {
 
 	// CreateMaintenanceWindowWithBody Create a maintenance window
 	//
-	// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
+	// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -8270,7 +8992,7 @@ type ClientInterface interface {
 
 	// CreateMaintenanceWindow Create a maintenance window
 	//
-	// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
+	// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -8327,6 +9049,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /members/{userId} (the `GetMember` operationId).
 	GetMember(ctx context.Context, userId int32, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RevokeMemberAccess Revoke access for one organization member
+	//
+	// Requires org.manageUsers and org.bindRoles over the organization. Every role binding of the member goes. The organization's last admin is refused (409). Repeating a revoke returns alreadyRevoked.
+	//
+	// Corresponds with POST /members/{userId}/revoke (the `RevokeMemberAccess` operationId).
+	RevokeMemberAccess(ctx context.Context, userId int32, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListSchedules List schedules
 	//
@@ -8701,7 +9430,7 @@ type ClientInterface interface {
 
 	// AssignTeamMemberWithBody Assign a member to a team
 	//
-	// Adds a user to a team or updates the existing team membership role.
+	// Adds a user to a team, or binds more roles to a user already in it.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -8710,7 +9439,7 @@ type ClientInterface interface {
 
 	// AssignTeamMember Assign a member to a team
 	//
-	// Adds a user to a team or updates the existing team membership role.
+	// Adds a user to a team, or binds more roles to a user already in it.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -9158,6 +9887,131 @@ func (c *Client) ListLabels(ctx context.Context, reqEditors ...RequestEditorFn) 
 	return c.Client.Do(req)
 }
 
+// ListMaintenanceTemplates List maintenance templates
+//
+// Returns a paginated list of maintenance templates for the API key organization, by name. A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows.
+//
+// Corresponds with GET /maintenance-templates (the `ListMaintenanceTemplates` operationId).
+func (c *Client) ListMaintenanceTemplates(ctx context.Context, params *ListMaintenanceTemplatesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListMaintenanceTemplatesRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateMaintenanceTemplateWithBody Create a maintenance template
+//
+// A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /maintenance-templates (the `CreateMaintenanceTemplate` operationId).
+func (c *Client) CreateMaintenanceTemplateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateMaintenanceTemplateRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateMaintenanceTemplate Create a maintenance template
+//
+// A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /maintenance-templates (the `CreateMaintenanceTemplate` operationId).
+func (c *Client) CreateMaintenanceTemplate(ctx context.Context, body CreateMaintenanceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateMaintenanceTemplateRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteMaintenanceTemplate Delete a maintenance template
+//
+// Deletes the template. Windows already created from it are not changed. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+//
+// Corresponds with DELETE /maintenance-templates/{id} (the `DeleteMaintenanceTemplate` operationId).
+func (c *Client) DeleteMaintenanceTemplate(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteMaintenanceTemplateRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetMaintenanceTemplate Get a maintenance template
+//
+// Corresponds with GET /maintenance-templates/{id} (the `GetMaintenanceTemplate` operationId).
+func (c *Client) GetMaintenanceTemplate(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMaintenanceTemplateRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateMaintenanceTemplateWithBody Update a maintenance template
+//
+// Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /maintenance-templates/{id} (the `UpdateMaintenanceTemplate` operationId).
+func (c *Client) UpdateMaintenanceTemplateWithBody(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateMaintenanceTemplateRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateMaintenanceTemplate Update a maintenance template
+//
+// Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /maintenance-templates/{id} (the `UpdateMaintenanceTemplate` operationId).
+func (c *Client) UpdateMaintenanceTemplate(ctx context.Context, id int32, body UpdateMaintenanceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateMaintenanceTemplateRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListMaintenanceWindows List maintenance windows
 //
 // Returns a paginated list of maintenance windows for the API key organization, newest start first. A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately.
@@ -9177,7 +10031,7 @@ func (c *Client) ListMaintenanceWindows(ctx context.Context, params *ListMainten
 
 // CreateMaintenanceWindowWithBody Create a maintenance window
 //
-// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
+// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
 //
 // Takes any type of body and a specified content type.
 //
@@ -9196,7 +10050,7 @@ func (c *Client) CreateMaintenanceWindowWithBody(ctx context.Context, contentTyp
 
 // CreateMaintenanceWindow Create a maintenance window
 //
-// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
+// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -9324,6 +10178,23 @@ func (c *Client) ListMembers(ctx context.Context, params *ListMembersParams, req
 // Corresponds with GET /members/{userId} (the `GetMember` operationId).
 func (c *Client) GetMember(ctx context.Context, userId int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetMemberRequest(c.Server, userId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RevokeMemberAccess Revoke access for one organization member
+//
+// Requires org.manageUsers and org.bindRoles over the organization. Every role binding of the member goes. The organization's last admin is refused (409). Repeating a revoke returns alreadyRevoked.
+//
+// Corresponds with POST /members/{userId}/revoke (the `RevokeMemberAccess` operationId).
+func (c *Client) RevokeMemberAccess(ctx context.Context, userId int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRevokeMemberAccessRequest(c.Server, userId)
 	if err != nil {
 		return nil, err
 	}
@@ -10177,7 +11048,7 @@ func (c *Client) ListTeamMembers(ctx context.Context, teamShortId string, params
 
 // AssignTeamMemberWithBody Assign a member to a team
 //
-// Adds a user to a team or updates the existing team membership role.
+// Adds a user to a team, or binds more roles to a user already in it.
 //
 // Takes any type of body and a specified content type.
 //
@@ -10196,7 +11067,7 @@ func (c *Client) AssignTeamMemberWithBody(ctx context.Context, teamShortId strin
 
 // AssignTeamMember Assign a member to a team
 //
-// Adds a user to a team or updates the existing team membership role.
+// Adds a user to a team, or binds more roles to a user already in it.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -11093,6 +11964,239 @@ func NewListLabelsRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewListMaintenanceTemplatesRequest constructs an http.Request for the ListMaintenanceTemplates method
+func NewListMaintenanceTemplatesRequest(server string, params *ListMaintenanceTemplatesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/maintenance-templates")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "offset", *params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.TeamId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "teamId", *params.TeamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateMaintenanceTemplateRequest calls the generic CreateMaintenanceTemplate builder with application/json body
+func NewCreateMaintenanceTemplateRequest(server string, body CreateMaintenanceTemplateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateMaintenanceTemplateRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateMaintenanceTemplateRequestWithBody constructs an http.Request for the CreateMaintenanceTemplate method, with any body, and a specified content type
+func NewCreateMaintenanceTemplateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/maintenance-templates")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteMaintenanceTemplateRequest constructs an http.Request for the DeleteMaintenanceTemplate method
+func NewDeleteMaintenanceTemplateRequest(server string, id int32) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/maintenance-templates/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetMaintenanceTemplateRequest constructs an http.Request for the GetMaintenanceTemplate method
+func NewGetMaintenanceTemplateRequest(server string, id int32) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/maintenance-templates/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateMaintenanceTemplateRequest calls the generic UpdateMaintenanceTemplate builder with application/json body
+func NewUpdateMaintenanceTemplateRequest(server string, id int32, body UpdateMaintenanceTemplateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateMaintenanceTemplateRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUpdateMaintenanceTemplateRequestWithBody constructs an http.Request for the UpdateMaintenanceTemplate method, with any body, and a specified content type
+func NewUpdateMaintenanceTemplateRequestWithBody(server string, id int32, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/maintenance-templates/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewListMaintenanceWindowsRequest constructs an http.Request for the ListMaintenanceWindows method
 func NewListMaintenanceWindowsRequest(server string, params *ListMaintenanceWindowsParams) (*http.Request, error) {
 	var err error
@@ -11499,6 +12603,18 @@ func NewListMembersRequest(server string, params *ListMembersParams) (*http.Requ
 
 		}
 
+		if params.RoleNames != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "roleNames", *params.RoleNames, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.LabelIds != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "labelIds", *params.LabelIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
@@ -11552,6 +12668,40 @@ func NewGetMemberRequest(server string, userId int32) (*http.Request, error) {
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRevokeMemberAccessRequest constructs an http.Request for the RevokeMemberAccess method
+func NewRevokeMemberAccessRequest(server string, userId int32) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "userId", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/members/%s/revoke", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -13699,6 +14849,67 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /labels (the `ListLabels` operationId).
 	ListLabelsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListLabelsResponse, error)
 
+	// ListMaintenanceTemplatesWithResponse List maintenance templates
+	//
+	// Returns a paginated list of maintenance templates for the API key organization, by name. A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /maintenance-templates (the `ListMaintenanceTemplates` operationId).
+	ListMaintenanceTemplatesWithResponse(ctx context.Context, params *ListMaintenanceTemplatesParams, reqEditors ...RequestEditorFn) (*ListMaintenanceTemplatesResponse, error)
+
+	// CreateMaintenanceTemplateWithBodyWithResponse Create a maintenance template
+	//
+	// A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /maintenance-templates (the `CreateMaintenanceTemplate` operationId).
+	CreateMaintenanceTemplateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateMaintenanceTemplateResponse, error)
+
+	// CreateMaintenanceTemplateWithResponse Create a maintenance template
+	//
+	// A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /maintenance-templates (the `CreateMaintenanceTemplate` operationId).
+	CreateMaintenanceTemplateWithResponse(ctx context.Context, body CreateMaintenanceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateMaintenanceTemplateResponse, error)
+
+	// DeleteMaintenanceTemplateWithResponse Delete a maintenance template
+	//
+	// Deletes the template. Windows already created from it are not changed. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /maintenance-templates/{id} (the `DeleteMaintenanceTemplate` operationId).
+	DeleteMaintenanceTemplateWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*DeleteMaintenanceTemplateResponse, error)
+
+	// GetMaintenanceTemplateWithResponse Get a maintenance template
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /maintenance-templates/{id} (the `GetMaintenanceTemplate` operationId).
+	GetMaintenanceTemplateWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*GetMaintenanceTemplateResponse, error)
+
+	// UpdateMaintenanceTemplateWithBodyWithResponse Update a maintenance template
+	//
+	// Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /maintenance-templates/{id} (the `UpdateMaintenanceTemplate` operationId).
+	UpdateMaintenanceTemplateWithBodyWithResponse(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateMaintenanceTemplateResponse, error)
+
+	// UpdateMaintenanceTemplateWithResponse Update a maintenance template
+	//
+	// Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /maintenance-templates/{id} (the `UpdateMaintenanceTemplate` operationId).
+	UpdateMaintenanceTemplateWithResponse(ctx context.Context, id int32, body UpdateMaintenanceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateMaintenanceTemplateResponse, error)
+
 	// ListMaintenanceWindowsWithResponse List maintenance windows
 	//
 	// Returns a paginated list of maintenance windows for the API key organization, newest start first. A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately.
@@ -13710,7 +14921,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateMaintenanceWindowWithBodyWithResponse Create a maintenance window
 	//
-	// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
+	// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -13719,7 +14930,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateMaintenanceWindowWithResponse Create a maintenance window
 	//
-	// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
+	// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -13786,6 +14997,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /members/{userId} (the `GetMember` operationId).
 	GetMemberWithResponse(ctx context.Context, userId int32, reqEditors ...RequestEditorFn) (*GetMemberResponse, error)
+
+	// RevokeMemberAccessWithResponse Revoke access for one organization member
+	//
+	// Requires org.manageUsers and org.bindRoles over the organization. Every role binding of the member goes. The organization's last admin is refused (409). Repeating a revoke returns alreadyRevoked.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /members/{userId}/revoke (the `RevokeMemberAccess` operationId).
+	RevokeMemberAccessWithResponse(ctx context.Context, userId int32, reqEditors ...RequestEditorFn) (*RevokeMemberAccessResponse, error)
 
 	// ListSchedulesWithResponse List schedules
 	//
@@ -14194,7 +15414,7 @@ type ClientWithResponsesInterface interface {
 
 	// AssignTeamMemberWithBodyWithResponse Assign a member to a team
 	//
-	// Adds a user to a team or updates the existing team membership role.
+	// Adds a user to a team, or binds more roles to a user already in it.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -14203,7 +15423,7 @@ type ClientWithResponsesInterface interface {
 
 	// AssignTeamMemberWithResponse Assign a member to a team
 	//
-	// Adds a user to a team or updates the existing team membership role.
+	// Adds a user to a team, or binds more roles to a user already in it.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -14238,6 +15458,8 @@ type ListAlertRoutingsResponse struct {
 	JSON400 *ListAlertRoutings400JSONResponseBody
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *ErrorResponse
 }
@@ -14255,6 +15477,11 @@ func (r ListAlertRoutingsResponse) GetJSON400() *ListAlertRoutings400JSONRespons
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListAlertRoutingsResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListAlertRoutingsResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -14459,6 +15686,8 @@ type GetAlertRoutingResponse struct {
 	JSON400 *GetAlertRouting400JSONResponseBody
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -14478,6 +15707,11 @@ func (r GetAlertRoutingResponse) GetJSON400() *GetAlertRouting400JSONResponseBod
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetAlertRoutingResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAlertRoutingResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -14991,6 +16225,8 @@ type ListEscalationPoliciesResponse struct {
 	JSON400 *ListEscalationPolicies400JSONResponseBody
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *ErrorResponse
 }
@@ -15008,6 +16244,11 @@ func (r ListEscalationPoliciesResponse) GetJSON400() *ListEscalationPolicies400J
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListEscalationPoliciesResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListEscalationPoliciesResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -15212,6 +16453,8 @@ type GetEscalationPolicyResponse struct {
 	JSON400 *GetEscalationPolicy400JSONResponseBody
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -15231,6 +16474,11 @@ func (r GetEscalationPolicyResponse) GetJSON400() *GetEscalationPolicy400JSONRes
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetEscalationPolicyResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetEscalationPolicyResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -15364,6 +16612,8 @@ type ListChatChannelsResponse struct {
 	JSON400 *ListChatChannels400JSONResponseBody
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON409 the response for an HTTP 409 `application/json` response
@@ -15387,6 +16637,11 @@ func (r ListChatChannelsResponse) GetJSON400() *ListChatChannels400JSONResponseB
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListChatChannelsResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListChatChannelsResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -15447,6 +16702,8 @@ type ListMicrosoftTeamsTeamsResponse struct {
 	JSON400 *ListMicrosoftTeamsTeams400JSONResponseBody
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -15466,6 +16723,11 @@ func (r ListMicrosoftTeamsTeamsResponse) GetJSON400() *ListMicrosoftTeamsTeams40
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListMicrosoftTeamsTeamsResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListMicrosoftTeamsTeamsResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
@@ -15514,6 +16776,8 @@ type ListLabelsResponse struct {
 	JSON200 *LabelsListResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *ErrorResponse
 }
@@ -15526,6 +16790,11 @@ func (r ListLabelsResponse) GetJSON200() *LabelsListResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListLabelsResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListLabelsResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -15562,6 +16831,372 @@ func (r ListLabelsResponse) ContentType() string {
 	return ""
 }
 
+type ListMaintenanceTemplatesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MaintenanceTemplatesListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ListMaintenanceTemplates400JSONResponseBody
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListMaintenanceTemplatesResponse) GetJSON200() *MaintenanceTemplatesListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListMaintenanceTemplatesResponse) GetJSON400() *ListMaintenanceTemplates400JSONResponseBody {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListMaintenanceTemplatesResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListMaintenanceTemplatesResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ListMaintenanceTemplatesResponse) GetJSON500() *ErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ListMaintenanceTemplatesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListMaintenanceTemplatesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListMaintenanceTemplatesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListMaintenanceTemplatesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateMaintenanceTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *MaintenanceTemplateResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *CreateMaintenanceTemplate400JSONResponseBody
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateMaintenanceTemplateResponse) GetJSON201() *MaintenanceTemplateResponse {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateMaintenanceTemplateResponse) GetJSON400() *CreateMaintenanceTemplate400JSONResponseBody {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateMaintenanceTemplateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateMaintenanceTemplateResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateMaintenanceTemplateResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CreateMaintenanceTemplateResponse) GetJSON500() *ErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateMaintenanceTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateMaintenanceTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateMaintenanceTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateMaintenanceTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteMaintenanceTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DeleteMaintenanceTemplate400JSONResponseBody
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteMaintenanceTemplateResponse) GetJSON400() *DeleteMaintenanceTemplate400JSONResponseBody {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteMaintenanceTemplateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteMaintenanceTemplateResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteMaintenanceTemplateResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DeleteMaintenanceTemplateResponse) GetJSON500() *ErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteMaintenanceTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteMaintenanceTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteMaintenanceTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteMaintenanceTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetMaintenanceTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MaintenanceTemplateResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *GetMaintenanceTemplate400JSONResponseBody
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetMaintenanceTemplateResponse) GetJSON200() *MaintenanceTemplateResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetMaintenanceTemplateResponse) GetJSON400() *GetMaintenanceTemplate400JSONResponseBody {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetMaintenanceTemplateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetMaintenanceTemplateResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetMaintenanceTemplateResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetMaintenanceTemplateResponse) GetJSON500() *ErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetMaintenanceTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMaintenanceTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMaintenanceTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetMaintenanceTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateMaintenanceTemplateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MaintenanceTemplateResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *UpdateMaintenanceTemplate400JSONResponseBody
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateMaintenanceTemplateResponse) GetJSON200() *MaintenanceTemplateResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateMaintenanceTemplateResponse) GetJSON400() *UpdateMaintenanceTemplate400JSONResponseBody {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateMaintenanceTemplateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateMaintenanceTemplateResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateMaintenanceTemplateResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r UpdateMaintenanceTemplateResponse) GetJSON500() *ErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateMaintenanceTemplateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateMaintenanceTemplateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateMaintenanceTemplateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateMaintenanceTemplateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListMaintenanceWindowsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -15571,6 +17206,8 @@ type ListMaintenanceWindowsResponse struct {
 	JSON400 *ValidationErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *ErrorResponse
 }
@@ -15588,6 +17225,11 @@ func (r ListMaintenanceWindowsResponse) GetJSON400() *ValidationErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListMaintenanceWindowsResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListMaintenanceWindowsResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -15792,6 +17434,8 @@ type GetMaintenanceWindowResponse struct {
 	JSON400 *ValidationErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -15811,6 +17455,11 @@ func (r GetMaintenanceWindowResponse) GetJSON400() *ValidationErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetMaintenanceWindowResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetMaintenanceWindowResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -15951,6 +17600,8 @@ type ListMaintenanceWindowSuppressedAlertsResponse struct {
 	JSON400 *ValidationErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -15970,6 +17621,11 @@ func (r ListMaintenanceWindowSuppressedAlertsResponse) GetJSON400() *ValidationE
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListMaintenanceWindowSuppressedAlertsResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListMaintenanceWindowSuppressedAlertsResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -16020,6 +17676,8 @@ type ListMembersResponse struct {
 	JSON400 *ValidationErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *ErrorResponse
 }
@@ -16037,6 +17695,11 @@ func (r ListMembersResponse) GetJSON400() *ValidationErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListMembersResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListMembersResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -16082,6 +17745,8 @@ type GetMemberResponse struct {
 	JSON400 *ValidationErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -16101,6 +17766,11 @@ func (r GetMemberResponse) GetJSON400() *ValidationErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetMemberResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetMemberResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -16142,6 +17812,95 @@ func (r GetMemberResponse) ContentType() string {
 	return ""
 }
 
+type RevokeMemberAccessResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Outcome RevokeMemberAccess200JSONResponseBodyOutcome `json:"outcome"`
+		UserId  int                                          `json:"userId"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ValidationErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RevokeMemberAccessResponse) GetJSON200() *struct {
+	Outcome RevokeMemberAccess200JSONResponseBodyOutcome `json:"outcome"`
+	UserId  int                                          `json:"userId"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RevokeMemberAccessResponse) GetJSON400() *ValidationErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RevokeMemberAccessResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RevokeMemberAccessResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RevokeMemberAccessResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r RevokeMemberAccessResponse) GetJSON409() *ErrorResponse {
+	return r.JSON409
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r RevokeMemberAccessResponse) GetJSON500() *ErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r RevokeMemberAccessResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RevokeMemberAccessResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RevokeMemberAccessResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RevokeMemberAccessResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListSchedulesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -16151,6 +17910,8 @@ type ListSchedulesResponse struct {
 	JSON400 *ValidationErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *ErrorResponse
 }
@@ -16168,6 +17929,11 @@ func (r ListSchedulesResponse) GetJSON400() *ValidationErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListSchedulesResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListSchedulesResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -16296,6 +18062,8 @@ type ListSchedulesCurrentOnCallResponse struct {
 	JSON400 *ValidationErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *ErrorResponse
 }
@@ -16313,6 +18081,11 @@ func (r ListSchedulesCurrentOnCallResponse) GetJSON400() *ValidationErrorRespons
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListSchedulesCurrentOnCallResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListSchedulesCurrentOnCallResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -16358,6 +18131,8 @@ type GetOnCallHoursReportResponse struct {
 	JSON400 *ValidationErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -16377,6 +18152,11 @@ func (r GetOnCallHoursReportResponse) GetJSON400() *ValidationErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetOnCallHoursReportResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetOnCallHoursReportResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -16427,6 +18207,8 @@ type ListScheduleTimelineResponse struct {
 	JSON400 *ValidationErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -16446,6 +18228,11 @@ func (r ListScheduleTimelineResponse) GetJSON400() *ValidationErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListScheduleTimelineResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListScheduleTimelineResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -16572,6 +18359,8 @@ type GetScheduleResponse struct {
 	JSON400 *GetSchedule400JSONResponseBody
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -16591,6 +18380,11 @@ func (r GetScheduleResponse) GetJSON400() *GetSchedule400JSONResponseBody {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetScheduleResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetScheduleResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -16724,6 +18518,8 @@ type GetScheduleCurrentOnCallResponse struct {
 	JSON400 *ValidationErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -16743,6 +18539,11 @@ func (r GetScheduleCurrentOnCallResponse) GetJSON400() *ValidationErrorResponse 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetScheduleCurrentOnCallResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetScheduleCurrentOnCallResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -17035,6 +18836,8 @@ type ListScheduleRotationOverridesResponse struct {
 	JSON400 *ListScheduleRotationOverrides400JSONResponseBody
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -17054,6 +18857,11 @@ func (r ListScheduleRotationOverridesResponse) GetJSON400() *ListScheduleRotatio
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListScheduleRotationOverridesResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListScheduleRotationOverridesResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -17408,6 +19216,8 @@ type ListServicesResponse struct {
 	JSON400 *ValidationErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *ErrorResponse
 }
@@ -17425,6 +19235,11 @@ func (r ListServicesResponse) GetJSON400() *ValidationErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListServicesResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListServicesResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -17615,6 +19430,8 @@ type GetServiceResponse struct {
 	JSON400 *ValidationErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -17634,6 +19451,11 @@ func (r GetServiceResponse) GetJSON400() *ValidationErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetServiceResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetServiceResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -18071,6 +19893,8 @@ type ListTeamsResponse struct {
 	JSON400 *ValidationErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *ErrorResponse
 }
@@ -18088,6 +19912,11 @@ func (r ListTeamsResponse) GetJSON400() *ValidationErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListTeamsResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTeamsResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -18292,6 +20121,8 @@ type GetTeamResponse struct {
 	JSON400 *ValidationErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -18311,6 +20142,11 @@ func (r GetTeamResponse) GetJSON400() *ValidationErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetTeamResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetTeamResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -18444,6 +20280,8 @@ type ListTeamMembersResponse struct {
 	JSON400 *ValidationErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -18463,6 +20301,11 @@ func (r ListTeamMembersResponse) GetJSON400() *ValidationErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListTeamMembersResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTeamMembersResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -18672,6 +20515,8 @@ type GetTeamCurrentOnCallResponse struct {
 	JSON400 *ValidationErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ApiKeyDenialResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -18691,6 +20536,11 @@ func (r GetTeamCurrentOnCallResponse) GetJSON400() *ValidationErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetTeamCurrentOnCallResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetTeamCurrentOnCallResponse) GetJSON403() *ApiKeyDenialResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -19086,6 +20936,109 @@ func (c *ClientWithResponses) ListLabelsWithResponse(ctx context.Context, reqEdi
 	return ParseListLabelsResponse(rsp)
 }
 
+// ListMaintenanceTemplatesWithResponse List maintenance templates
+//
+// Returns a paginated list of maintenance templates for the API key organization, by name. A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /maintenance-templates (the `ListMaintenanceTemplates` operationId).
+func (c *ClientWithResponses) ListMaintenanceTemplatesWithResponse(ctx context.Context, params *ListMaintenanceTemplatesParams, reqEditors ...RequestEditorFn) (*ListMaintenanceTemplatesResponse, error) {
+	rsp, err := c.ListMaintenanceTemplates(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListMaintenanceTemplatesResponse(rsp)
+}
+
+// CreateMaintenanceTemplateWithBodyWithResponse Create a maintenance template
+//
+// A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /maintenance-templates (the `CreateMaintenanceTemplate` operationId).
+func (c *ClientWithResponses) CreateMaintenanceTemplateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateMaintenanceTemplateResponse, error) {
+	rsp, err := c.CreateMaintenanceTemplateWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateMaintenanceTemplateResponse(rsp)
+}
+
+// CreateMaintenanceTemplateWithResponse Create a maintenance template
+//
+// A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /maintenance-templates (the `CreateMaintenanceTemplate` operationId).
+func (c *ClientWithResponses) CreateMaintenanceTemplateWithResponse(ctx context.Context, body CreateMaintenanceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateMaintenanceTemplateResponse, error) {
+	rsp, err := c.CreateMaintenanceTemplate(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateMaintenanceTemplateResponse(rsp)
+}
+
+// DeleteMaintenanceTemplateWithResponse Delete a maintenance template
+//
+// Deletes the template. Windows already created from it are not changed. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /maintenance-templates/{id} (the `DeleteMaintenanceTemplate` operationId).
+func (c *ClientWithResponses) DeleteMaintenanceTemplateWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*DeleteMaintenanceTemplateResponse, error) {
+	rsp, err := c.DeleteMaintenanceTemplate(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteMaintenanceTemplateResponse(rsp)
+}
+
+// GetMaintenanceTemplateWithResponse Get a maintenance template
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /maintenance-templates/{id} (the `GetMaintenanceTemplate` operationId).
+func (c *ClientWithResponses) GetMaintenanceTemplateWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*GetMaintenanceTemplateResponse, error) {
+	rsp, err := c.GetMaintenanceTemplate(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMaintenanceTemplateResponse(rsp)
+}
+
+// UpdateMaintenanceTemplateWithBodyWithResponse Update a maintenance template
+//
+// Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /maintenance-templates/{id} (the `UpdateMaintenanceTemplate` operationId).
+func (c *ClientWithResponses) UpdateMaintenanceTemplateWithBodyWithResponse(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateMaintenanceTemplateResponse, error) {
+	rsp, err := c.UpdateMaintenanceTemplateWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateMaintenanceTemplateResponse(rsp)
+}
+
+// UpdateMaintenanceTemplateWithResponse Update a maintenance template
+//
+// Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /maintenance-templates/{id} (the `UpdateMaintenanceTemplate` operationId).
+func (c *ClientWithResponses) UpdateMaintenanceTemplateWithResponse(ctx context.Context, id int32, body UpdateMaintenanceTemplateJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateMaintenanceTemplateResponse, error) {
+	rsp, err := c.UpdateMaintenanceTemplate(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateMaintenanceTemplateResponse(rsp)
+}
+
 // ListMaintenanceWindowsWithResponse List maintenance windows
 //
 // Returns a paginated list of maintenance windows for the API key organization, newest start first. A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately.
@@ -19103,7 +21056,7 @@ func (c *ClientWithResponses) ListMaintenanceWindowsWithResponse(ctx context.Con
 
 // CreateMaintenanceWindowWithBodyWithResponse Create a maintenance window
 //
-// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
+// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19118,7 +21071,7 @@ func (c *ClientWithResponses) CreateMaintenanceWindowWithBodyWithResponse(ctx co
 
 // CreateMaintenanceWindowWithResponse Create a maintenance window
 //
-// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
+// A maintenance window suppresses automatic paging only: alerts matching it are still ingested and created, nothing is auto-resolved, and automation actions are evaluated separately. A window can be created from a maintenance template (templateId) instead of sending teamId and conditions: the window gets a copy of the template's team scope and conditions. The copy is taken once. Editing or deleting the template later does not change the window, which is updated like any other window. Announcements are optional: when announcementChannels is set, the window posts a message to those Slack or Microsoft Teams channels when it starts and when it ends. They do not affect which alerts the window suppresses. The API key grants organization-wide access: it can manage both global windows (no team) and windows scoped to any team in the organization.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19232,6 +21185,21 @@ func (c *ClientWithResponses) GetMemberWithResponse(ctx context.Context, userId 
 		return nil, err
 	}
 	return ParseGetMemberResponse(rsp)
+}
+
+// RevokeMemberAccessWithResponse Revoke access for one organization member
+//
+// Requires org.manageUsers and org.bindRoles over the organization. Every role binding of the member goes. The organization's last admin is refused (409). Repeating a revoke returns alreadyRevoked.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /members/{userId}/revoke (the `RevokeMemberAccess` operationId).
+func (c *ClientWithResponses) RevokeMemberAccessWithResponse(ctx context.Context, userId int32, reqEditors ...RequestEditorFn) (*RevokeMemberAccessResponse, error) {
+	rsp, err := c.RevokeMemberAccess(ctx, userId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRevokeMemberAccessResponse(rsp)
 }
 
 // ListSchedulesWithResponse List schedules
@@ -19923,7 +21891,7 @@ func (c *ClientWithResponses) ListTeamMembersWithResponse(ctx context.Context, t
 
 // AssignTeamMemberWithBodyWithResponse Assign a member to a team
 //
-// Adds a user to a team or updates the existing team membership role.
+// Adds a user to a team, or binds more roles to a user already in it.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19938,7 +21906,7 @@ func (c *ClientWithResponses) AssignTeamMemberWithBodyWithResponse(ctx context.C
 
 // AssignTeamMemberWithResponse Assign a member to a team
 //
-// Adds a user to a team or updates the existing team membership role.
+// Adds a user to a team, or binds more roles to a user already in it.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20015,6 +21983,13 @@ func ParseListAlertRoutingsResponse(rsp *http.Response) (*ListAlertRoutingsRespo
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
@@ -20194,6 +22169,13 @@ func ParseGetAlertRoutingResponse(rsp *http.Response) (*GetAlertRoutingResponse,
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -20625,6 +22607,13 @@ func ParseListEscalationPoliciesResponse(rsp *http.Response) (*ListEscalationPol
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -20804,6 +22793,13 @@ func ParseGetEscalationPolicyResponse(rsp *http.Response) (*GetEscalationPolicyR
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -20926,6 +22922,13 @@ func ParseListChatChannelsResponse(rsp *http.Response) (*ListChatChannelsRespons
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -20994,6 +22997,13 @@ func ParseListMicrosoftTeamsTeamsResponse(rsp *http.Response) (*ListMicrosoftTea
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -21041,6 +23051,307 @@ func ParseListLabelsResponse(rsp *http.Response) (*ListLabelsResponse, error) {
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListMaintenanceTemplatesResponse parses an HTTP response from a ListMaintenanceTemplatesWithResponse call
+func ParseListMaintenanceTemplatesResponse(rsp *http.Response) (*ListMaintenanceTemplatesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListMaintenanceTemplatesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MaintenanceTemplatesListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ListMaintenanceTemplates400JSONResponseBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateMaintenanceTemplateResponse parses an HTTP response from a CreateMaintenanceTemplateWithResponse call
+func ParseCreateMaintenanceTemplateResponse(rsp *http.Response) (*CreateMaintenanceTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateMaintenanceTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest MaintenanceTemplateResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest CreateMaintenanceTemplate400JSONResponseBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteMaintenanceTemplateResponse parses an HTTP response from a DeleteMaintenanceTemplateWithResponse call
+func ParseDeleteMaintenanceTemplateResponse(rsp *http.Response) (*DeleteMaintenanceTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteMaintenanceTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DeleteMaintenanceTemplate400JSONResponseBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetMaintenanceTemplateResponse parses an HTTP response from a GetMaintenanceTemplateWithResponse call
+func ParseGetMaintenanceTemplateResponse(rsp *http.Response) (*GetMaintenanceTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMaintenanceTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MaintenanceTemplateResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest GetMaintenanceTemplate400JSONResponseBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateMaintenanceTemplateResponse parses an HTTP response from a UpdateMaintenanceTemplateWithResponse call
+func ParseUpdateMaintenanceTemplateResponse(rsp *http.Response) (*UpdateMaintenanceTemplateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateMaintenanceTemplateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MaintenanceTemplateResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest UpdateMaintenanceTemplate400JSONResponseBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -21087,6 +23398,13 @@ func ParseListMaintenanceWindowsResponse(rsp *http.Response) (*ListMaintenanceWi
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
@@ -21267,6 +23585,13 @@ func ParseGetMaintenanceWindowResponse(rsp *http.Response) (*GetMaintenanceWindo
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -21396,6 +23721,13 @@ func ParseListMaintenanceWindowSuppressedAlertsResponse(rsp *http.Response) (*Li
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -21450,6 +23782,13 @@ func ParseListMembersResponse(rsp *http.Response) (*ListMembersResponse, error) 
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -21497,12 +23836,90 @@ func ParseGetMemberResponse(rsp *http.Response) (*GetMemberResponse, error) {
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRevokeMemberAccessResponse parses an HTTP response from a RevokeMemberAccessWithResponse call
+func ParseRevokeMemberAccessResponse(rsp *http.Response) (*RevokeMemberAccessResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RevokeMemberAccessResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Outcome RevokeMemberAccess200JSONResponseBodyOutcome `json:"outcome"`
+			UserId  int                                          `json:"userId"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ValidationErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
@@ -21550,6 +23967,13 @@ func ParseListSchedulesResponse(rsp *http.Response) (*ListSchedulesResponse, err
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
@@ -21666,6 +24090,13 @@ func ParseListSchedulesCurrentOnCallResponse(rsp *http.Response) (*ListSchedules
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -21712,6 +24143,13 @@ func ParseGetOnCallHoursReportResponse(rsp *http.Response) (*GetOnCallHoursRepor
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -21766,6 +24204,13 @@ func ParseListScheduleTimelineResponse(rsp *http.Response) (*ListScheduleTimelin
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -21884,6 +24329,13 @@ func ParseGetScheduleResponse(rsp *http.Response) (*GetScheduleResponse, error) 
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -22006,6 +24458,13 @@ func ParseGetScheduleCurrentOnCallResponse(rsp *http.Response) (*GetScheduleCurr
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -22260,6 +24719,13 @@ func ParseListScheduleRotationOverridesResponse(rsp *http.Response) (*ListSchedu
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -22562,6 +25028,13 @@ func ParseListServicesResponse(rsp *http.Response) (*ListServicesResponse, error
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -22726,6 +25199,13 @@ func ParseGetServiceResponse(rsp *http.Response) (*GetServiceResponse, error) {
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -23093,6 +25573,13 @@ func ParseListTeamsResponse(rsp *http.Response) (*ListTeamsResponse, error) {
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -23269,6 +25756,13 @@ func ParseGetTeamResponse(rsp *http.Response) (*GetTeamResponse, error) {
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -23390,6 +25884,13 @@ func ParseListTeamMembersResponse(rsp *http.Response) (*ListTeamMembersResponse,
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -23573,6 +26074,13 @@ func ParseGetTeamCurrentOnCallResponse(rsp *http.Response) (*GetTeamCurrentOnCal
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiKeyDenialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
