@@ -1,3 +1,9 @@
+## 0.1.5 (Unreleased)
+
+ENHANCEMENTS:
+
+* resource/vibeoncall_alert_source: Add `title_from` to choose what titles the alerts a source creates. `title_from = "summary"` titles Prometheus and Grafana alerts by their `summary` annotation, and an empty string restores the default title. Without the attribute, Terraform leaves the setting as it is, including a value chosen in the app.
+
 ## 0.1.4 (December 12, 2026)
 
 FEATURES:
