@@ -17,9 +17,9 @@ An on-call schedule and its rotations.
 
 Set `handoff_interval` on a rotation to choose how often the next participant takes over. For example, use `259200` for three days or `1209600` for two weeks. Coverage still follows the rotation's daily or weekly windows. Handoffs count local calendar days and keep the same clock time across daylight-saving changes.
 
-On a new rotation, omit the interval to inherit a daily or weekly handoff. On refresh and import, Terraform records an explicit interval in state. An inherited interval appears as `null`.
+When Terraform creates a rotation without an interval, the rotation inherits a daily or weekly handoff. On refresh and import, Terraform records an explicit interval in state. An inherited interval appears as `null`.
 
-~> **Note** Removing `handoff_interval` from your configuration keeps the rotation's current interval and lets you manage it outside Terraform. To switch back to daily or weekly handoffs, set `86400` or `604800` explicitly.
+~> **Note** Removing `handoff_interval` from your configuration keeps the rotation's current interval and lets you manage it outside Terraform. The interval stays with the rotation's ID, so a rotation that takes over an existing ID, because you renamed, replaced or reordered rotations, also keeps that ID's interval when it omits `handoff_interval`. To switch back to daily or weekly handoffs, set `86400` or `604800` explicitly.
 
 ## Example Usage
 
