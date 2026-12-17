@@ -197,6 +197,64 @@ func TestAlertRouteResourceSourceTypeConditions(t *testing.T) {
 	})
 }
 
+func TestAlertRouteResourceCloseAfter(t *testing.T) {
+	api, srv := newFakeAPI(t)
+	config := alertRouteConfig(srv.URL, `
+  rules = [
+    {
+      name = "Release candidates"
+      condition_groups = [{
+        operator   = "OR"
+        conditions = [{ field = { field_path = "details.tags", operator = "contains", value = "/RC" } }]
+      }]
+      close_after_seconds = 86400
+    },
+    { do_nothing = true },
+  ]
+`)
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories(),
+		CheckDestroy:             api.checkNothingLeft,
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(route, "rules.0.close_after_seconds", "86400"),
+					resource.TestCheckNoResourceAttr(route, "rules.0.do_nothing"),
+					resource.TestCheckNoResourceAttr(route, "rules.0.escalate"),
+					resource.TestCheckNoResourceAttr(route, "rules.1.close_after_seconds"),
+					api.checkRoutingRules(1, `[
+						{"name":"Release candidates","logicalOperator":"OR","conditions":[
+							{"type":"field","rule":{"fieldPath":"details.tags","operator":"contains","conditionValue":"/RC"}}
+						],"action":{"type":"CLOSE","value":{"delayMs":86400000}}},
+						{"name":null,"logicalOperator":"AND","conditions":[],"action":{"type":"DO_NOTHING"}}
+					]`),
+				),
+			},
+			{
+				// A close set in the app reads back as close_after_seconds, so the plan shows the change.
+				PreConfig: func() {
+					api.setRoutingRules(1, `[{"name":"Release candidates","logicalOperator":"OR","conditions":[`+
+						`{"type":"field","rule":{"fieldPath":"details.tags","operator":"contains","conditionValue":"/RC"}}],`+
+						`"action":{"type":"CLOSE","value":{"delayMs":3600000}}},`+
+						`{"name":null,"logicalOperator":"AND","conditions":[],"action":{"type":"DO_NOTHING"}}]`)
+				},
+				Config: config,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(route, plancheck.ResourceActionUpdate)},
+				},
+				Check: resource.TestCheckResourceAttr(route, "rules.0.close_after_seconds", "86400"),
+			},
+			{
+				ResourceName:      route,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
 func TestAlertRouteResourceRulesChangedInAppAreRestored(t *testing.T) {
 	api, srv := newFakeAPI(t)
 	config := alertRouteConfig(srv.URL, threeRules)
@@ -317,6 +375,10 @@ func TestAlertRouteResourceValidation(t *testing.T) {
 		"count threshold below two":  {`do_nothing = true` + "\n" + `condition_groups = [{ operator = "AND", conditions = [{ count = { threshold = 1, timeframe_seconds = 300 } }] }]`, `must be at least 2`},
 		"two kinds in one condition": {`do_nothing = true` + "\n" + `condition_groups = [{ operator = "AND", conditions = [{ count = { threshold = 2, timeframe_seconds = 300 }, severity = { operator = "equal_to", severity = "SEV1" } }] }]`, `2 attributes specified when one \(and only one\)`},
 		"delay beyond a day":         {`escalate = { user_ids = ["1"], delay_seconds = 86401 }`, `between 60 and 86400`},
+		"close and do_nothing":       {`do_nothing = true` + "\n" + `close_after_seconds = 3600`, `2 attributes specified when one \(and only one\)`},
+		"close and escalate":         {`close_after_seconds = 3600` + "\n" + `escalate = { user_ids = ["1"] }`, `2 attributes specified when one \(and only one\)`},
+		"close under a minute":       {`close_after_seconds = 59`, `between 60 and 2592000`},
+		"close beyond 30 days":       {`close_after_seconds = 2592001`, `between 60 and 2592000`},
 		"timeframe under a minute":   {`do_nothing = true` + "\n" + `condition_groups = [{ operator = "AND", conditions = [{ count = { threshold = 2, timeframe_seconds = 59 } }] }]`, `must be at least 60`},
 	} {
 		t.Run(name, func(t *testing.T) {

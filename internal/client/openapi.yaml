@@ -4480,6 +4480,7 @@ components:
           anyOf:
             - $ref: "#/components/schemas/AlertRoutingEscalateAction"
             - $ref: "#/components/schemas/AlertRoutingDoNothingAction"
+            - $ref: "#/components/schemas/AlertRoutingCloseAction"
       required:
         - name
         - logicalOperator
@@ -4857,6 +4858,28 @@ components:
         - type
       additionalProperties: false
       description: "Silence: create the alert without paging anyone."
+    AlertRoutingCloseAction:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - CLOSE
+        value:
+          type: object
+          properties:
+            delayMs:
+              type: integer
+              minimum: 60000
+              maximum: 2592000000
+          required:
+            - delayMs
+          additionalProperties: false
+      required:
+        - type
+        - value
+      additionalProperties: false
+      description: Page nobody, and close the alert once delayMs has passed since it was created, if it is still open or acknowledged then. delayMs is 1 minute to 30 days.
     CreateAlertRoutingRequest:
       type: object
       properties:
@@ -4910,6 +4933,7 @@ components:
           anyOf:
             - $ref: "#/components/schemas/AlertRoutingEscalateAction"
             - $ref: "#/components/schemas/AlertRoutingDoNothingAction"
+            - $ref: "#/components/schemas/AlertRoutingCloseAction"
       required:
         - logicalOperator
         - conditions

@@ -53,6 +53,7 @@ type alertRouteRuleModel struct {
 	ConditionGroups []conditionGroupModel[routeConditionModel] `tfsdk:"condition_groups"`
 	Escalate        *escalateActionModel                       `tfsdk:"escalate"`
 	DoNothing       types.Bool                                 `tfsdk:"do_nothing"`
+	CloseAfter      types.Int64                                `tfsdk:"close_after_seconds"`
 }
 
 type escalateActionModel struct {
@@ -81,12 +82,14 @@ type routeRuleJSON struct {
 }
 
 type routeActionJSON struct {
-	Type  string             `json:"type"`
-	Value *escalateValueJSON `json:"value,omitempty"`
+	Type  string           `json:"type"`
+	Value *actionValueJSON `json:"value,omitempty"`
 }
 
-type escalateValueJSON struct {
-	Escalation          []escalationTargetJSON `json:"escalation"`
+// actionValueJSON is the value of an ESCALATE or a CLOSE action. ESCALATE uses every field and
+// delays the page by DelayMs; CLOSE uses only DelayMs, the time after creation to close the alert.
+type actionValueJSON struct {
+	Escalation          []escalationTargetJSON `json:"escalation,omitempty"`
 	NotificationUrgency *string                `json:"notificationUrgency,omitempty"`
 	DelayMs             *int64                 `json:"delayMs,omitempty"`
 }
@@ -101,9 +104,13 @@ type countRuleJSON struct {
 	Timeframe      int64 `json:"timeframe"`
 }
 
+// closeAfterMaxSeconds is the API's ceiling for a CLOSE action's delay: 30 days.
+const closeAfterMaxSeconds = 30 * 24 * 60 * 60
+
 const (
 	actionEscalate  = "ESCALATE"
 	actionDoNothing = "DO_NOTHING"
+	actionClose     = "CLOSE"
 
 	targetEscalationPolicy = "escalationPolicy"
 	targetSchedule         = "schedule"
@@ -151,7 +158,7 @@ func targetIDsAttribute(description string) schema.SetAttribute {
 
 func (r *AlertRouteResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "An alert routing: ordered rules that decide what happens to each alert an alert source receives. The first rule whose conditions match pages its targets, or does nothing.",
+		MarkdownDescription: "An alert routing: ordered rules that decide what happens to each alert an alert source receives. The first rule whose conditions match pages its targets, does nothing, or closes the alert after a set time.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Numeric alert routing ID.",
@@ -196,7 +203,10 @@ func (r *AlertRouteResource) Schema(ctx context.Context, req resource.SchemaRequ
 							MarkdownDescription: "Page the targets. Set at least one of `escalation_policy_ids`, `schedule_ids` or `user_ids`.",
 							Optional:            true,
 							Validators: []validator.Object{
-								objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("do_nothing")),
+								objectvalidator.ExactlyOneOf(
+									path.MatchRelative().AtParent().AtName("do_nothing"),
+									path.MatchRelative().AtParent().AtName("close_after_seconds"),
+								),
 								escalateHasTarget{},
 							},
 							Attributes: map[string]schema.Attribute{
@@ -219,6 +229,11 @@ func (r *AlertRouteResource) Schema(ctx context.Context, req resource.SchemaRequ
 							MarkdownDescription: "Set to `true` to create the alert without paging anyone.",
 							Optional:            true,
 							Validators:          []validator.Bool{mustBeTrue{}},
+						},
+						"close_after_seconds": schema.Int64Attribute{
+							MarkdownDescription: "Page no one, and close a matching alert this many seconds after it was created, from 60 to 2592000 (30 days), if it is still open or acknowledged then. The rule cannot use a `count` condition.",
+							Optional:            true,
+							Validators:          []validator.Int64{int64validator.Between(60, closeAfterMaxSeconds)},
 						},
 					},
 				},
@@ -435,7 +450,7 @@ func alertRouteRulesToAPI(rules []alertRouteRuleModel) ([]client.AlertRoutingRul
 			Action:          routeActionJSON{Type: actionDoNothing},
 		}
 		if e := rule.Escalate; e != nil {
-			value := &escalateValueJSON{NotificationUrgency: e.Urgency.ValueStringPointer()}
+			value := &actionValueJSON{NotificationUrgency: e.Urgency.ValueStringPointer()}
 			for _, t := range []struct {
 				kind string
 				ids  []types.String
@@ -449,6 +464,10 @@ func alertRouteRulesToAPI(rules []alertRouteRuleModel) ([]client.AlertRoutingRul
 				value.DelayMs = &ms
 			}
 			r.Action = routeActionJSON{Type: actionEscalate, Value: value}
+		}
+		if !rule.CloseAfter.IsNull() {
+			ms := rule.CloseAfter.ValueInt64() * millisecondsPerSecond
+			r.Action = routeActionJSON{Type: actionClose, Value: &actionValueJSON{DelayMs: &ms}}
 		}
 		out = append(out, r)
 	}
@@ -492,7 +511,7 @@ var errNeverMatchingRule = errors.New("the rule has no conditions joined by OR, 
 	"Give it conditions or delete it in the app")
 
 func alertRouteRuleFromAPI(rule routeRuleJSON) (alertRouteRuleModel, error) {
-	m := alertRouteRuleModel{Name: types.StringPointerValue(rule.Name), DoNothing: types.BoolNull()}
+	m := alertRouteRuleModel{Name: types.StringPointerValue(rule.Name), DoNothing: types.BoolNull(), CloseAfter: types.Int64Null()}
 	switch rule.Action.Type {
 	case actionDoNothing:
 		m.DoNothing = types.BoolValue(true)
@@ -516,6 +535,10 @@ func alertRouteRuleFromAPI(rule routeRuleJSON) (alertRouteRuleModel, error) {
 			}
 		}
 		m.Escalate = e
+	case actionClose:
+		if v := rule.Action.Value; v != nil && v.DelayMs != nil {
+			m.CloseAfter = types.Int64Value(secondsFromMs(*v.DelayMs))
+		}
 	default:
 		return m, fmt.Errorf("unsupported action %q", rule.Action.Type)
 	}

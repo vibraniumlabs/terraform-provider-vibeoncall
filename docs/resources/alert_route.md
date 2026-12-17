@@ -2,12 +2,12 @@
 page_title: "vibeoncall_alert_route Resource - vibeoncall"
 subcategory: ""
 description: |-
-  An alert routing: ordered rules that decide what happens to each alert an alert source receives. The first rule whose conditions match pages its targets, or does nothing.
+  An alert routing: ordered rules that decide what happens to each alert an alert source receives. The first rule whose conditions match pages its targets, does nothing, or closes the alert after a set time.
 ---
 
 # vibeoncall_alert_route (Resource)
 
-An alert routing: ordered rules that decide what happens to each alert an alert source receives. The first rule whose conditions match pages its targets, or does nothing.
+An alert routing: ordered rules that decide what happens to each alert an alert source receives. The first rule whose conditions match pages its targets, does nothing, or closes the alert after a set time.
 
 Point an alert source at the routing with its `alert_routing_id`. A routing and the sources that use it must be in the same scope: the same team, or both organization level.
 
@@ -32,6 +32,15 @@ resource "vibeoncall_alert_route" "payments" {
         conditions = [{ field = { field_path = "details.env", operator = "exact_match", value = "staging" } }]
       }]
       do_nothing = true
+    },
+    {
+      # Record release-candidate alerts without paging, and close them a day after they arrive.
+      name = "Close release candidates after a day"
+      condition_groups = [{
+        operator   = "AND"
+        conditions = [{ field = { field_path = "details.tags", operator = "contains", value = "/RC" } }]
+      }]
+      close_after_seconds = 86400
     },
     {
       name = "SEV0 and SEV1 page the escalation policy"
@@ -108,6 +117,7 @@ Opsgenie spreads what a routing holds across several resources. Each translates 
 | Its `notify` | The rule's `escalate`: `escalation_policy_ids`, `schedule_ids` or `user_ids` |
 | The team's default routing rule | The last rule, without `condition_groups` |
 | `opsgenie_integration_action` with `ignore` | A rule with `do_nothing = true`, placed before the rules that page |
+| An auto-close policy ("close the alert after a set time" for matching alerts) | A rule with `close_after_seconds`, placed before the rules that page. It pages no one, so put alerts that should also page in a rule of their own |
 | `priority` P1 to P5 | `severity` `SEV1` to `SEV5` |
 | `extra-properties` with a `key` | A `field` condition with `field_path = "details.<key>"` |
 
@@ -205,6 +215,7 @@ Opsgenie integration actions that create, close or acknowledge alerts, or rewrit
 
 Optional:
 
+- `close_after_seconds` (Number) Page no one, and close a matching alert this many seconds after it was created, from 60 to 2592000 (30 days), if it is still open or acknowledged then. The rule cannot use a `count` condition.
 - `condition_groups` (Attributes List) Which alerts the rule matches. An alert matches when it matches any group. Omit on the last rule to match every alert that no earlier rule matched. (see [below for nested schema](#nestedatt--rules--condition_groups))
 - `do_nothing` (Boolean) Set to `true` to create the alert without paging anyone.
 - `escalate` (Attributes) Page the targets. Set at least one of `escalation_policy_ids`, `schedule_ids` or `user_ids`. (see [below for nested schema](#nestedatt--rules--escalate))
