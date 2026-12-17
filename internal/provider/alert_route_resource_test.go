@@ -7,6 +7,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
 const route = "vibeoncall_alert_route.payments"
@@ -199,7 +200,17 @@ func TestAlertRouteResourceSourceTypeConditions(t *testing.T) {
 
 func TestAlertRouteResourceCloseAfter(t *testing.T) {
 	api, srv := newFakeAPI(t)
-	config := alertRouteConfig(srv.URL, `
+	// A routing set up in the app with a rule that closes release candidates after an hour.
+	api.seedRouting(7, nil)
+	api.setRoutingRules(7, `[{"name":"Release candidates","logicalOperator":"OR","conditions":[`+
+		`{"type":"field","rule":{"fieldPath":"details.tags","operator":"contains","conditionValue":"/RC"}}],`+
+		`"action":{"type":"CLOSE","value":{"delayMs":3600000}}},`+
+		`{"name":null,"logicalOperator":"AND","conditions":[],"action":{"type":"DO_NOTHING"}}]`)
+	closeRoute := "vibeoncall_alert_route.rc"
+	config := func(seconds int) string {
+		return providerConfig(srv.URL) + fmt.Sprintf(`
+resource "vibeoncall_alert_route" "rc" {
+  name = "Seeded 7"
   rules = [
     {
       name = "Release candidates"
@@ -207,49 +218,49 @@ func TestAlertRouteResourceCloseAfter(t *testing.T) {
         operator   = "OR"
         conditions = [{ field = { field_path = "details.tags", operator = "contains", value = "/RC" } }]
       }]
-      close_after_seconds = 86400
+      close_after_seconds = %d
     },
     { do_nothing = true },
   ]
-`)
+}
+`, seconds)
+	}
 
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories(),
-		CheckDestroy:             api.checkNothingLeft,
 		Steps: []resource.TestStep{
 			{
-				Config: config,
+				// The app's close rule imports as close_after_seconds.
+				Config:             config(3600),
+				ResourceName:       closeRoute,
+				ImportState:        true,
+				ImportStateId:      "7",
+				ImportStatePersist: true,
+				ImportStateCheck: func(states []*terraform.InstanceState) error {
+					if got := states[0].Attributes["rules.0.close_after_seconds"]; got != "3600" {
+						return fmt.Errorf("rules.0.close_after_seconds = %q, want 3600", got)
+					}
+					return nil
+				},
+			},
+			{
+				// Changing the delay in the configuration sends a CLOSE action with the new delay.
+				Config: config(86400),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(closeRoute, plancheck.ResourceActionUpdate)},
+				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(route, "rules.0.close_after_seconds", "86400"),
-					resource.TestCheckNoResourceAttr(route, "rules.0.do_nothing"),
-					resource.TestCheckNoResourceAttr(route, "rules.0.escalate"),
-					resource.TestCheckNoResourceAttr(route, "rules.1.close_after_seconds"),
-					api.checkRoutingRules(1, `[
+					resource.TestCheckResourceAttr(closeRoute, "rules.0.close_after_seconds", "86400"),
+					resource.TestCheckNoResourceAttr(closeRoute, "rules.0.do_nothing"),
+					resource.TestCheckNoResourceAttr(closeRoute, "rules.0.escalate"),
+					resource.TestCheckNoResourceAttr(closeRoute, "rules.1.close_after_seconds"),
+					api.checkRoutingRules(7, `[
 						{"name":"Release candidates","logicalOperator":"OR","conditions":[
 							{"type":"field","rule":{"fieldPath":"details.tags","operator":"contains","conditionValue":"/RC"}}
 						],"action":{"type":"CLOSE","value":{"delayMs":86400000}}},
 						{"name":null,"logicalOperator":"AND","conditions":[],"action":{"type":"DO_NOTHING"}}
 					]`),
 				),
-			},
-			{
-				// A close set in the app reads back as close_after_seconds, so the plan shows the change.
-				PreConfig: func() {
-					api.setRoutingRules(1, `[{"name":"Release candidates","logicalOperator":"OR","conditions":[`+
-						`{"type":"field","rule":{"fieldPath":"details.tags","operator":"contains","conditionValue":"/RC"}}],`+
-						`"action":{"type":"CLOSE","value":{"delayMs":3600000}}},`+
-						`{"name":null,"logicalOperator":"AND","conditions":[],"action":{"type":"DO_NOTHING"}}]`)
-				},
-				Config: config,
-				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(route, plancheck.ResourceActionUpdate)},
-				},
-				Check: resource.TestCheckResourceAttr(route, "rules.0.close_after_seconds", "86400"),
-			},
-			{
-				ResourceName:      route,
-				ImportState:       true,
-				ImportStateVerify: true,
 			},
 		},
 	})
