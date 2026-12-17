@@ -20,21 +20,6 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
-// Defines values for AlertRoutingCloseActionType.
-const (
-	CLOSE AlertRoutingCloseActionType = "CLOSE"
-)
-
-// Valid indicates whether the value is a known member of the AlertRoutingCloseActionType enum.
-func (e AlertRoutingCloseActionType) Valid() bool {
-	switch e {
-	case CLOSE:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for AlertRoutingCondition5Conditions5Conditions5Conditions5Operator.
 const (
 	AlertRoutingCondition5Conditions5Conditions5Conditions5OperatorAND AlertRoutingCondition5Conditions5Conditions5Conditions5Operator = "AND"
@@ -1697,17 +1682,6 @@ type AlertRouting struct {
 	UpdatedAt time.Time              `json:"updatedAt"`
 }
 
-// AlertRoutingCloseAction Page nobody, and close the alert once delayMs has passed since it was created, if it is still open or acknowledged then. delayMs is 1 minute to 30 days.
-type AlertRoutingCloseAction struct {
-	Type  AlertRoutingCloseActionType `json:"type"`
-	Value struct {
-		DelayMs int `json:"delayMs"`
-	} `json:"value"`
-}
-
-// AlertRoutingCloseActionType defines model for AlertRoutingCloseAction.Type.
-type AlertRoutingCloseActionType string
-
 // AlertRoutingCondition A leaf condition or a parenthesised group of conditions. Groups may nest up to 5 levels deep.
 type AlertRoutingCondition struct {
 	union json.RawMessage
@@ -1802,9 +1776,12 @@ type AlertRoutingCountCondition struct {
 // AlertRoutingCountConditionType defines model for AlertRoutingCountCondition.Type.
 type AlertRoutingCountConditionType string
 
-// AlertRoutingDoNothingAction Silence: create the alert without paging anyone.
+// AlertRoutingDoNothingAction Silence: create the alert without paging anyone. value.closeAfterMs (1 minute to 30 days) also closes the alert once it has had no new occurrence for that long, if it is still open or acknowledged then; each new occurrence pushes the close back.
 type AlertRoutingDoNothingAction struct {
-	Type AlertRoutingDoNothingActionType `json:"type"`
+	Type  AlertRoutingDoNothingActionType `json:"type"`
+	Value *struct {
+		CloseAfterMs int `json:"closeAfterMs"`
+	} `json:"value,omitempty"`
 }
 
 // AlertRoutingDoNothingActionType defines model for AlertRoutingDoNothingAction.Type.
@@ -5109,32 +5086,6 @@ func (t *AlertRoutingRule_Action) MergeAlertRoutingDoNothingAction(v AlertRoutin
 	return err
 }
 
-// AsAlertRoutingCloseAction returns the union data inside the AlertRoutingRule_Action as a AlertRoutingCloseAction
-func (t AlertRoutingRule_Action) AsAlertRoutingCloseAction() (AlertRoutingCloseAction, error) {
-	var body AlertRoutingCloseAction
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromAlertRoutingCloseAction overwrites any union data inside the AlertRoutingRule_Action as the provided AlertRoutingCloseAction
-func (t *AlertRoutingRule_Action) FromAlertRoutingCloseAction(v AlertRoutingCloseAction) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeAlertRoutingCloseAction performs a merge with any union data inside the AlertRoutingRule_Action, using the provided AlertRoutingCloseAction
-func (t *AlertRoutingRule_Action) MergeAlertRoutingCloseAction(v AlertRoutingCloseAction) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
 func (t AlertRoutingRule_Action) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	return b, err
@@ -5187,32 +5138,6 @@ func (t *AlertRoutingRuleInput_Action) FromAlertRoutingDoNothingAction(v AlertRo
 
 // MergeAlertRoutingDoNothingAction performs a merge with any union data inside the AlertRoutingRuleInput_Action, using the provided AlertRoutingDoNothingAction
 func (t *AlertRoutingRuleInput_Action) MergeAlertRoutingDoNothingAction(v AlertRoutingDoNothingAction) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsAlertRoutingCloseAction returns the union data inside the AlertRoutingRuleInput_Action as a AlertRoutingCloseAction
-func (t AlertRoutingRuleInput_Action) AsAlertRoutingCloseAction() (AlertRoutingCloseAction, error) {
-	var body AlertRoutingCloseAction
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromAlertRoutingCloseAction overwrites any union data inside the AlertRoutingRuleInput_Action as the provided AlertRoutingCloseAction
-func (t *AlertRoutingRuleInput_Action) FromAlertRoutingCloseAction(v AlertRoutingCloseAction) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeAlertRoutingCloseAction performs a merge with any union data inside the AlertRoutingRuleInput_Action, using the provided AlertRoutingCloseAction
-func (t *AlertRoutingRuleInput_Action) MergeAlertRoutingCloseAction(v AlertRoutingCloseAction) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err

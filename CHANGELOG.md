@@ -2,12 +2,12 @@
 
 ENHANCEMENTS:
 
-* resource/vibeoncall_alert_route: Add `close_after_seconds` to a rule. Instead of paging, the rule closes a matching alert that many seconds after it was created (60 to 2592000, 30 days), if the alert is still open or acknowledged then. A rule takes exactly one of `escalate`, `do_nothing` or `close_after_seconds`, and a closing rule cannot use a `count` condition. Needs the API release that adds the close action.
+* resource/vibeoncall_alert_route: Add `close_after_seconds` to a `do_nothing` rule. The rule still pages no one, and also closes a matching alert once it has had no new occurrence for that many seconds (60 to 2592000, 30 days), if the alert is still open or acknowledged then. Each new occurrence starts the wait again. Needs the API release that adds the close delay.
 
 NOTES:
 
-* Sync the bundled OpenAPI specification with the API's alert routing close action.
-* resource/vibeoncall_alert_route: Earlier provider versions read a rule set to close alerts in the app as unsupported, warn that rules changed outside Terraform, and replace it with the configured rules on the next apply. Upgrade to keep such rules.
+* Sync the bundled OpenAPI specification with the API's do-nothing close delay.
+* resource/vibeoncall_alert_route: Provider versions before 0.1.6 don't know the close delay. They read a rule with one as a plain `do_nothing` rule, with no warning, and the next apply that updates that routing (any change to it) sends the rule back without the delay, so it silently stops closing alerts. Upgrade every configuration that manages a routing before you give one of its rules a close delay, in Terraform or in the app.
 
 ## 0.1.5 (December 16, 2026)
 
