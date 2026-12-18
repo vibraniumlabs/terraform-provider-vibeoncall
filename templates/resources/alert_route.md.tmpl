@@ -32,6 +32,7 @@ Opsgenie spreads what a routing holds across several resources. Each translates 
 | Its `notify` | The rule's `escalate`: `escalation_policy_ids`, `schedule_ids` or `user_ids` |
 | The team's default routing rule | The last rule, without `condition_groups` |
 | `opsgenie_integration_action` with `ignore` | A rule with `do_nothing = true`, placed before the rules that page |
+| An auto-close policy (close matching alerts a set time after their last occurrence) | A rule with `do_nothing = true` and `close_after_seconds`, placed before the rules that page. It pages no one, so put alerts that should also page in a rule of their own |
 | `priority` P1 to P5 | `severity` `SEV1` to `SEV5` |
 | `extra-properties` with a `key` | A `field` condition with `field_path = "details.<key>"` |
 

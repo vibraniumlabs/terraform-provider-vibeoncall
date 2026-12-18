@@ -4853,10 +4853,20 @@ components:
           type: string
           enum:
             - DO_NOTHING
+        value:
+          type: object
+          properties:
+            closeAfterMs:
+              type: integer
+              minimum: 60000
+              maximum: 2592000000
+          required:
+            - closeAfterMs
+          additionalProperties: false
       required:
         - type
       additionalProperties: false
-      description: "Silence: create the alert without paging anyone."
+      description: "Silence: create the alert without paging anyone. value.closeAfterMs (1 minute to 30 days) also closes the alert once it has had no new occurrence for that long, if it is still open or acknowledged then; each new occurrence pushes the close back."
     CreateAlertRoutingRequest:
       type: object
       properties:

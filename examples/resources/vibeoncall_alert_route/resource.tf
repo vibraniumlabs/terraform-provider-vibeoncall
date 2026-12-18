@@ -14,6 +14,17 @@ resource "vibeoncall_alert_route" "payments" {
       do_nothing = true
     },
     {
+      # Record release-candidate alerts without paging, and close each one once it has
+      # gone a day without a new occurrence.
+      name = "Close quiet release candidates after a day"
+      condition_groups = [{
+        operator   = "AND"
+        conditions = [{ field = { field_path = "details.tags", operator = "contains", value = "/RC" } }]
+      }]
+      do_nothing          = true
+      close_after_seconds = 86400
+    },
+    {
       name = "SEV0 and SEV1 page the escalation policy"
       condition_groups = [{
         operator   = "AND"

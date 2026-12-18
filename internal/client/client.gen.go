@@ -1776,9 +1776,12 @@ type AlertRoutingCountCondition struct {
 // AlertRoutingCountConditionType defines model for AlertRoutingCountCondition.Type.
 type AlertRoutingCountConditionType string
 
-// AlertRoutingDoNothingAction Silence: create the alert without paging anyone.
+// AlertRoutingDoNothingAction Silence: create the alert without paging anyone. value.closeAfterMs (1 minute to 30 days) also closes the alert once it has had no new occurrence for that long, if it is still open or acknowledged then; each new occurrence pushes the close back.
 type AlertRoutingDoNothingAction struct {
-	Type AlertRoutingDoNothingActionType `json:"type"`
+	Type  AlertRoutingDoNothingActionType `json:"type"`
+	Value *struct {
+		CloseAfterMs int `json:"closeAfterMs"`
+	} `json:"value,omitempty"`
 }
 
 // AlertRoutingDoNothingActionType defines model for AlertRoutingDoNothingAction.Type.
