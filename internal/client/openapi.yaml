@@ -244,7 +244,7 @@ components:
           type: boolean
       required:
         - enabled
-      description: Status write-back to the source system, with the organization's integration for the provider. Set in the portal.
+      description: Status write-back to the source system, with the organization's integration for the provider. Set in the portal. New Relic sources support it; more providers may be added later.
     AlertSourceTitleFrom:
       type: string
       minLength: 1
@@ -4307,7 +4307,7 @@ components:
         isEnabled:
           type: boolean
         writeBack:
-          description: Null when write-back was never configured.
+          description: Null when write-back was never configured, as it always is for a provider that does not support it.
           anyOf:
             - $ref: "#/components/schemas/AlertSourceWriteBack"
             - type: "null"
