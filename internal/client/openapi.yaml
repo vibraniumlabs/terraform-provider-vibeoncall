@@ -237,6 +237,14 @@ components:
       type: string
       maxLength: 500
       description: Email sources only. Null uses the provider default ({{subject}}); an empty string disables matching. Templates support {{subject}}, {{sender}} and {{body}}. Template and populated key are limited to 500 characters. Matching is scoped to this source. Omit on create for the default; omit on update to preserve the setting.
+    AlertSourceWriteBack:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+      required:
+        - enabled
+      description: Status write-back to the source system, with the organization's integration for the provider. Set in the portal.
     AlertSourceTitleFrom:
       type: string
       minLength: 1
@@ -4298,6 +4306,11 @@ components:
             - type: "null"
         isEnabled:
           type: boolean
+        writeBack:
+          description: Null when write-back was never configured.
+          anyOf:
+            - $ref: "#/components/schemas/AlertSourceWriteBack"
+            - type: "null"
         webhookUrl:
           type:
             - string
@@ -4328,6 +4341,7 @@ components:
         - deduplication
         - titleFrom
         - isEnabled
+        - writeBack
         - webhookUrl
         - webhookToken
         - emailAddress
@@ -7537,7 +7551,28 @@ paths:
                           - type
                           - userId
                         additionalProperties: false
+                      - type: object
+                        properties:
+                          type:
+                            type: string
+                            enum:
+                              - service
+                          serviceId:
+                            anyOf:
+                              - type: number
+                              - type: string
+                                pattern: ^[0-9]+$
+                        required:
+                          - type
+                          - serviceId
+                        additionalProperties: false
                   default: []
+                  description: Teams and users to add as responders. A `service` responder adds that service's teams and users, as the dashboard does, and links the service to the incident; it needs the Vibe service catalog. Each responder is added once. When the responders include exactly one team, counting a service's teams, the incident belongs to that team. Responders are paged when pageResponders is true. To link a service without adding its responders, use serviceIds.
+                  example:
+                    - type: team
+                      teamId: 12
+                    - type: service
+                      serviceId: 42
                 labels:
                   type: array
                   items:
@@ -7552,6 +7587,9 @@ paths:
                     type: string
                     pattern: ^[0-9]+$
                   default: []
+                  description: "Services to link to the incident. Linking adds no responders: to add a service's teams and users, name it in responders as { type: \"service\", serviceId }."
+                  example:
+                    - "42"
                 pageResponders:
                   type: boolean
                   default: true

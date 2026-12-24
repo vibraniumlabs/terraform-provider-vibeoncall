@@ -1975,6 +1975,9 @@ type AlertSource struct {
 
 	// WebhookUrl Where the monitoring tool posts alerts; null for an email source.
 	WebhookUrl nullable.Nullable[string] `json:"webhookUrl"`
+
+	// WriteBack Null when write-back was never configured.
+	WriteBack nullable.Nullable[AlertSourceWriteBack] `json:"writeBack"`
 }
 
 // AlertSourceProvider defines model for AlertSource.Provider.
@@ -1990,6 +1993,11 @@ type AlertSourceListResponse struct {
 
 // AlertSourceTitleFrom What titles the alerts created from this source, in place of the provider's default. Prometheus and Grafana sources accept `summary`: an alert that carries a `summary` annotation is titled by it, and its description stops reading that annotation. Other providers accept null only. More values may be added later. Applies to alerts created afterwards; existing alerts keep their title. Omit on create for the default; omit on update to preserve the setting.
 type AlertSourceTitleFrom = string
+
+// AlertSourceWriteBack Status write-back to the source system, with the organization's integration for the provider. Set in the portal.
+type AlertSourceWriteBack struct {
+	Enabled bool `json:"enabled"`
+}
 
 // AlertSummary defines model for AlertSummary.
 type AlertSummary struct {
