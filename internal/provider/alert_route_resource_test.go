@@ -172,7 +172,7 @@ func TestAlertRouteResourceSourceTypeConditions(t *testing.T) {
   ],"action":{"type":"DO_NOTHING"}}
 ]`, providers))
 	}
-	updated := config(`"cronitor", "datadog", "jira", "pagerduty"`)
+	updated := config(`"cronitor", "datadog", "jira", "pagerduty", "runscope"`)
 
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories(),
@@ -190,7 +190,7 @@ func TestAlertRouteResourceSourceTypeConditions(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(route, plancheck.ResourceActionUpdate)},
 				},
-				Check: check(`"cronitor", "datadog", "jira", "pagerduty"`),
+				Check: check(`"cronitor", "datadog", "jira", "pagerduty", "runscope"`),
 			},
 			{ResourceName: route, ImportState: true, ImportStateVerify: true},
 			{Config: updated, PlanOnly: true},

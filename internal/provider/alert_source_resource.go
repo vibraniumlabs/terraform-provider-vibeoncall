@@ -55,8 +55,8 @@ var alertSourceProviders = []string{
 	string(client.CreateAlertSourceRequestProviderGrafana), string(client.CreateAlertSourceRequestProviderHttp),
 	string(client.CreateAlertSourceRequestProviderJira), string(client.CreateAlertSourceRequestProviderNewrelic),
 	string(client.CreateAlertSourceRequestProviderOpsgenie), string(client.CreateAlertSourceRequestProviderPagerduty),
-	string(client.CreateAlertSourceRequestProviderPrometheus), string(client.CreateAlertSourceRequestProviderSentry),
-	string(client.CreateAlertSourceRequestProviderSns),
+	string(client.CreateAlertSourceRequestProviderPrometheus), string(client.CreateAlertSourceRequestProviderRunscope),
+	string(client.CreateAlertSourceRequestProviderSentry), string(client.CreateAlertSourceRequestProviderSns),
 }
 
 func (r *AlertSourceResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
