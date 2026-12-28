@@ -3863,6 +3863,7 @@ components:
                   - cloudamqp
                   - cronitor
                   - pagerduty
+                  - runscope
               minItems: 1
           required:
             - operator
@@ -4284,6 +4285,7 @@ components:
             - cloudamqp
             - cronitor
             - pagerduty
+            - runscope
         teamId:
           type:
             - integer
@@ -4375,6 +4377,7 @@ components:
             - cloudamqp
             - cronitor
             - pagerduty
+            - runscope
           description: The monitoring tool that delivers to this source. Cannot be changed later.
         teamId:
           type:
@@ -4704,6 +4707,7 @@ components:
                   - cloudamqp
                   - cronitor
                   - pagerduty
+                  - runscope
               minItems: 1
           required:
             - operator

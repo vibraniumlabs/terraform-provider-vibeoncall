@@ -311,6 +311,7 @@ const (
 	AlertRoutingProviderConditionRuleProvidersOpsgenie     AlertRoutingProviderConditionRuleProviders = "opsgenie"
 	AlertRoutingProviderConditionRuleProvidersPagerduty    AlertRoutingProviderConditionRuleProviders = "pagerduty"
 	AlertRoutingProviderConditionRuleProvidersPrometheus   AlertRoutingProviderConditionRuleProviders = "prometheus"
+	AlertRoutingProviderConditionRuleProvidersRunscope     AlertRoutingProviderConditionRuleProviders = "runscope"
 	AlertRoutingProviderConditionRuleProvidersSentry       AlertRoutingProviderConditionRuleProviders = "sentry"
 	AlertRoutingProviderConditionRuleProvidersSns          AlertRoutingProviderConditionRuleProviders = "sns"
 )
@@ -349,6 +350,8 @@ func (e AlertRoutingProviderConditionRuleProviders) Valid() bool {
 	case AlertRoutingProviderConditionRuleProvidersPagerduty:
 		return true
 	case AlertRoutingProviderConditionRuleProvidersPrometheus:
+		return true
+	case AlertRoutingProviderConditionRuleProvidersRunscope:
 		return true
 	case AlertRoutingProviderConditionRuleProvidersSentry:
 		return true
@@ -502,6 +505,7 @@ const (
 	AlertSourceProviderOpsgenie     AlertSourceProvider = "opsgenie"
 	AlertSourceProviderPagerduty    AlertSourceProvider = "pagerduty"
 	AlertSourceProviderPrometheus   AlertSourceProvider = "prometheus"
+	AlertSourceProviderRunscope     AlertSourceProvider = "runscope"
 	AlertSourceProviderSentry       AlertSourceProvider = "sentry"
 	AlertSourceProviderSns          AlertSourceProvider = "sns"
 )
@@ -538,6 +542,8 @@ func (e AlertSourceProvider) Valid() bool {
 	case AlertSourceProviderPagerduty:
 		return true
 	case AlertSourceProviderPrometheus:
+		return true
+	case AlertSourceProviderRunscope:
 		return true
 	case AlertSourceProviderSentry:
 		return true
@@ -694,6 +700,7 @@ const (
 	CreateAlertSourceRequestProviderOpsgenie     CreateAlertSourceRequestProvider = "opsgenie"
 	CreateAlertSourceRequestProviderPagerduty    CreateAlertSourceRequestProvider = "pagerduty"
 	CreateAlertSourceRequestProviderPrometheus   CreateAlertSourceRequestProvider = "prometheus"
+	CreateAlertSourceRequestProviderRunscope     CreateAlertSourceRequestProvider = "runscope"
 	CreateAlertSourceRequestProviderSentry       CreateAlertSourceRequestProvider = "sentry"
 	CreateAlertSourceRequestProviderSns          CreateAlertSourceRequestProvider = "sns"
 )
@@ -730,6 +737,8 @@ func (e CreateAlertSourceRequestProvider) Valid() bool {
 	case CreateAlertSourceRequestProviderPagerduty:
 		return true
 	case CreateAlertSourceRequestProviderPrometheus:
+		return true
+	case CreateAlertSourceRequestProviderRunscope:
 		return true
 	case CreateAlertSourceRequestProviderSentry:
 		return true
@@ -1016,6 +1025,7 @@ const (
 	MaintenanceWindowProviderConditionRuleProvidersOpsgenie     MaintenanceWindowProviderConditionRuleProviders = "opsgenie"
 	MaintenanceWindowProviderConditionRuleProvidersPagerduty    MaintenanceWindowProviderConditionRuleProviders = "pagerduty"
 	MaintenanceWindowProviderConditionRuleProvidersPrometheus   MaintenanceWindowProviderConditionRuleProviders = "prometheus"
+	MaintenanceWindowProviderConditionRuleProvidersRunscope     MaintenanceWindowProviderConditionRuleProviders = "runscope"
 	MaintenanceWindowProviderConditionRuleProvidersSentry       MaintenanceWindowProviderConditionRuleProviders = "sentry"
 	MaintenanceWindowProviderConditionRuleProvidersSns          MaintenanceWindowProviderConditionRuleProviders = "sns"
 )
@@ -1054,6 +1064,8 @@ func (e MaintenanceWindowProviderConditionRuleProviders) Valid() bool {
 	case MaintenanceWindowProviderConditionRuleProvidersPagerduty:
 		return true
 	case MaintenanceWindowProviderConditionRuleProvidersPrometheus:
+		return true
+	case MaintenanceWindowProviderConditionRuleProvidersRunscope:
 		return true
 	case MaintenanceWindowProviderConditionRuleProvidersSentry:
 		return true

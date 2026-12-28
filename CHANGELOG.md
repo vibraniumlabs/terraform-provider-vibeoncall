@@ -1,3 +1,10 @@
+## 0.1.7 (Unreleased)
+
+ENHANCEMENTS:
+
+* resource/vibeoncall_alert_source: Accept `type = "runscope"` for Runscope (BlazeMeter API Monitoring) webhook sources. Upgrade the provider to this version or later to configure Runscope sources.
+* resource/vibeoncall_alert_route, resource/vibeoncall_maintenance_window: Accept `runscope` in provider conditions.
+
 ## 0.1.6 (December 24, 2026)
 
 ENHANCEMENTS:

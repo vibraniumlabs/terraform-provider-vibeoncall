@@ -239,7 +239,7 @@ func TestMaintenanceWindowResourceSourceTypeConditions(t *testing.T) {
   }]
 `, providers))
 	}
-	updated := config(`"cronitor", "datadog", "jira", "pagerduty"`)
+	updated := config(`"cronitor", "datadog", "jira", "pagerduty", "runscope"`)
 
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories(),
@@ -257,7 +257,7 @@ func TestMaintenanceWindowResourceSourceTypeConditions(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(window, plancheck.ResourceActionUpdate)},
 				},
-				Check: api.checkWindowConditions("AND", `[{"type":"provider","rule":{"operator":"one_of","providers":["cronitor","datadog","jira","pagerduty"]}}]`),
+				Check: api.checkWindowConditions("AND", `[{"type":"provider","rule":{"operator":"one_of","providers":["cronitor","datadog","jira","pagerduty","runscope"]}}]`),
 			},
 			{ResourceName: window, ImportState: true, ImportStateVerify: true},
 			{Config: updated, PlanOnly: true},
