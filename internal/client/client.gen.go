@@ -1789,7 +1789,7 @@ type AlertRoutingCountCondition struct {
 // AlertRoutingCountConditionType defines model for AlertRoutingCountCondition.Type.
 type AlertRoutingCountConditionType string
 
-// AlertRoutingDoNothingAction Silence: create the alert without paging anyone. value.closeAfterMs (1 minute to 30 days) also closes the alert once it has had no new occurrence for that long, if it is still open or acknowledged then; each new occurrence pushes the close back.
+// AlertRoutingDoNothingAction Silence: create the alert without paging anyone. value.closeAfterMs (1 minute to 30 days) also closes the alert once nothing new has happened on it for that long, if it is still open or acknowledged then; each new occurrence or acknowledgement pushes the close back.
 type AlertRoutingDoNothingAction struct {
 	Type  AlertRoutingDoNothingActionType `json:"type"`
 	Value *struct {
@@ -1800,12 +1800,13 @@ type AlertRoutingDoNothingAction struct {
 // AlertRoutingDoNothingActionType defines model for AlertRoutingDoNothingAction.Type.
 type AlertRoutingDoNothingActionType string
 
-// AlertRoutingEscalateAction Page the targets. delayMs waits before paging; notificationUrgency overrides the paging urgency.
+// AlertRoutingEscalateAction Page the targets. delayMs waits before paging; notificationUrgency overrides the paging urgency. closeAfterMs (1 minute to 30 days, and at least 5 minutes longer than delayMs) also closes the alert once nothing new has happened on it for that long, even if nobody answered the page. A new occurrence, an acknowledgement or a page by hand starts the wait again; a page still going out or a mute holds the close.
 type AlertRoutingEscalateAction struct {
 	Type  AlertRoutingEscalateActionType `json:"type"`
 	Value struct {
-		DelayMs    *int `json:"delayMs,omitempty"`
-		Escalation []struct {
+		CloseAfterMs *int `json:"closeAfterMs,omitempty"`
+		DelayMs      *int `json:"delayMs,omitempty"`
+		Escalation   []struct {
 			Type AlertRoutingEscalateActionValueEscalationType `json:"type"`
 
 			// Value ID of the escalation policy, schedule or member.
@@ -1829,7 +1830,7 @@ type AlertRoutingFieldCondition struct {
 	Rule struct {
 		ConditionValue string `json:"conditionValue"`
 
-		// FieldPath Dot-path into the payload this rule is evaluated against. Alert routing, enrichment and maintenance-window rules evaluate the incoming payload, where the source's own fields are under `details`; automation rules evaluate the stored alert, where the same fields are under `metadata`. A path that matches nothing makes the rule silently never fire.
+		// FieldPath Dot-path into the payload this rule is evaluated against. Alert routing, enrichment and maintenance-window rules evaluate the incoming payload, where the source's own fields are under `details`; automation rules evaluate the stored alert, where the same fields are under `metadata`. The alert text is `title` and `description` in both. Conditions compare text. For named values (CloudWatch dimensions) name the one you want, as in `details.dimensions.QueueName`. In a list (New Relic impactedEntities) `contains` matches only a whole item, and `exact_match` and `matches_regex` never match, so match part of an item on `title` or `description`. Numbers, true/false and a path that is not there never match, and nothing reports it. `not_contains` is true whenever `contains` is not, so in all these cases it matches every alert.
 		FieldPath       string                                 `json:"fieldPath"`
 		IsCaseSensitive nullable.Nullable[bool]                `json:"isCaseSensitive,omitempty"`
 		Operator        AlertRoutingFieldConditionRuleOperator `json:"operator"`
@@ -2517,7 +2518,7 @@ type MaintenanceWindowFieldCondition struct {
 	Rule struct {
 		ConditionValue string `json:"conditionValue"`
 
-		// FieldPath Dot-path into the payload this rule is evaluated against. Alert routing, enrichment and maintenance-window rules evaluate the incoming payload, where the source's own fields are under `details`; automation rules evaluate the stored alert, where the same fields are under `metadata`. A path that matches nothing makes the rule silently never fire.
+		// FieldPath Dot-path into the payload this rule is evaluated against. Alert routing, enrichment and maintenance-window rules evaluate the incoming payload, where the source's own fields are under `details`; automation rules evaluate the stored alert, where the same fields are under `metadata`. The alert text is `title` and `description` in both. Conditions compare text. For named values (CloudWatch dimensions) name the one you want, as in `details.dimensions.QueueName`. In a list (New Relic impactedEntities) `contains` matches only a whole item, and `exact_match` and `matches_regex` never match, so match part of an item on `title` or `description`. Numbers, true/false and a path that is not there never match, and nothing reports it. `not_contains` is true whenever `contains` is not, so in all these cases it matches every alert.
 		FieldPath       string                                      `json:"fieldPath"`
 		IsCaseSensitive nullable.Nullable[bool]                     `json:"isCaseSensitive,omitempty"`
 		Operator        MaintenanceWindowFieldConditionRuleOperator `json:"operator"`

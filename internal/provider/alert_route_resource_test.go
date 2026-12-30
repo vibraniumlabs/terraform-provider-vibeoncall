@@ -285,6 +285,59 @@ resource "vibeoncall_alert_route" "rc" {
 	})
 }
 
+func TestAlertRouteResourceCloseAfterPaging(t *testing.T) {
+	api, srv := newFakeAPI(t)
+	// A routing set up in the app with a rule that pages after 10 minutes and closes the alert, answered or not.
+	api.seedRouting(7, nil)
+	api.setRoutingRules(7, `[{"name":null,"logicalOperator":"AND","conditions":[],"action":{"type":"ESCALATE","value":`+
+		`{"escalation":[{"type":"user","value":1}],"delayMs":600000,"closeAfterMs":900000}}}]`)
+	pagingRoute := "vibeoncall_alert_route.paging"
+	config := func(closeAfter string) string {
+		return providerConfig(srv.URL) + fmt.Sprintf(`
+resource "vibeoncall_alert_route" "paging" {
+  name  = "Seeded 7"
+  rules = [{
+    escalate = { user_ids = ["1"], delay_seconds = 600 }
+    %s
+  }]
+}
+`, closeAfter)
+	}
+	storedRules := func(closeAfter string) resource.TestCheckFunc {
+		return api.checkRoutingRules(7, `[{"name":null,"logicalOperator":"AND","conditions":[],"action":{"type":"ESCALATE","value":`+
+			`{"escalation":[{"type":"user","value":1}],"delayMs":600000`+closeAfter+`}}}]`)
+	}
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories(),
+		Steps: []resource.TestStep{
+			{
+				Config:             config(`close_after_seconds = 900`),
+				ResourceName:       pagingRoute,
+				ImportState:        true,
+				ImportStateId:      "7",
+				ImportStatePersist: true,
+			},
+			{Config: config(`close_after_seconds = 900`), PlanOnly: true},
+			{
+				Config: config(`close_after_seconds = 86400`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(pagingRoute, "rules.0.close_after_seconds", "86400"),
+					resource.TestCheckNoResourceAttr(pagingRoute, "rules.0.do_nothing"),
+					storedRules(`,"closeAfterMs":86400000`),
+				),
+			},
+			{
+				Config: config(``),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckNoResourceAttr(pagingRoute, "rules.0.close_after_seconds"),
+					storedRules(``),
+				),
+			},
+		},
+	})
+}
+
 func TestAlertRouteResourceRulesChangedInAppAreRestored(t *testing.T) {
 	api, srv := newFakeAPI(t)
 	config := alertRouteConfig(srv.URL, threeRules)
@@ -405,8 +458,8 @@ func TestAlertRouteResourceValidation(t *testing.T) {
 		"count threshold below two":  {`do_nothing = true` + "\n" + `condition_groups = [{ operator = "AND", conditions = [{ count = { threshold = 1, timeframe_seconds = 300 } }] }]`, `must be at least 2`},
 		"two kinds in one condition": {`do_nothing = true` + "\n" + `condition_groups = [{ operator = "AND", conditions = [{ count = { threshold = 2, timeframe_seconds = 300 }, severity = { operator = "equal_to", severity = "SEV1" } }] }]`, `2 attributes specified when one \(and only one\)`},
 		"delay beyond a day":         {`escalate = { user_ids = ["1"], delay_seconds = 86401 }`, `between 60 and 86400`},
-		"close without do_nothing":   {`close_after_seconds = 3600`, `"rules\[0\].do_nothing" must be specified when\s+"rules\[0\].close_after_seconds" is specified`},
-		"close and escalate":         {`close_after_seconds = 3600` + "\n" + `escalate = { user_ids = ["1"] }`, `"rules\[0\].escalate" cannot be specified when\s+"rules\[0\].close_after_seconds" is specified`},
+		"close without an action":    {`close_after_seconds = 3600`, `No attribute specified when one \(and only one\)`},
+		"close too soon after delay": {`close_after_seconds = 899` + "\n" + `escalate = { user_ids = ["1"], delay_seconds = 600 }`, `at least 300 seconds longer than\s+escalate.delay_seconds`},
 		"close under a minute":       {`do_nothing = true` + "\n" + `close_after_seconds = 59`, `between 60 and 2592000`},
 		"close beyond 30 days":       {`do_nothing = true` + "\n" + `close_after_seconds = 2592001`, `between 60 and 2592000`},
 		"timeframe under a minute":   {`do_nothing = true` + "\n" + `condition_groups = [{ operator = "AND", conditions = [{ count = { threshold = 2, timeframe_seconds = 59 } }] }]`, `must be at least 60`},

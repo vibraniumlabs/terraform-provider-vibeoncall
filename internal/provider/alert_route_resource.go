@@ -86,9 +86,9 @@ type routeActionJSON struct {
 	Value *actionValueJSON `json:"value,omitempty"`
 }
 
-// actionValueJSON is the value of an ESCALATE or a DO_NOTHING action. ESCALATE uses Escalation,
-// NotificationUrgency and DelayMs (the wait before paging); DO_NOTHING uses only CloseAfterMs, how
-// long the alert may go without a new occurrence before it is closed.
+// actionValueJSON is the value of an ESCALATE or a DO_NOTHING action. Escalation,
+// NotificationUrgency and DelayMs (the wait before paging) belong to ESCALATE. CloseAfterMs, how long
+// nothing new may happen on the alert before it is closed, is on either.
 type actionValueJSON struct {
 	Escalation          []escalationTargetJSON `json:"escalation,omitempty"`
 	NotificationUrgency *string                `json:"notificationUrgency,omitempty"`
@@ -106,8 +106,12 @@ type countRuleJSON struct {
 	Timeframe      int64 `json:"timeframe"`
 }
 
-// closeAfterMaxSeconds is the API's ceiling for a DO_NOTHING action's closeAfterMs: 30 days.
+// closeAfterMaxSeconds is the API's ceiling for closeAfterMs: 30 days.
 const closeAfterMaxSeconds = 30 * 24 * 60 * 60
+
+// closeAfterPageMarginSeconds is how much longer than delay_seconds the API requires closeAfterMs to
+// be, so the page goes out before the alert closes.
+const closeAfterPageMarginSeconds = 5 * 60
 
 const (
 	actionEscalate  = "ESCALATE"
@@ -229,12 +233,11 @@ func (r *AlertRouteResource) Schema(ctx context.Context, req resource.SchemaRequ
 							Validators:          []validator.Bool{mustBeTrue{}},
 						},
 						"close_after_seconds": schema.Int64Attribute{
-							MarkdownDescription: "With `do_nothing = true`, also close a matching alert once it has had no new occurrence for this many seconds, from 60 to 2592000 (30 days), if it is still open or acknowledged then. Each new occurrence starts the wait again. Not allowed with a `count` condition, which only matches repeats.",
+							MarkdownDescription: "Also close a matching alert once nothing new has happened on it for this many seconds, from 60 to 2592000 (30 days), if it is still open or acknowledged then. A new occurrence, an acknowledgement or another page starts the wait again. **With `escalate`, this also closes alerts that nobody has acknowledged**; an occurrence after the close opens a new alert and pages again. With `delay_seconds`, it must be at least 300 seconds longer than that delay. Not allowed with a `count` condition, which only matches repeats.",
 							Optional:            true,
 							Validators: []validator.Int64{
 								int64validator.Between(60, closeAfterMaxSeconds),
-								int64validator.AlsoRequires(path.MatchRelative().AtParent().AtName("do_nothing")),
-								int64validator.ConflictsWith(path.MatchRelative().AtParent().AtName("escalate")),
+								closesAfterPaging{},
 							},
 						},
 					},
@@ -253,6 +256,28 @@ func (v mustBeTrue) MarkdownDescription(ctx context.Context) string { return v.D
 func (v mustBeTrue) ValidateBool(ctx context.Context, req validator.BoolRequest, resp *validator.BoolResponse) {
 	if !req.ConfigValue.IsNull() && !req.ConfigValue.IsUnknown() && !req.ConfigValue.ValueBool() {
 		resp.Diagnostics.AddAttributeError(req.Path, "Invalid Attribute Value", "do_nothing must be true when set. Use escalate to page someone instead.")
+	}
+}
+
+type closesAfterPaging struct{}
+
+func (closesAfterPaging) Description(context.Context) string {
+	return fmt.Sprintf("must be at least %d seconds longer than escalate.delay_seconds", closeAfterPageMarginSeconds)
+}
+
+func (v closesAfterPaging) MarkdownDescription(ctx context.Context) string { return v.Description(ctx) }
+
+func (v closesAfterPaging) ValidateInt64(ctx context.Context, req validator.Int64Request, resp *validator.Int64Response) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+		return
+	}
+	var delay types.Int64
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, req.Path.ParentPath().AtName("escalate").AtName("delay_seconds"), &delay)...)
+	if delay.IsNull() || delay.IsUnknown() {
+		return
+	}
+	if req.ConfigValue.ValueInt64() < delay.ValueInt64()+closeAfterPageMarginSeconds {
+		resp.Diagnostics.AddAttributeError(req.Path, "Alert closes before the page goes out", "close_after_seconds "+v.Description(ctx)+".")
 	}
 }
 
@@ -445,18 +470,22 @@ func alertRouteRulesToAPI(rules []alertRouteRuleModel) ([]client.AlertRoutingRul
 		if conditions == nil {
 			conditions, operator = []json.RawMessage{}, logicalAND
 		}
+		var closeAfterMs *int64
+		if !rule.CloseAfter.IsNull() {
+			ms := rule.CloseAfter.ValueInt64() * millisecondsPerSecond
+			closeAfterMs = &ms
+		}
 		r := routeRuleJSON{
 			Name:            rule.Name.ValueStringPointer(),
 			LogicalOperator: operator,
 			Conditions:      conditions,
 			Action:          routeActionJSON{Type: actionDoNothing},
 		}
-		if !rule.CloseAfter.IsNull() {
-			ms := rule.CloseAfter.ValueInt64() * millisecondsPerSecond
-			r.Action.Value = &actionValueJSON{CloseAfterMs: &ms}
+		if closeAfterMs != nil {
+			r.Action.Value = &actionValueJSON{CloseAfterMs: closeAfterMs}
 		}
 		if e := rule.Escalate; e != nil {
-			value := &actionValueJSON{NotificationUrgency: e.Urgency.ValueStringPointer()}
+			value := &actionValueJSON{NotificationUrgency: e.Urgency.ValueStringPointer(), CloseAfterMs: closeAfterMs}
 			for _, t := range []struct {
 				kind string
 				ids  []types.String
@@ -514,12 +543,12 @@ var errNeverMatchingRule = errors.New("the rule has no conditions joined by OR, 
 
 func alertRouteRuleFromAPI(rule routeRuleJSON) (alertRouteRuleModel, error) {
 	m := alertRouteRuleModel{Name: types.StringPointerValue(rule.Name), DoNothing: types.BoolNull(), CloseAfter: types.Int64Null()}
+	if v := rule.Action.Value; v != nil && v.CloseAfterMs != nil {
+		m.CloseAfter = types.Int64Value(secondsFromMs(*v.CloseAfterMs))
+	}
 	switch rule.Action.Type {
 	case actionDoNothing:
 		m.DoNothing = types.BoolValue(true)
-		if v := rule.Action.Value; v != nil && v.CloseAfterMs != nil {
-			m.CloseAfter = types.Int64Value(secondsFromMs(*v.CloseAfterMs))
-		}
 	case actionEscalate:
 		e := &escalateActionModel{Urgency: types.StringNull(), DelaySeconds: types.Int64Null()}
 		if v := rule.Action.Value; v != nil {

@@ -14,8 +14,8 @@ resource "vibeoncall_alert_route" "payments" {
       do_nothing = true
     },
     {
-      # Record release-candidate alerts without paging, and close each one once it has
-      # gone a day without a new occurrence.
+      # Record release-candidate alerts without paging, and close each one once nothing
+      # new has happened on it for a day.
       name = "Close quiet release candidates after a day"
       condition_groups = [{
         operator   = "AND"
@@ -55,6 +55,8 @@ resource "vibeoncall_alert_route" "payments" {
         operator   = "AND"
         conditions = [{ provider = { providers = ["jira"] } }]
       }]
+      # Also closes the ones nobody acknowledged, once nothing new has happened for 3 days.
+      close_after_seconds = 259200
       escalate = {
         schedule_ids = [vibeoncall_schedule.payments.id]
         urgency      = "LOW"

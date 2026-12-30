@@ -4,6 +4,13 @@ ENHANCEMENTS:
 
 * resource/vibeoncall_alert_source: Accept `type = "runscope"` for Runscope (BlazeMeter API Monitoring) webhook sources. Upgrade the provider to this version or later to configure Runscope sources.
 * resource/vibeoncall_alert_route, resource/vibeoncall_maintenance_window: Accept `runscope` in provider conditions.
+* resource/vibeoncall_alert_route: Accept `close_after_seconds` on a rule that pages (`escalate`), not only on a `do_nothing` rule. The alert closes once nothing new has happened on it for that long, **even if nobody has acknowledged it**. If the problem comes back after the close, it opens a new alert and pages again. With `delay_seconds`, `close_after_seconds` must be at least 300 seconds longer.
+
+NOTES:
+
+* Sync the bundled OpenAPI specification with ai-server.
+* resource/vibeoncall_alert_route: The wait of `close_after_seconds` now also starts again when someone acknowledges the alert, reopens it or pages someone, not only on a new occurrence. Existing `do_nothing` rules close at the same time as before, or later.
+* resource/vibeoncall_alert_route: Provider versions before 0.1.7 don't know the close delay of a rule that pages. They read the rule without it, with no warning, and the next apply that updates that routing removes the delay. Upgrade every configuration that manages a routing before you give one of its paging rules a close delay, in Terraform or in the app.
 
 ## 0.1.6 (December 24, 2026)
 
