@@ -34,8 +34,8 @@ resource "vibeoncall_alert_route" "payments" {
       do_nothing = true
     },
     {
-      # Record release-candidate alerts without paging, and close each one once it has
-      # gone a day without a new occurrence.
+      # Record release-candidate alerts without paging, and close each one once nothing
+      # new has happened on it for a day.
       name = "Close quiet release candidates after a day"
       condition_groups = [{
         operator   = "AND"
@@ -75,6 +75,8 @@ resource "vibeoncall_alert_route" "payments" {
         operator   = "AND"
         conditions = [{ provider = { providers = ["jira"] } }]
       }]
+      # Also closes the ones nobody acknowledged, once nothing new has happened for 3 days.
+      close_after_seconds = 259200
       escalate = {
         schedule_ids = [vibeoncall_schedule.payments.id]
         urgency      = "LOW"
@@ -119,7 +121,7 @@ Opsgenie spreads what a routing holds across several resources. Each translates 
 | Its `notify` | The rule's `escalate`: `escalation_policy_ids`, `schedule_ids` or `user_ids` |
 | The team's default routing rule | The last rule, without `condition_groups` |
 | `opsgenie_integration_action` with `ignore` | A rule with `do_nothing = true`, placed before the rules that page |
-| An auto-close policy (close matching alerts a set time after their last occurrence) | A rule with `do_nothing = true` and `close_after_seconds`, placed before the rules that page. It pages no one, so put alerts that should also page in a rule of their own |
+| An auto-close policy (close matching alerts a set time after their last occurrence) | `close_after_seconds` on each rule whose alerts the policy closes, whether the rule pages (`escalate`) or not (`do_nothing = true`). An acknowledgement or another page also starts the wait again, not only a new occurrence |
 | `priority` P1 to P5 | `severity` `SEV1` to `SEV5` |
 | `extra-properties` with a `key` | A `field` condition with `field_path = "details.<key>"` |
 
@@ -217,7 +219,7 @@ Opsgenie integration actions that create, close or acknowledge alerts, or rewrit
 
 Optional:
 
-- `close_after_seconds` (Number) With `do_nothing = true`, also close a matching alert once it has had no new occurrence for this many seconds, from 60 to 2592000 (30 days), if it is still open or acknowledged then. Each new occurrence starts the wait again. Not allowed with a `count` condition, which only matches repeats.
+- `close_after_seconds` (Number) Also close a matching alert once nothing new has happened on it for this many seconds, from 60 to 2592000 (30 days), if it is still open or acknowledged then. A new occurrence, an acknowledgement or another page starts the wait again. **With `escalate`, this also closes alerts that nobody has acknowledged**; an occurrence after the close opens a new alert and pages again. With `delay_seconds`, it must be at least 300 seconds longer than that delay. Not allowed with a `count` condition, which only matches repeats.
 - `condition_groups` (Attributes List) Which alerts the rule matches. An alert matches when it matches any group. Omit on the last rule to match every alert that no earlier rule matched. (see [below for nested schema](#nestedatt--rules--condition_groups))
 - `do_nothing` (Boolean) Set to `true` to create the alert without paging anyone.
 - `escalate` (Attributes) Page the targets. Set at least one of `escalation_policy_ids`, `schedule_ids` or `user_ids`. (see [below for nested schema](#nestedatt--rules--escalate))
