@@ -97,6 +97,10 @@ resource "vibeoncall_alert_source" "grafana" {
 
 # Without drop_condition_groups, Terraform leaves the source's filter as it is,
 # including one set in the app. Removing it after Terraform set it clears it.
+# After importing a source, copy its filter into the configuration, or the
+# next apply clears it.
+# A field that is missing from an event matches not_contains, so a filter on
+# not_contains drops every event without that field.
 
 # Configure this source's webhook_url in Jira Cloud's webhook settings.
 resource "vibeoncall_alert_source" "jira" {
@@ -134,7 +138,7 @@ resource "vibeoncall_alert_source" "pagerduty" {
 
 - `alert_routing_id` (String) Numeric ID of the alert routing that handles alerts arriving on this source. It must belong to the same team as the source, or be organization-level for an organization-level source.
 - `deduplication` (String) Email sources only. Omit or set null for the provider default (`{{subject}}`); an empty string disables matching. Custom templates allow literal text and `{{subject}}`, `{{sender}}`, `{{body}}` variables. Templates and populated keys are limited to 500 characters. Matching stays within this source. Missing values become empty text; an empty result creates a separate alert. Removing a configured value restores the default. Identical first 500 characters or different templates that populate to the same text can match.
-- `drop_condition_groups` (Attributes List) Incoming events that match any group are dropped before they become alerts: they create no alert, page no one and do not count as a repeat of an open alert. Acknowledgements, closes and resolves for alerts that already exist are never dropped. Omit to leave the source's filter as it is, including one set in the app; removing the argument after Terraform has set it clears the filter. Applies to events that arrive afterwards. (see [below for nested schema](#nestedatt--drop_condition_groups))
+- `drop_condition_groups` (Attributes List) Incoming events that match any group are dropped before they become alerts: they create no alert, page no one and do not count as a repeat of an open alert. Acknowledgements, closes and resolves for alerts that already exist are never dropped. Omit to leave the source's filter as it is, including one set in the app; removing the argument after Terraform has set it clears the filter. Importing a source reads its filter, so copy the filter into the configuration after an import, or the next apply clears it. Applies to events that arrive afterwards. (see [below for nested schema](#nestedatt--drop_condition_groups))
 - `enabled` (Boolean) Whether the source accepts alerts. A disabled source rejects what arrives on it. Defaults to `true`.
 - `team_id` (String) Numeric ID of the team the source belongs to. Omit for an organization-level source. Changing it replaces the source, which gives it a new webhook URL.
 - `title_from` (String) What titles the alerts created from this source. `summary`, on `prometheus` and `grafana` sources, titles an alert by its `summary` annotation when it has one, and the alert's description stops reading that annotation. An empty string uses the default title for the source's `type`. Omit or set null to leave the setting as it is, including a value chosen in the app; removing a configured value does not reset it, so set an empty string for that. Applies to alerts created afterwards; existing alerts keep their title. The API decides which values a `type` accepts and may add more.
@@ -167,7 +171,7 @@ Optional:
 
 Required:
 
-- `field_path` (String) Dot-path into the incoming payload. The alert source's own fields are under `details`, for example `details.env`. A path that matches nothing never matches.
+- `field_path` (String) Dot-path into the incoming payload. The alert source's own fields are under `details`, for example `details.env`. A path that matches nothing never matches, except with `not_contains`, which matches it: `not_contains` matches whenever `contains` does not.
 - `operator` (String) One of `contains`, `exact_match`, `not_contains`, `matches_regex`.
 - `value` (String) Value to compare against, or the regular expression for `matches_regex`.
 

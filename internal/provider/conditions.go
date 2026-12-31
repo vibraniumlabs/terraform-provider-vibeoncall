@@ -132,7 +132,7 @@ func conditionAttributes() map[string]schema.SingleNestedAttribute {
 			Optional:            true,
 			Attributes: map[string]schema.Attribute{
 				"field_path": schema.StringAttribute{
-					MarkdownDescription: "Dot-path into the incoming payload. The alert source's own fields are under `details`, for example `details.env`. A path that matches nothing never matches.",
+					MarkdownDescription: "Dot-path into the incoming payload. The alert source's own fields are under `details`, for example `details.env`. A path that matches nothing never matches, except with `not_contains`, which matches it: `not_contains` matches whenever `contains` does not.",
 					Required:            true,
 					Validators:          []validator.String{stringvalidator.LengthAtLeast(1)},
 				},

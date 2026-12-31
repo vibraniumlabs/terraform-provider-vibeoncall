@@ -73,6 +73,10 @@ resource "vibeoncall_alert_source" "grafana" {
 
 # Without drop_condition_groups, Terraform leaves the source's filter as it is,
 # including one set in the app. Removing it after Terraform set it clears it.
+# After importing a source, copy its filter into the configuration, or the
+# next apply clears it.
+# A field that is missing from an event matches not_contains, so a filter on
+# not_contains drops every event without that field.
 
 # Configure this source's webhook_url in Jira Cloud's webhook settings.
 resource "vibeoncall_alert_source" "jira" {

@@ -696,3 +696,57 @@ func TestAlertSourceResourceRejectsInvalidDropConditionGroups(t *testing.T) {
 		})
 	}
 }
+
+// The filter can come from a variable, or depend on another resource, both of
+// which are unknown while Terraform validates the configuration.
+func TestAlertSourceResourceDropConditionGroupsFromVariable(t *testing.T) {
+	api, srv := newFakeAPI(t)
+	config := providerConfig(srv.URL) + `
+variable "drop_condition_groups" {
+  type = list(object({
+    operator = string
+    conditions = list(object({
+      severity = optional(object({ operator = string, severity = string }))
+      field    = optional(object({ field_path = string, operator = string, value = string, case_sensitive = optional(bool) }))
+    }))
+  }))
+  default = [{
+    operator = "AND"
+    conditions = [
+      { severity = { operator = "less_than_or_equal", severity = "SEV4" } },
+      { field = { field_path = "details.env", operator = "exact_match", value = "staging", case_sensitive = true } },
+    ]
+  }]
+}
+
+resource "vibeoncall_team" "payments" {
+  name = "Payments"
+}
+
+resource "vibeoncall_alert_source" "source" {
+  name                  = "Datadog"
+  type                  = "datadog"
+  drop_condition_groups = var.drop_condition_groups
+}
+
+resource "vibeoncall_alert_source" "team" {
+  name = "Datadog team"
+  type = "datadog"
+  drop_condition_groups = [{
+    operator   = "AND"
+    conditions = [{ field = { field_path = "details.team", operator = "exact_match", value = vibeoncall_team.payments.id } }]
+  }]
+}
+`
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories(),
+		CheckDestroy:             api.checkNothingLeft,
+		Steps: []resource.TestStep{
+			{Config: config, Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr("vibeoncall_alert_source.source", "drop_condition_groups.0.conditions.1.field.value", "staging"),
+				resource.TestCheckResourceAttr("vibeoncall_alert_source.team", "drop_condition_groups.0.conditions.0.field.value", "1"),
+			)},
+			{Config: config, ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}}},
+		},
+	})
+}

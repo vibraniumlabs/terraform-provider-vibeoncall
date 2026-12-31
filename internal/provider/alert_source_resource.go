@@ -328,6 +328,7 @@ func dropConditionGroupsAttribute() schema.ListNestedAttribute {
 	return conditionGroupsAttribute("Incoming events that match any group are dropped before they become alerts: they create no alert, page no one and do not count as a repeat of an open alert. "+
 		"Acknowledgements, closes and resolves for alerts that already exist are never dropped. "+
 		"Omit to leave the source's filter as it is, including one set in the app; removing the argument after Terraform has set it clears the filter. "+
+		"Importing a source reads its filter, so copy the filter into the configuration after an import, or the next apply clears it. "+
 		"Applies to events that arrive afterwards.", kinds)
 }
 
@@ -401,12 +402,15 @@ func titleFromRequest(configured types.String) nullable.Nullable[client.AlertSou
 }
 
 func (r *AlertSourceResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
-	var configuration AlertSourceResourceModel
-	resp.Diagnostics.Append(req.Config.Get(ctx, &configuration)...)
-	if resp.Diagnostics.HasError() || configuration.Deduplication.IsNull() || configuration.Deduplication.IsUnknown() {
+	// Read only what the check needs: the rest of the configuration, such as a
+	// drop filter from a variable, can still be unknown here.
+	var deduplication, sourceType types.String
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("deduplication"), &deduplication)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("type"), &sourceType)...)
+	if resp.Diagnostics.HasError() || deduplication.IsNull() || deduplication.IsUnknown() {
 		return
 	}
-	if !configuration.Type.IsUnknown() && configuration.Type.ValueString() != "email" {
+	if !sourceType.IsUnknown() && sourceType.ValueString() != "email" {
 		resp.Diagnostics.AddAttributeError(path.Root("deduplication"), "Unsupported deduplication", "Configurable deduplication is available for email sources only.")
 		return
 	}
