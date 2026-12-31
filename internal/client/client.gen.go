@@ -555,6 +555,138 @@ func (e AlertSourceProvider) Valid() bool {
 	}
 }
 
+// Defines values for AlertSourceDropFilterLogicalOperator.
+const (
+	AlertSourceDropFilterLogicalOperatorAND AlertSourceDropFilterLogicalOperator = "AND"
+	AlertSourceDropFilterLogicalOperatorOR  AlertSourceDropFilterLogicalOperator = "OR"
+)
+
+// Valid indicates whether the value is a known member of the AlertSourceDropFilterLogicalOperator enum.
+func (e AlertSourceDropFilterLogicalOperator) Valid() bool {
+	switch e {
+	case AlertSourceDropFilterLogicalOperatorAND:
+		return true
+	case AlertSourceDropFilterLogicalOperatorOR:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AlertSourceDropFilterCondition2Operator.
+const (
+	AlertSourceDropFilterCondition2OperatorAND AlertSourceDropFilterCondition2Operator = "AND"
+	AlertSourceDropFilterCondition2OperatorOR  AlertSourceDropFilterCondition2Operator = "OR"
+)
+
+// Valid indicates whether the value is a known member of the AlertSourceDropFilterCondition2Operator enum.
+func (e AlertSourceDropFilterCondition2Operator) Valid() bool {
+	switch e {
+	case AlertSourceDropFilterCondition2OperatorAND:
+		return true
+	case AlertSourceDropFilterCondition2OperatorOR:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AlertSourceDropFilterCondition2Type.
+const (
+	AlertSourceDropFilterCondition2TypeGroup AlertSourceDropFilterCondition2Type = "group"
+)
+
+// Valid indicates whether the value is a known member of the AlertSourceDropFilterCondition2Type enum.
+func (e AlertSourceDropFilterCondition2Type) Valid() bool {
+	switch e {
+	case AlertSourceDropFilterCondition2TypeGroup:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AlertSourceDropFilterFieldConditionRuleOperator.
+const (
+	AlertSourceDropFilterFieldConditionRuleOperatorContains     AlertSourceDropFilterFieldConditionRuleOperator = "contains"
+	AlertSourceDropFilterFieldConditionRuleOperatorExactMatch   AlertSourceDropFilterFieldConditionRuleOperator = "exact_match"
+	AlertSourceDropFilterFieldConditionRuleOperatorMatchesRegex AlertSourceDropFilterFieldConditionRuleOperator = "matches_regex"
+	AlertSourceDropFilterFieldConditionRuleOperatorNotContains  AlertSourceDropFilterFieldConditionRuleOperator = "not_contains"
+)
+
+// Valid indicates whether the value is a known member of the AlertSourceDropFilterFieldConditionRuleOperator enum.
+func (e AlertSourceDropFilterFieldConditionRuleOperator) Valid() bool {
+	switch e {
+	case AlertSourceDropFilterFieldConditionRuleOperatorContains:
+		return true
+	case AlertSourceDropFilterFieldConditionRuleOperatorExactMatch:
+		return true
+	case AlertSourceDropFilterFieldConditionRuleOperatorMatchesRegex:
+		return true
+	case AlertSourceDropFilterFieldConditionRuleOperatorNotContains:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AlertSourceDropFilterFieldConditionType.
+const (
+	AlertSourceDropFilterFieldConditionTypeField AlertSourceDropFilterFieldConditionType = "field"
+)
+
+// Valid indicates whether the value is a known member of the AlertSourceDropFilterFieldConditionType enum.
+func (e AlertSourceDropFilterFieldConditionType) Valid() bool {
+	switch e {
+	case AlertSourceDropFilterFieldConditionTypeField:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AlertSourceDropFilterSeverityConditionRuleOperator.
+const (
+	AlertSourceDropFilterSeverityConditionRuleOperatorEqualTo            AlertSourceDropFilterSeverityConditionRuleOperator = "equal_to"
+	AlertSourceDropFilterSeverityConditionRuleOperatorGreaterThan        AlertSourceDropFilterSeverityConditionRuleOperator = "greater_than"
+	AlertSourceDropFilterSeverityConditionRuleOperatorGreaterThanOrEqual AlertSourceDropFilterSeverityConditionRuleOperator = "greater_than_or_equal"
+	AlertSourceDropFilterSeverityConditionRuleOperatorLessThan           AlertSourceDropFilterSeverityConditionRuleOperator = "less_than"
+	AlertSourceDropFilterSeverityConditionRuleOperatorLessThanOrEqual    AlertSourceDropFilterSeverityConditionRuleOperator = "less_than_or_equal"
+)
+
+// Valid indicates whether the value is a known member of the AlertSourceDropFilterSeverityConditionRuleOperator enum.
+func (e AlertSourceDropFilterSeverityConditionRuleOperator) Valid() bool {
+	switch e {
+	case AlertSourceDropFilterSeverityConditionRuleOperatorEqualTo:
+		return true
+	case AlertSourceDropFilterSeverityConditionRuleOperatorGreaterThan:
+		return true
+	case AlertSourceDropFilterSeverityConditionRuleOperatorGreaterThanOrEqual:
+		return true
+	case AlertSourceDropFilterSeverityConditionRuleOperatorLessThan:
+		return true
+	case AlertSourceDropFilterSeverityConditionRuleOperatorLessThanOrEqual:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AlertSourceDropFilterSeverityConditionType.
+const (
+	AlertSourceDropFilterSeverityConditionTypeSeverity AlertSourceDropFilterSeverityConditionType = "severity"
+)
+
+// Valid indicates whether the value is a known member of the AlertSourceDropFilterSeverityConditionType enum.
+func (e AlertSourceDropFilterSeverityConditionType) Valid() bool {
+	switch e {
+	case AlertSourceDropFilterSeverityConditionTypeSeverity:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AlertSummaryCanonicalSeverity.
 const (
 	AlertSummaryCanonicalSeveritySEV0   AlertSummaryCanonicalSeverity = "SEV0"
@@ -1972,6 +2104,9 @@ type AlertSource struct {
 	// Deduplication Null uses the provider default; an empty string disables matching. Omission preserves the setting on update.
 	Deduplication nullable.Nullable[AlertSourceDeduplication] `json:"deduplication"`
 
+	// DropFilter Null drops nothing. Omission preserves the setting on update.
+	DropFilter nullable.Nullable[AlertSourceDropFilter] `json:"dropFilter"`
+
 	// EmailAddress The inbound address of an email source; null otherwise.
 	EmailAddress nullable.Nullable[string] `json:"emailAddress"`
 	Id           int                       `json:"id"`
@@ -1999,6 +2134,76 @@ type AlertSourceProvider string
 
 // AlertSourceDeduplication Email sources only. Null uses the provider default ({{subject}}); an empty string disables matching. Templates support {{subject}}, {{sender}} and {{body}}. Template and populated key are limited to 500 characters. Matching is scoped to this source. Omit on create for the default; omit on update to preserve the setting.
 type AlertSourceDeduplication = string
+
+// AlertSourceDropFilter Incoming events that match these conditions are dropped before they become alerts: they create no alert, page no one and are not counted as a repeat of an open alert, including a repeat that would have kept a "close after quiet" from closing it. The filter applies to every event that would create an alert or repeat an open one. An acknowledge, close or resolve for an existing alert is not filtered, so alerts open before the filter can still be closed by their source; one for an event the filter dropped is ignored, unless another open alert has the same dedup key. An acknowledge that creates its alert when none is open (a Jira issue reopened) is filtered like a new event: if it does not match, it creates an alert. Conditions are severity and field conditions in the alert routing condition format; at least one is required, and a field condition needs a non-empty value. The conditions are either all leaf conditions joined by logicalOperator, or all groups joined by OR, each group a list of leaf conditions with its own operator. A field condition reads a dot-path in the payload (source fields live under `details`). On a list such as tags, `contains` matches a whole element only. Omit on create for no filter; omit on update to preserve it.
+type AlertSourceDropFilter struct {
+	Conditions []AlertSourceDropFilterCondition `json:"conditions"`
+
+	// LogicalOperator How the top-level conditions combine.
+	LogicalOperator AlertSourceDropFilterLogicalOperator `json:"logicalOperator"`
+}
+
+// AlertSourceDropFilterLogicalOperator How the top-level conditions combine.
+type AlertSourceDropFilterLogicalOperator string
+
+// AlertSourceDropFilterCondition A leaf condition, or a group of leaf conditions. Groups do not nest.
+type AlertSourceDropFilterCondition struct {
+	union json.RawMessage
+}
+
+// AlertSourceDropFilterCondition2 defines model for AlertSourceDropFilterCondition.2.
+type AlertSourceDropFilterCondition2 struct {
+	Conditions []AlertSourceDropFilterLeafCondition `json:"conditions"`
+
+	// Operator How the conditions inside this group combine.
+	Operator AlertSourceDropFilterCondition2Operator `json:"operator"`
+	Type     AlertSourceDropFilterCondition2Type     `json:"type"`
+}
+
+// AlertSourceDropFilterCondition2Operator How the conditions inside this group combine.
+type AlertSourceDropFilterCondition2Operator string
+
+// AlertSourceDropFilterCondition2Type defines model for AlertSourceDropFilterCondition.2.Type.
+type AlertSourceDropFilterCondition2Type string
+
+// AlertSourceDropFilterFieldCondition defines model for AlertSourceDropFilterFieldCondition.
+type AlertSourceDropFilterFieldCondition struct {
+	Rule struct {
+		ConditionValue string `json:"conditionValue"`
+
+		// FieldPath Dot-path into the payload this rule is evaluated against. Alert routing, enrichment and maintenance-window rules evaluate the incoming payload, where the source's own fields are under `details`; automation rules evaluate the stored alert, where the same fields are under `metadata`. The alert text is `title` and `description` in both. Conditions compare text. For named values (CloudWatch dimensions) name the one you want, as in `details.dimensions.QueueName`. In a list (New Relic impactedEntities) `contains` matches only a whole item, and `exact_match` and `matches_regex` never match, so match part of an item on `title` or `description`. Numbers, true/false and a path that is not there never match, and nothing reports it. `not_contains` is true whenever `contains` is not, so in all these cases it matches every alert.
+		FieldPath       string                                          `json:"fieldPath"`
+		IsCaseSensitive nullable.Nullable[bool]                         `json:"isCaseSensitive,omitempty"`
+		Operator        AlertSourceDropFilterFieldConditionRuleOperator `json:"operator"`
+	} `json:"rule"`
+	Type AlertSourceDropFilterFieldConditionType `json:"type"`
+}
+
+// AlertSourceDropFilterFieldConditionRuleOperator defines model for AlertSourceDropFilterFieldCondition.Rule.Operator.
+type AlertSourceDropFilterFieldConditionRuleOperator string
+
+// AlertSourceDropFilterFieldConditionType defines model for AlertSourceDropFilterFieldCondition.Type.
+type AlertSourceDropFilterFieldConditionType string
+
+// AlertSourceDropFilterLeafCondition defines model for AlertSourceDropFilterLeafCondition.
+type AlertSourceDropFilterLeafCondition struct {
+	union json.RawMessage
+}
+
+// AlertSourceDropFilterSeverityCondition rule.severity accepts the canonical SEV0-SEV5 or SIGNAL, or an alias such as P1 or critical.
+type AlertSourceDropFilterSeverityCondition struct {
+	Rule struct {
+		Operator AlertSourceDropFilterSeverityConditionRuleOperator `json:"operator"`
+		Severity string                                             `json:"severity"`
+	} `json:"rule"`
+	Type AlertSourceDropFilterSeverityConditionType `json:"type"`
+}
+
+// AlertSourceDropFilterSeverityConditionRuleOperator defines model for AlertSourceDropFilterSeverityCondition.Rule.Operator.
+type AlertSourceDropFilterSeverityConditionRuleOperator string
+
+// AlertSourceDropFilterSeverityConditionType defines model for AlertSourceDropFilterSeverityCondition.Type.
+type AlertSourceDropFilterSeverityConditionType string
 
 // AlertSourceListResponse defines model for AlertSourceListResponse.
 type AlertSourceListResponse struct {
@@ -2184,6 +2389,9 @@ type CreateAlertSourceRequest struct {
 
 	// Deduplication Null uses the provider default; an empty string disables matching. Omission preserves the setting on update.
 	Deduplication nullable.Nullable[AlertSourceDeduplication] `json:"deduplication,omitempty"`
+
+	// DropFilter Null drops nothing. Omission preserves the setting on update.
+	DropFilter nullable.Nullable[AlertSourceDropFilter] `json:"dropFilter,omitempty"`
 
 	// IsEnabled A source that is off rejects what arrives on it. Defaults to true.
 	IsEnabled *bool `json:"isEnabled,omitempty"`
@@ -3601,8 +3809,11 @@ type UpdateAlertSourceRequest struct {
 
 	// Deduplication Null uses the provider default; an empty string disables matching. Omission preserves the setting on update.
 	Deduplication nullable.Nullable[AlertSourceDeduplication] `json:"deduplication,omitempty"`
-	IsEnabled     *bool                                       `json:"isEnabled,omitempty"`
-	Name          *string                                     `json:"name,omitempty"`
+
+	// DropFilter Null drops nothing. Omission preserves the setting on update.
+	DropFilter nullable.Nullable[AlertSourceDropFilter] `json:"dropFilter,omitempty"`
+	IsEnabled  *bool                                    `json:"isEnabled,omitempty"`
+	Name       *string                                  `json:"name,omitempty"`
 
 	// TitleFrom Null titles alerts the provider's default way. Omission preserves the setting on update.
 	TitleFrom nullable.Nullable[AlertSourceTitleFrom] `json:"titleFrom,omitempty"`
@@ -5286,6 +5497,156 @@ func (t AlertRoutingTimeCondition_Rule_TimeInterval) MarshalJSON() ([]byte, erro
 }
 
 func (t *AlertRoutingTimeCondition_Rule_TimeInterval) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsAlertSourceDropFilterSeverityCondition returns the union data inside the AlertSourceDropFilterCondition as a AlertSourceDropFilterSeverityCondition
+func (t AlertSourceDropFilterCondition) AsAlertSourceDropFilterSeverityCondition() (AlertSourceDropFilterSeverityCondition, error) {
+	var body AlertSourceDropFilterSeverityCondition
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAlertSourceDropFilterSeverityCondition overwrites any union data inside the AlertSourceDropFilterCondition as the provided AlertSourceDropFilterSeverityCondition
+func (t *AlertSourceDropFilterCondition) FromAlertSourceDropFilterSeverityCondition(v AlertSourceDropFilterSeverityCondition) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAlertSourceDropFilterSeverityCondition performs a merge with any union data inside the AlertSourceDropFilterCondition, using the provided AlertSourceDropFilterSeverityCondition
+func (t *AlertSourceDropFilterCondition) MergeAlertSourceDropFilterSeverityCondition(v AlertSourceDropFilterSeverityCondition) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAlertSourceDropFilterFieldCondition returns the union data inside the AlertSourceDropFilterCondition as a AlertSourceDropFilterFieldCondition
+func (t AlertSourceDropFilterCondition) AsAlertSourceDropFilterFieldCondition() (AlertSourceDropFilterFieldCondition, error) {
+	var body AlertSourceDropFilterFieldCondition
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAlertSourceDropFilterFieldCondition overwrites any union data inside the AlertSourceDropFilterCondition as the provided AlertSourceDropFilterFieldCondition
+func (t *AlertSourceDropFilterCondition) FromAlertSourceDropFilterFieldCondition(v AlertSourceDropFilterFieldCondition) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAlertSourceDropFilterFieldCondition performs a merge with any union data inside the AlertSourceDropFilterCondition, using the provided AlertSourceDropFilterFieldCondition
+func (t *AlertSourceDropFilterCondition) MergeAlertSourceDropFilterFieldCondition(v AlertSourceDropFilterFieldCondition) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAlertSourceDropFilterCondition2 returns the union data inside the AlertSourceDropFilterCondition as a AlertSourceDropFilterCondition2
+func (t AlertSourceDropFilterCondition) AsAlertSourceDropFilterCondition2() (AlertSourceDropFilterCondition2, error) {
+	var body AlertSourceDropFilterCondition2
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAlertSourceDropFilterCondition2 overwrites any union data inside the AlertSourceDropFilterCondition as the provided AlertSourceDropFilterCondition2
+func (t *AlertSourceDropFilterCondition) FromAlertSourceDropFilterCondition2(v AlertSourceDropFilterCondition2) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAlertSourceDropFilterCondition2 performs a merge with any union data inside the AlertSourceDropFilterCondition, using the provided AlertSourceDropFilterCondition2
+func (t *AlertSourceDropFilterCondition) MergeAlertSourceDropFilterCondition2(v AlertSourceDropFilterCondition2) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AlertSourceDropFilterCondition) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AlertSourceDropFilterCondition) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsAlertSourceDropFilterSeverityCondition returns the union data inside the AlertSourceDropFilterLeafCondition as a AlertSourceDropFilterSeverityCondition
+func (t AlertSourceDropFilterLeafCondition) AsAlertSourceDropFilterSeverityCondition() (AlertSourceDropFilterSeverityCondition, error) {
+	var body AlertSourceDropFilterSeverityCondition
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAlertSourceDropFilterSeverityCondition overwrites any union data inside the AlertSourceDropFilterLeafCondition as the provided AlertSourceDropFilterSeverityCondition
+func (t *AlertSourceDropFilterLeafCondition) FromAlertSourceDropFilterSeverityCondition(v AlertSourceDropFilterSeverityCondition) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAlertSourceDropFilterSeverityCondition performs a merge with any union data inside the AlertSourceDropFilterLeafCondition, using the provided AlertSourceDropFilterSeverityCondition
+func (t *AlertSourceDropFilterLeafCondition) MergeAlertSourceDropFilterSeverityCondition(v AlertSourceDropFilterSeverityCondition) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAlertSourceDropFilterFieldCondition returns the union data inside the AlertSourceDropFilterLeafCondition as a AlertSourceDropFilterFieldCondition
+func (t AlertSourceDropFilterLeafCondition) AsAlertSourceDropFilterFieldCondition() (AlertSourceDropFilterFieldCondition, error) {
+	var body AlertSourceDropFilterFieldCondition
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAlertSourceDropFilterFieldCondition overwrites any union data inside the AlertSourceDropFilterLeafCondition as the provided AlertSourceDropFilterFieldCondition
+func (t *AlertSourceDropFilterLeafCondition) FromAlertSourceDropFilterFieldCondition(v AlertSourceDropFilterFieldCondition) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAlertSourceDropFilterFieldCondition performs a merge with any union data inside the AlertSourceDropFilterLeafCondition, using the provided AlertSourceDropFilterFieldCondition
+func (t *AlertSourceDropFilterLeafCondition) MergeAlertSourceDropFilterFieldCondition(v AlertSourceDropFilterFieldCondition) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AlertSourceDropFilterLeafCondition) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AlertSourceDropFilterLeafCondition) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

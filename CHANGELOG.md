@@ -3,6 +3,7 @@
 ENHANCEMENTS:
 
 * resource/vibeoncall_alert_source: Accept `type = "runscope"` for Runscope (BlazeMeter API Monitoring) webhook sources. Upgrade the provider to this version or later to configure Runscope sources.
+* resource/vibeoncall_alert_source: Add `drop_condition_groups` to drop incoming events before they become alerts. A dropped event creates no alert, pages no one and doesn't count as a repeat of an open alert. Groups take severity and field conditions, as in alert routing. Acknowledgements, closes and resolves for existing alerts are never dropped. Without the attribute, Terraform leaves the source's filter as it is, including one set in the app; removing it after Terraform set it clears the filter.
 * resource/vibeoncall_alert_route, resource/vibeoncall_maintenance_window: Accept `runscope` in provider conditions.
 * resource/vibeoncall_alert_route: Accept `close_after_seconds` on a rule that pages (`escalate`), not only on a `do_nothing` rule. The alert closes once nothing new has happened on it for that long, **even if nobody has acknowledged it**. If the problem comes back after the close, it opens a new alert and pages again. With `delay_seconds`, `close_after_seconds` must be at least 300 seconds longer.
 

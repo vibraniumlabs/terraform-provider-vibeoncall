@@ -560,3 +560,139 @@ func TestAlertSourceResourceRejectsInvalidTitleFrom(t *testing.T) {
 		})
 	}
 }
+
+const (
+	dropDebugEvents = `
+  drop_condition_groups = [{
+    operator = "AND"
+    conditions = [
+      { severity = { operator = "less_than_or_equal", severity = "SEV4" } },
+      { field = { field_path = "details.env", operator = "exact_match", value = "staging", case_sensitive = true } },
+    ]
+  }]
+`
+	dropDebugEventsJSON = `{"logicalOperator":"AND","conditions":[
+  {"type":"severity","rule":{"operator":"less_than_or_equal","severity":"SEV4"}},
+  {"type":"field","rule":{"fieldPath":"details.env","operator":"exact_match","conditionValue":"staging","isCaseSensitive":true}}]}`
+
+	dropTwoGroups = `
+  drop_condition_groups = [
+    {
+      operator   = "AND"
+      conditions = [{ field = { field_path = "details.env", operator = "exact_match", value = "staging" } }]
+    },
+    {
+      operator = "OR"
+      conditions = [
+        { field = { field_path = "title", operator = "contains", value = "test" } },
+        { severity = { operator = "equal_to", severity = "SIGNAL" } },
+      ]
+    },
+  ]
+`
+	dropTwoGroupsJSON = `{"logicalOperator":"OR","conditions":[
+  {"type":"group","operator":"AND","conditions":[
+    {"type":"field","rule":{"fieldPath":"details.env","operator":"exact_match","conditionValue":"staging"}}]},
+  {"type":"group","operator":"OR","conditions":[
+    {"type":"field","rule":{"fieldPath":"title","operator":"contains","conditionValue":"test"}},
+    {"type":"severity","rule":{"operator":"equal_to","severity":"SIGNAL"}}]}]}`
+
+	dropSetInAppJSON = `{"logicalOperator":"AND","conditions":[{"type":"severity","rule":{"operator":"equal_to","severity":"SEV5"}}]}`
+)
+
+func TestAlertSourceResourceDropConditionGroups(t *testing.T) {
+	api, srv := newFakeAPI(t)
+	const address = "vibeoncall_alert_source.source"
+	config := func(name, setting string) string { return titleFromConfig(srv.URL, name, "datadog", setting) }
+	noChanges := resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}}
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories(),
+		CheckDestroy:             api.checkNothingLeft,
+		Steps: []resource.TestStep{
+			{Config: config("Datadog", dropDebugEvents), Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr(address, "drop_condition_groups.#", "1"),
+				resource.TestCheckResourceAttr(address, "drop_condition_groups.0.conditions.0.severity.severity", "SEV4"),
+				resource.TestCheckResourceAttr(address, "drop_condition_groups.0.conditions.1.field.case_sensitive", "true"),
+				api.checkSourceDropFilter(1, dropDebugEventsJSON, false),
+			)},
+			{Config: config("Datadog", dropDebugEvents), ConfigPlanChecks: noChanges},
+			{ResourceName: address, ImportState: true, ImportStateVerify: true},
+			{Config: config("Datadog", dropTwoGroups), Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr(address, "drop_condition_groups.#", "2"),
+				resource.TestCheckResourceAttr(address, "drop_condition_groups.1.operator", "OR"),
+				api.checkSourceDropFilter(1, dropTwoGroupsJSON, true),
+			)},
+			{Config: config("Datadog", dropTwoGroups), ConfigPlanChecks: noChanges},
+			{ResourceName: address, ImportState: true, ImportStateVerify: true},
+			// A configured filter is restored after the app changes it.
+			{
+				PreConfig: func() { api.setSourceDropFilter(1, dropSetInAppJSON) },
+				Config:    config("Datadog", dropTwoGroups),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate),
+				}},
+				Check: api.checkSourceDropFilter(1, dropTwoGroupsJSON, true),
+			},
+			// Removing the argument clears the filter Terraform set.
+			{Config: config("Datadog", ""), Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckNoResourceAttr(address, "drop_condition_groups.#"),
+				api.checkSourceDropFilter(1, "", true),
+			)},
+			// A filter set in the app is left alone while the configuration does not mention it.
+			{
+				PreConfig:        func() { api.setSourceDropFilter(1, dropSetInAppJSON) },
+				Config:           config("Datadog", ""),
+				ConfigPlanChecks: noChanges,
+			},
+			{Config: config("Datadog alerts", ""), Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckNoResourceAttr(address, "drop_condition_groups.#"),
+				api.checkSourceDropFilter(1, dropSetInAppJSON, false),
+			)},
+		},
+	})
+}
+
+func TestAlertSourceResourceDropFilterClearedInApp(t *testing.T) {
+	api, srv := newFakeAPI(t)
+	config := titleFromConfig(srv.URL, "Datadog", "datadog", dropDebugEvents)
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories(),
+		CheckDestroy:             api.checkNothingLeft,
+		Steps: []resource.TestStep{
+			{Config: config},
+			{
+				PreConfig: func() { api.setSourceDropFilter(1, "") },
+				Config:    config,
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction("vibeoncall_alert_source.source", plancheck.ResourceActionUpdate),
+				}},
+				Check: api.checkSourceDropFilter(1, dropDebugEventsJSON, true),
+			},
+		},
+	})
+}
+
+func TestAlertSourceResourceRejectsInvalidDropConditionGroups(t *testing.T) {
+	_, srv := newFakeAPI(t)
+	for _, tc := range []struct{ name, setting, error string }{
+		{"no groups", `drop_condition_groups = []`, "at least 1"},
+		{"no conditions", `drop_condition_groups = [{ operator = "AND", conditions = [] }]`, "at least 1"},
+		{"empty value", `drop_condition_groups = [{ operator = "AND", conditions = [{ field = { field_path = "title", operator = "contains", value = "" } }] }]`, "at least 1"},
+		{"provider condition", `drop_condition_groups = [{ operator = "AND", conditions = [{ provider = { providers = ["datadog"] } }] }]`, `No attribute specified when one \(and only one\) of`},
+		{"two kinds", `drop_condition_groups = [{ operator = "AND", conditions = [{
+  severity = { operator = "equal_to", severity = "SEV1" }
+  field    = { field_path = "title", operator = "contains", value = "x" }
+}] }]`, `2 attributes specified when one \(and only one\) of`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			resource.UnitTest(t, resource.TestCase{
+				ProtoV6ProviderFactories: protoV6ProviderFactories(),
+				Steps: []resource.TestStep{{
+					Config:      titleFromConfig(srv.URL, "Datadog", "datadog", tc.setting),
+					ExpectError: regexp.MustCompile(tc.error),
+				}},
+			})
+		})
+	}
+}

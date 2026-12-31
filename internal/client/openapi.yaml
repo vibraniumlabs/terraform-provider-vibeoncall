@@ -250,6 +250,116 @@ components:
       minLength: 1
       maxLength: 64
       description: "What titles the alerts created from this source, in place of the provider's default. Prometheus and Grafana sources accept `summary`: an alert that carries a `summary` annotation is titled by it, and its description stops reading that annotation. Other providers accept null only. More values may be added later. Applies to alerts created afterwards; existing alerts keep their title. Omit on create for the default; omit on update to preserve the setting."
+    AlertSourceDropFilter:
+      type: object
+      properties:
+        logicalOperator:
+          type: string
+          enum:
+            - AND
+            - OR
+          description: How the top-level conditions combine.
+        conditions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AlertSourceDropFilterCondition"
+          minItems: 1
+      required:
+        - logicalOperator
+        - conditions
+      additionalProperties: false
+      description: 'Incoming events that match these conditions are dropped before they become alerts: they create no alert, page no one and are not counted as a repeat of an open alert, including a repeat that would have kept a "close after quiet" from closing it. The filter applies to every event that would create an alert or repeat an open one. An acknowledge, close or resolve for an existing alert is not filtered, so alerts open before the filter can still be closed by their source; one for an event the filter dropped is ignored, unless another open alert has the same dedup key. An acknowledge that creates its alert when none is open (a Jira issue reopened) is filtered like a new event: if it does not match, it creates an alert. Conditions are severity and field conditions in the alert routing condition format; at least one is required, and a field condition needs a non-empty value. The conditions are either all leaf conditions joined by logicalOperator, or all groups joined by OR, each group a list of leaf conditions with its own operator. A field condition reads a dot-path in the payload (source fields live under `details`). On a list such as tags, `contains` matches a whole element only. Omit on create for no filter; omit on update to preserve it.'
+    AlertSourceDropFilterCondition:
+      anyOf:
+        - $ref: "#/components/schemas/AlertSourceDropFilterSeverityCondition"
+        - $ref: "#/components/schemas/AlertSourceDropFilterFieldCondition"
+        - type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - group
+            operator:
+              type: string
+              enum:
+                - AND
+                - OR
+              description: How the conditions inside this group combine.
+            conditions:
+              type: array
+              items:
+                $ref: "#/components/schemas/AlertSourceDropFilterLeafCondition"
+              minItems: 1
+          required:
+            - type
+            - operator
+            - conditions
+      description: A leaf condition, or a group of leaf conditions. Groups do not nest.
+    AlertSourceDropFilterSeverityCondition:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - severity
+        rule:
+          type: object
+          properties:
+            operator:
+              type: string
+              enum:
+                - equal_to
+                - less_than
+                - greater_than
+                - less_than_or_equal
+                - greater_than_or_equal
+            severity:
+              type: string
+          required:
+            - operator
+            - severity
+      required:
+        - type
+        - rule
+      description: rule.severity accepts the canonical SEV0-SEV5 or SIGNAL, or an alias such as P1 or critical.
+    AlertSourceDropFilterFieldCondition:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - field
+        rule:
+          type: object
+          properties:
+            fieldPath:
+              type: string
+              minLength: 1
+              description: Dot-path into the payload this rule is evaluated against. Alert routing, enrichment and maintenance-window rules evaluate the incoming payload, where the source's own fields are under `details`; automation rules evaluate the stored alert, where the same fields are under `metadata`. The alert text is `title` and `description` in both. Conditions compare text. For named values (CloudWatch dimensions) name the one you want, as in `details.dimensions.QueueName`. In a list (New Relic impactedEntities) `contains` matches only a whole item, and `exact_match` and `matches_regex` never match, so match part of an item on `title` or `description`. Numbers, true/false and a path that is not there never match, and nothing reports it. `not_contains` is true whenever `contains` is not, so in all these cases it matches every alert.
+            operator:
+              type: string
+              enum:
+                - contains
+                - exact_match
+                - not_contains
+                - matches_regex
+            conditionValue:
+              type: string
+            isCaseSensitive:
+              type:
+                - boolean
+                - "null"
+          required:
+            - fieldPath
+            - operator
+            - conditionValue
+      required:
+        - type
+        - rule
+    AlertSourceDropFilterLeafCondition:
+      anyOf:
+        - $ref: "#/components/schemas/AlertSourceDropFilterSeverityCondition"
+        - $ref: "#/components/schemas/AlertSourceDropFilterFieldCondition"
     TeamsListResponse:
       type: object
       properties:
@@ -2060,12 +2170,12 @@ components:
         id:
           type: string
           minLength: 1
-        name: &a5
+        name: &a6
           type: string
-        definitionId: &a6
+        definitionId: &a7
           type: string
           format: uuid
-        value: &a7
+        value: &a8
           type:
             - string
             - boolean
@@ -4306,6 +4416,11 @@ components:
           anyOf: &a4
             - $ref: "#/components/schemas/AlertSourceTitleFrom"
             - type: "null"
+        dropFilter:
+          description: Null drops nothing. Omission preserves the setting on update.
+          anyOf: &a5
+            - $ref: "#/components/schemas/AlertSourceDropFilter"
+            - type: "null"
         isEnabled:
           type: boolean
         writeBack:
@@ -4342,6 +4457,7 @@ components:
         - alertRoutingId
         - deduplication
         - titleFrom
+        - dropFilter
         - isEnabled
         - writeBack
         - webhookUrl
@@ -4391,6 +4507,9 @@ components:
         titleFrom:
           description: Null titles alerts the provider's default way. Omission preserves the setting on update.
           anyOf: *a4
+        dropFilter:
+          description: Null drops nothing. Omission preserves the setting on update.
+          anyOf: *a5
         alertRoutingId:
           type:
             - integer
@@ -4417,6 +4536,9 @@ components:
         titleFrom:
           description: Null titles alerts the provider's default way. Omission preserves the setting on update.
           anyOf: *a4
+        dropFilter:
+          description: Null drops nothing. Omission preserves the setting on update.
+          anyOf: *a5
         alertRoutingId:
           type:
             - integer
@@ -7603,15 +7725,15 @@ paths:
                   default: true
                 customFields:
                   type: array
-                  items: &a10
+                  items: &a11
                     type: object
                     additionalProperties: false
                     required:
                       - value
                     properties:
-                      name: *a5
-                      definitionId: *a6
-                      value: *a7
+                      name: *a6
+                      definitionId: *a7
+                      value: *a8
                     anyOf:
                       - required:
                           - name
@@ -8280,7 +8402,7 @@ paths:
                           - userId
                   minItems: 1
                   description: Responders to add to or remove from the incident.
-                  example: &a8
+                  example: &a9
                     - type: user
                       userId: 123
                     - type: team
@@ -8383,7 +8505,7 @@ paths:
                           - userId
                   minItems: 1
                   description: Responders to add to or remove from the incident.
-                  example: *a8
+                  example: *a9
               required:
                 - responders
               additionalProperties: false
@@ -8458,7 +8580,7 @@ paths:
                   minItems: 1
                   maxItems: 5
                   description: Label names to add or remove (1-5 items, 30 characters max per label).
-                  example: &a9
+                  example: &a10
                     - customer-impacting
                     - checkout
               required:
@@ -8535,7 +8657,7 @@ paths:
                   minItems: 1
                   maxItems: 5
                   description: Label names to add or remove (1-5 items, 30 characters max per label).
-                  example: *a9
+                  example: *a10
               required:
                 - labels
               additionalProperties: false
@@ -8844,7 +8966,7 @@ paths:
               properties:
                 customFields:
                   type: array
-                  items: *a10
+                  items: *a11
                   description: Supply a name and text value for a one-off field, or a definitionId and native value for a catalog field. Use option IDs for selections. Null clears a value.
                   example:
                     - name: region
@@ -9755,7 +9877,7 @@ paths:
                   minItems: 1
                   maxItems: 5
                   description: Label names to add or remove (1-5 items, 30 characters max per label).
-                  example: &a11
+                  example: &a12
                     - OverwriteQuietHours
                     - Critical
               required:
@@ -9831,7 +9953,7 @@ paths:
                   minItems: 1
                   maxItems: 5
                   description: Label names to add or remove (1-5 items, 30 characters max per label).
-                  example: *a11
+                  example: *a12
               required:
                 - labels
       responses:
@@ -11873,7 +11995,7 @@ paths:
       summary: List maintenance templates
       description: "Returns a paginated list of maintenance templates for the API key organization, by name. A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows."
       operationId: listMaintenanceTemplates
-      security: &a12
+      security: &a13
         - ApiKeyAuth: []
       parameters:
         - schema:
@@ -11950,7 +12072,7 @@ paths:
       summary: Create a maintenance template
       description: "A maintenance template saves what a maintenance window applies to: the team scope (a team, or every team when there is none) and the conditions. Create a window from it by sending its ID as templateId to POST /maintenance-windows. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows."
       operationId: createMaintenanceTemplate
-      security: *a12
+      security: *a13
       requestBody:
         content:
           application/json:
@@ -12001,7 +12123,7 @@ paths:
         - Maintenance Templates
       summary: Get a maintenance template
       operationId: getMaintenanceTemplate
-      security: *a12
+      security: *a13
       parameters:
         - schema:
             type: integer
@@ -12057,7 +12179,7 @@ paths:
       summary: Update a maintenance template
       description: "Partial update. A window created from the template gets a copy of its team scope and conditions when it is created. Changing or deleting the template later does not change windows already created from it. Template conditions are limited to what the app's condition editor can show: either a flat list of conditions joined by conditionsLogicalOperator, or a list of groups joined by OR, each group a flat list of conditions with its own operator. Groups cannot nest or be mixed with single conditions. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows."
       operationId: updateMaintenanceTemplate
-      security: *a12
+      security: *a13
       parameters:
         - schema:
             type: integer
@@ -12118,7 +12240,7 @@ paths:
       summary: Delete a maintenance template
       description: Deletes the template. Windows already created from it are not changed. A template is in its team's namespace, or `default` when it has none. The API key's roles decide where it may list, create, update and delete templates, as they do for maintenance windows.
       operationId: deleteMaintenanceTemplate
-      security: *a12
+      security: *a13
       parameters:
         - schema:
             type: integer
