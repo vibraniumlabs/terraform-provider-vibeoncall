@@ -124,7 +124,7 @@ Optional:
 
 Required:
 
-- `field_path` (String) Dot-path into the incoming payload. The alert source's own fields are under `details`, for example `details.env`. A path that matches nothing never matches.
+- `field_path` (String) Dot-path into the incoming payload. The alert source's own fields are under `details`, for example `details.env`. A path that matches nothing never matches, except with `not_contains`, which matches it: `not_contains` matches whenever `contains` does not.
 - `operator` (String) One of `contains`, `exact_match`, `not_contains`, `matches_regex`.
 - `value` (String) Value to compare against, or the regular expression for `matches_regex`.
 

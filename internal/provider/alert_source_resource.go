@@ -2,10 +2,12 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -45,6 +47,15 @@ type AlertSourceResourceModel struct {
 	WebhookURL     types.String `tfsdk:"webhook_url"`
 	WebhookToken   types.String `tfsdk:"webhook_token"`
 	EmailAddress   types.String `tfsdk:"email_address"`
+
+	DropConditionGroups []conditionGroupModel[dropConditionModel] `tfsdk:"drop_condition_groups"`
+}
+
+// dropConditionModel is a drop filter condition: the API accepts severity and
+// field conditions only.
+type dropConditionModel struct {
+	Severity *severityConditionModel `tfsdk:"severity"`
+	Field    *fieldConditionModel    `tfsdk:"field"`
 }
 
 var alertSourceProviders = []string{
@@ -120,8 +131,9 @@ func (r *AlertSourceResource) Schema(ctx context.Context, req resource.SchemaReq
 				Computed:            true,
 				Default:             booldefault.StaticBool(true),
 			},
-			"webhook_url":   computedSecret("URL the monitoring tool posts alerts to. Null for an `email` source."),
-			"webhook_token": computedSecret("Secret token at the end of `webhook_url`, for tools that take the token separately. Null for an `email` source."),
+			"webhook_url":           computedSecret("URL the monitoring tool posts alerts to. Null for an `email` source."),
+			"webhook_token":         computedSecret("Secret token at the end of `webhook_url`, for tools that take the token separately. Null for an `email` source."),
+			"drop_condition_groups": dropConditionGroupsAttribute(),
 			"email_address": schema.StringAttribute{
 				MarkdownDescription: "Inbound address of an `email` source. Null for every other type.",
 				Computed:            true,
@@ -144,7 +156,13 @@ func (r *AlertSourceResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
+	dropFilter, err := dropFilterRequest(plan.DropConditionGroups, false)
+	if err != nil {
+		resp.Diagnostics.AddError("Invalid drop_condition_groups", err.Error())
+		return
+	}
 	res, err := r.client.CreateAlertSourceWithResponse(ctx, client.CreateAlertSourceJSONRequestBody{
+		DropFilter:     dropFilter,
 		Deduplication:  nullableString(plan.Deduplication),
 		TitleFrom:      titleFromRequest(configuredTitleFrom),
 		Name:           plan.Name.ValueString(),
@@ -161,7 +179,7 @@ func (r *AlertSourceResource) Create(ctx context.Context, req resource.CreateReq
 		resp.Diagnostics.AddError("Create alert source failed", apiError(res.StatusCode(), res.Body))
 		return
 	}
-	setAlertSourceState(&plan, res.JSON201)
+	resp.Diagnostics.Append(setAlertSourceState(&plan, res.JSON201, false)...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
@@ -189,8 +207,10 @@ func (r *AlertSourceResource) Read(ctx context.Context, req resource.ReadRequest
 		resp.Diagnostics.AddError("Read alert source failed", apiError(res.StatusCode(), res.Body))
 		return
 	}
-	setAlertSourceState(&state, res.JSON200)
-	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+	resp.Diagnostics.Append(setAlertSourceState(&state, res.JSON200, state.Name.IsNull())...)
+	if !resp.Diagnostics.HasError() {
+		resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+	}
 }
 
 func (r *AlertSourceResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -198,6 +218,8 @@ func (r *AlertSourceResource) Update(ctx context.Context, req resource.UpdateReq
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	var configuredTitleFrom types.String
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("title_from"), &configuredTitleFrom)...)
+	var priorDropConditionGroups []conditionGroupModel[dropConditionModel]
+	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("drop_condition_groups"), &priorDropConditionGroups)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -205,8 +227,14 @@ func (r *AlertSourceResource) Update(ctx context.Context, req resource.UpdateReq
 	if !ok {
 		return
 	}
+	dropFilter, err := dropFilterRequest(plan.DropConditionGroups, priorDropConditionGroups != nil)
+	if err != nil {
+		resp.Diagnostics.AddError("Invalid drop_condition_groups", err.Error())
+		return
+	}
 
 	res, err := r.client.UpdateAlertSourceWithResponse(ctx, id, client.UpdateAlertSourceJSONRequestBody{
+		DropFilter:     dropFilter,
 		Deduplication:  nullableString(plan.Deduplication),
 		TitleFrom:      titleFromRequest(configuredTitleFrom),
 		Name:           plan.Name.ValueStringPointer(),
@@ -221,7 +249,7 @@ func (r *AlertSourceResource) Update(ctx context.Context, req resource.UpdateReq
 		resp.Diagnostics.AddError("Update alert source failed", apiError(res.StatusCode(), res.Body))
 		return
 	}
-	setAlertSourceState(&plan, res.JSON200)
+	resp.Diagnostics.Append(setAlertSourceState(&plan, res.JSON200, false)...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
@@ -254,7 +282,11 @@ func (r *AlertSourceResource) ImportState(ctx context.Context, req resource.Impo
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
 }
 
-func setAlertSourceState(m *AlertSourceResourceModel, s *client.AlertSource) {
+// setAlertSourceState copies the source into the model. The drop filter is read
+// only when the model manages it or the source is being imported, so a filter
+// set in the app stays out of configurations that never mention it.
+func setAlertSourceState(m *AlertSourceResourceModel, s *client.AlertSource, importing bool) diag.Diagnostics {
+	var diags diag.Diagnostics
 	m.ID = itoa(s.Id)
 	m.Name = types.StringValue(s.Name)
 	m.Type = types.StringValue(string(s.Provider))
@@ -270,6 +302,86 @@ func setAlertSourceState(m *AlertSourceResourceModel, s *client.AlertSource) {
 	if titleFrom := stringFromNullable(s.TitleFrom); !titleFrom.IsNull() || !m.TitleFrom.Equal(types.StringValue(defaultTitleFrom)) {
 		m.TitleFrom = titleFrom
 	}
+	if m.DropConditionGroups == nil && !importing {
+		return diags
+	}
+	groups, err := dropConditionGroupsFromAPI(s.DropFilter)
+	if err != nil {
+		diags.AddError("Unsupported alert source drop filter", fmt.Sprintf("Alert source %d: %s.", s.Id, err))
+		return diags
+	}
+	m.DropConditionGroups = groups
+	return diags
+}
+
+func dropConditionGroupsAttribute() schema.ListNestedAttribute {
+	kinds := conditionAttributes()
+	for name := range kinds {
+		if name != "severity" && name != "field" {
+			delete(kinds, name)
+		}
+	}
+	if value, ok := kinds["field"].Attributes["value"].(schema.StringAttribute); ok {
+		value.Validators = []validator.String{stringvalidator.LengthAtLeast(1)}
+		kinds["field"].Attributes["value"] = value
+	}
+	return conditionGroupsAttribute("Incoming events that match any group are dropped before they become alerts: they create no alert, page no one and do not count as a repeat of an open alert. "+
+		"Acknowledgements, closes and resolves for alerts that already exist are never dropped. "+
+		"Omit to leave the source's filter as it is, including one set in the app; removing the argument after Terraform has set it clears the filter. "+
+		"Importing a source reads its filter, so copy the filter into the configuration after an import, or the next apply clears it. "+
+		"Applies to events that arrive afterwards.", kinds)
+}
+
+type dropFilterJSON struct {
+	LogicalOperator string            `json:"logicalOperator"`
+	Conditions      []json.RawMessage `json:"conditions"`
+}
+
+// dropFilterRequest leaves the filter out when the configuration does not set
+// it, so the API keeps the stored filter, unless Terraform set the filter
+// before: then it clears it.
+func dropFilterRequest(groups []conditionGroupModel[dropConditionModel], managed bool) (nullable.Nullable[client.AlertSourceDropFilter], error) {
+	if groups == nil {
+		if managed {
+			return nullable.NewNullNullable[client.AlertSourceDropFilter](), nil
+		}
+		return nullable.Nullable[client.AlertSourceDropFilter]{}, nil
+	}
+	items, operator, err := conditionGroupsToJSON(groups)
+	if err != nil {
+		return nil, err
+	}
+	filter, err := decodeJSON[client.AlertSourceDropFilter](dropFilterJSON{LogicalOperator: operator, Conditions: items})
+	if err != nil {
+		return nil, err
+	}
+	return nullable.NewNullableWithValue(filter), nil
+}
+
+func dropConditionGroupsFromAPI(filter nullable.Nullable[client.AlertSourceDropFilter]) ([]conditionGroupModel[dropConditionModel], error) {
+	if !filter.IsSpecified() || filter.IsNull() {
+		return nil, nil
+	}
+	f, err := decodeJSON[dropFilterJSON](filter.MustGet())
+	if err != nil {
+		return nil, err
+	}
+	return conditionGroupsFromJSON(f.Conditions, f.LogicalOperator, dropConditionFromJSON)
+}
+
+func (c dropConditionModel) toJSON() (json.RawMessage, error) {
+	return conditionModel{Severity: c.Severity, Field: c.Field}.toJSON()
+}
+
+func dropConditionFromJSON(raw []byte) (dropConditionModel, error) {
+	c, err := conditionFromJSON(raw)
+	if err != nil {
+		return dropConditionModel{}, err
+	}
+	if c.Severity == nil && c.Field == nil {
+		return dropConditionModel{}, fmt.Errorf("a drop filter takes severity and field conditions only")
+	}
+	return dropConditionModel{Severity: c.Severity, Field: c.Field}, nil
 }
 
 // defaultTitleFrom is what a configuration writes to ask for the default
@@ -290,12 +402,15 @@ func titleFromRequest(configured types.String) nullable.Nullable[client.AlertSou
 }
 
 func (r *AlertSourceResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
-	var configuration AlertSourceResourceModel
-	resp.Diagnostics.Append(req.Config.Get(ctx, &configuration)...)
-	if resp.Diagnostics.HasError() || configuration.Deduplication.IsNull() || configuration.Deduplication.IsUnknown() {
+	// Read only what the check needs: the rest of the configuration, such as a
+	// drop filter from a variable, can still be unknown here.
+	var deduplication, sourceType types.String
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("deduplication"), &deduplication)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("type"), &sourceType)...)
+	if resp.Diagnostics.HasError() || deduplication.IsNull() || deduplication.IsUnknown() {
 		return
 	}
-	if !configuration.Type.IsUnknown() && configuration.Type.ValueString() != "email" {
+	if !sourceType.IsUnknown() && sourceType.ValueString() != "email" {
 		resp.Diagnostics.AddAttributeError(path.Root("deduplication"), "Unsupported deduplication", "Configurable deduplication is available for email sources only.")
 		return
 	}
