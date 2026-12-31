@@ -614,14 +614,14 @@ func TestAlertSourceResourceDropConditionGroups(t *testing.T) {
 				resource.TestCheckResourceAttr(address, "drop_condition_groups.#", "1"),
 				resource.TestCheckResourceAttr(address, "drop_condition_groups.0.conditions.0.severity.severity", "SEV4"),
 				resource.TestCheckResourceAttr(address, "drop_condition_groups.0.conditions.1.field.case_sensitive", "true"),
-				api.checkSourceDropFilter(1, dropDebugEventsJSON, false),
+				api.checkSourceDropFilter(dropDebugEventsJSON, false),
 			)},
 			{Config: config("Datadog", dropDebugEvents), ConfigPlanChecks: noChanges},
 			{ResourceName: address, ImportState: true, ImportStateVerify: true},
 			{Config: config("Datadog", dropTwoGroups), Check: resource.ComposeAggregateTestCheckFunc(
 				resource.TestCheckResourceAttr(address, "drop_condition_groups.#", "2"),
 				resource.TestCheckResourceAttr(address, "drop_condition_groups.1.operator", "OR"),
-				api.checkSourceDropFilter(1, dropTwoGroupsJSON, true),
+				api.checkSourceDropFilter(dropTwoGroupsJSON, true),
 			)},
 			{Config: config("Datadog", dropTwoGroups), ConfigPlanChecks: noChanges},
 			{ResourceName: address, ImportState: true, ImportStateVerify: true},
@@ -632,12 +632,12 @@ func TestAlertSourceResourceDropConditionGroups(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate),
 				}},
-				Check: api.checkSourceDropFilter(1, dropTwoGroupsJSON, true),
+				Check: api.checkSourceDropFilter(dropTwoGroupsJSON, true),
 			},
 			// Removing the argument clears the filter Terraform set.
 			{Config: config("Datadog", ""), Check: resource.ComposeAggregateTestCheckFunc(
 				resource.TestCheckNoResourceAttr(address, "drop_condition_groups.#"),
-				api.checkSourceDropFilter(1, "", true),
+				api.checkSourceDropFilter("", true),
 			)},
 			// A filter set in the app is left alone while the configuration does not mention it.
 			{
@@ -647,7 +647,7 @@ func TestAlertSourceResourceDropConditionGroups(t *testing.T) {
 			},
 			{Config: config("Datadog alerts", ""), Check: resource.ComposeAggregateTestCheckFunc(
 				resource.TestCheckNoResourceAttr(address, "drop_condition_groups.#"),
-				api.checkSourceDropFilter(1, dropSetInAppJSON, false),
+				api.checkSourceDropFilter(dropSetInAppJSON, false),
 			)},
 		},
 	})
@@ -667,7 +667,7 @@ func TestAlertSourceResourceDropFilterClearedInApp(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction("vibeoncall_alert_source.source", plancheck.ResourceActionUpdate),
 				}},
-				Check: api.checkSourceDropFilter(1, dropDebugEventsJSON, true),
+				Check: api.checkSourceDropFilter(dropDebugEventsJSON, true),
 			},
 		},
 	})

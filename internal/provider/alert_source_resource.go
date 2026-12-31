@@ -131,8 +131,8 @@ func (r *AlertSourceResource) Schema(ctx context.Context, req resource.SchemaReq
 				Computed:            true,
 				Default:             booldefault.StaticBool(true),
 			},
-			"webhook_url":   computedSecret("URL the monitoring tool posts alerts to. Null for an `email` source."),
-			"webhook_token": computedSecret("Secret token at the end of `webhook_url`, for tools that take the token separately. Null for an `email` source."),
+			"webhook_url":           computedSecret("URL the monitoring tool posts alerts to. Null for an `email` source."),
+			"webhook_token":         computedSecret("Secret token at the end of `webhook_url`, for tools that take the token separately. Null for an `email` source."),
 			"drop_condition_groups": dropConditionGroupsAttribute(),
 			"email_address": schema.StringAttribute{
 				MarkdownDescription: "Inbound address of an `email` source. Null for every other type.",
@@ -321,9 +321,10 @@ func dropConditionGroupsAttribute() schema.ListNestedAttribute {
 			delete(kinds, name)
 		}
 	}
-	value := kinds["field"].Attributes["value"].(schema.StringAttribute)
-	value.Validators = []validator.String{stringvalidator.LengthAtLeast(1)}
-	kinds["field"].Attributes["value"] = value
+	if value, ok := kinds["field"].Attributes["value"].(schema.StringAttribute); ok {
+		value.Validators = []validator.String{stringvalidator.LengthAtLeast(1)}
+		kinds["field"].Attributes["value"] = value
+	}
 	return conditionGroupsAttribute("Incoming events that match any group are dropped before they become alerts: they create no alert, page no one and do not count as a repeat of an open alert. "+
 		"Acknowledgements, closes and resolves for alerts that already exist are never dropped. "+
 		"Omit to leave the source's filter as it is, including one set in the app; removing the argument after Terraform has set it clears the filter. "+
@@ -357,11 +358,10 @@ func dropFilterRequest(groups []conditionGroupModel[dropConditionModel], managed
 }
 
 func dropConditionGroupsFromAPI(filter nullable.Nullable[client.AlertSourceDropFilter]) ([]conditionGroupModel[dropConditionModel], error) {
-	value, err := filter.Get()
-	if err != nil {
+	if !filter.IsSpecified() || filter.IsNull() {
 		return nil, nil
 	}
-	f, err := decodeJSON[dropFilterJSON](value)
+	f, err := decodeJSON[dropFilterJSON](filter.MustGet())
 	if err != nil {
 		return nil, err
 	}

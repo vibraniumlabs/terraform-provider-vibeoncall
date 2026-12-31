@@ -32,7 +32,7 @@ func (s *fakeSource) json() map[string]any {
 	return map[string]any{
 		"id": s.ID, "name": s.Name, "provider": s.Provider, "teamId": s.TeamID,
 		"alertRoutingId": s.AlertRoutingID, "isEnabled": s.IsEnabled, "deduplication": s.Deduplication,
-		"titleFrom":  s.TitleFrom, "dropFilter": s.DropFilter,
+		"titleFrom": s.TitleFrom, "dropFilter": s.DropFilter,
 		"webhookUrl": webhookURL, "webhookToken": webhookToken, "emailAddress": emailAddress,
 		"createdAt": "2026-01-01T00:00:00Z", "updatedAt": "2026-01-01T00:00:00Z",
 	}
@@ -214,14 +214,22 @@ func (a *fakeAPI) setSourceDropFilter(id int, filter string) {
 	}
 }
 
-// checkSourceDropFilter checks the filter the API stores for source id, as
-// JSON, or "" for none, and whether the last update sent the field at all.
-func (a *fakeAPI) checkSourceDropFilter(id int, want string, sentInLastPatch bool) func(*terraform.State) error {
+// checkSourceDropFilter checks the filter the API stores for the test's one
+// source, as JSON, or "" for none, and whether the last update sent the field
+// at all.
+func (a *fakeAPI) checkSourceDropFilter(want string, sentInLastPatch bool) func(*terraform.State) error {
 	return func(*terraform.State) error {
 		a.mu.Lock()
 		defer a.mu.Unlock()
+		if len(a.sources) != 1 {
+			return fmt.Errorf("expected one source, found %d", len(a.sources))
+		}
 		got := ""
-		if f := a.sources[id].DropFilter; f != nil {
+		var stored json.RawMessage
+		for _, s := range a.sources {
+			stored = s.DropFilter
+		}
+		if f := stored; f != nil {
 			var v any
 			if err := json.Unmarshal(f, &v); err != nil {
 				return err
