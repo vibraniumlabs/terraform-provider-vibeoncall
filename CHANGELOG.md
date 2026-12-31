@@ -1,4 +1,4 @@
-## 0.1.7 (Unreleased)
+## 0.1.7 (December 31, 2026)
 
 ENHANCEMENTS:
 
@@ -10,7 +10,8 @@ ENHANCEMENTS:
 
 NOTES:
 
-* Sync the bundled OpenAPI specification with ai-server.
+* Sync the bundled OpenAPI specification with the production API.
+* Upgrading from 0.1.5 or earlier also brings the 0.1.6 change: `close_after_seconds` on a `do_nothing` rule of `vibeoncall_alert_route`. See the 0.1.6 entry in `CHANGELOG.md`.
 * resource/vibeoncall_alert_route: The wait of `close_after_seconds` now also starts again when someone acknowledges the alert, reopens it or pages someone, not only on a new occurrence. Existing `do_nothing` rules close at the same time as before, or later.
 * resource/vibeoncall_alert_route: Provider versions before 0.1.7 don't know the close delay of a rule that pages. They read the rule without it, with no warning, and the next apply that updates that routing removes the delay. Upgrade every configuration that manages a routing before you give one of its paging rules a close delay, in Terraform or in the app.
 
